@@ -203,7 +203,7 @@ const YEARS=[
   tasks:[
    {id:"y2e",kind:"entry",co:2,label:"Prairie Power buys land with stock",p:"Prairie Power issued 50,000 shares of $10 par value common stock in exchange for land with a fair value of $2,050,000. Record Prairie Power's journal entry.",key:E(["Land",2050000],[["Common Stock",500000],["Paid-In Capital in Excess of Par",1550000]])},
    ...[2.50,1.60,3.00,1.80].map((a,i)=>({id:"y2eps"+i,kind:"num",co:i,label:CO[i].t+" earnings per share",p:"(Net income − Preferred dividends) ÷ Weighted-avg. common shares",ans:a,unit:"$",tol:0.005})),
-   {id:"y2div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you bought on IPO Day. Shares owned × dividend per share, added up for all four companies."}]},
+   {id:"y2div",kind:"div",unit:"$",label:"Your dividend check",p:"Dividends are paid on the shares you bought on IPO Day. Shares owned × dividend per share, added up for all four companies."}]},
  {y:3,title:"Year 3",sub:"Prices moved. Find each company's P/E ratio before you trade. Is anything overpriced?",
   price:[33,46,44,24],dps:[0.60,0,2.50,0.30],
   news:["Signed a pro basketball star. Dividend raised to $0.60 a share.","Sequel hype pushed the stock to $46, but huge spending cut earnings. Still no dividend. Rumor: the sequel may be delayed.","Solar farm is online. Dividend: $2.50 a share.","Still expanding. Dividend holds at $0.30 a share. Some customers are complaining about food quality online."],
@@ -211,7 +211,7 @@ const YEARS=[
   tasks:[
    {id:"y3e",kind:"entry",co:0,label:"Stride sells more stock",p:"Stride Athletic issued 20,000 more shares of $1 par value common stock for $33 cash per share. Record Stride's journal entry.",key:E(["Cash",660000],[["Common Stock",20000],["Paid-In Capital in Excess of Par",640000]])},
    ...[11.0,57.5,12.5,12.0].map((a,i)=>({id:"y3pe"+i,kind:"num",co:i,label:CO[i].t+" P/E ratio",p:"Market price per share ÷ Earnings per share. Round to one decimal.",ans:a,unit:"times",tol:0.051})),
-   {id:"y3div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 3. Shares owned × dividend per share, added up."}]},
+   {id:"y3div",kind:"div",unit:"$",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 3. Shares owned × dividend per share, added up."}]},
  {y:4,title:"Year 4",sub:"Big news this year. Find each dividend yield and Prairie Power's book value, collect dividends, then make your final trades.",
   price:[36,22,45,16],dps:[0.72,0,2.70,0.40],
   news:["Steady growth. Dividend raised to $0.72 a share.","The sequel was delayed a year and the stock crashed to $22. Still no dividend. The CEO confirmed a spring launch, and early reviews are glowing.","State approved a rate increase. Dividend: $2.70 a share.","Food safety recall closed 20 locations. Dividend cut to $0.40, and it may be suspended."],
@@ -220,7 +220,7 @@ const YEARS=[
    {id:"y4e",kind:"entry",co:3,label:"Fresh Fork buys equipment with stock",p:"Fresh Fork issued 25,000 shares of $2 par value common stock in exchange for kitchen equipment with a fair value of $400,000. Record Fresh Fork's journal entry.",key:E(["Equipment",400000],[["Common Stock",50000],["Paid-In Capital in Excess of Par",350000]])},
    ...[2.0,0,6.0,2.5].map((a,i)=>({id:"y4yld"+i,kind:"num",co:i,label:CO[i].t+" dividend yield",p:"Dividend per share ÷ Market price per share. Enter it as a percent.",ans:a,unit:"%",tol:0.051,pct:true})),
    {id:"y4bv",kind:"num",co:2,label:"PRPL book value per share",p:"Prairie Power has total stockholders' equity of $25,500,000, preferred stock of $3,000,000, and 750,000 common shares outstanding.",ans:30,unit:"$",tol:0.005},
-   {id:"y4div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 4. Shares owned × dividend per share, added up."}]}
+   {id:"y4div",kind:"div",unit:"$",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 4. Shares owned × dividend per share, added up."}]}
 ];
 const CLOSE={price:[42,40,47,11],news:["Record sales year. Closes at $42.","Sequel launched to rave reviews. Closes at $40.","Another steady year. Closes at $47.","Recall lawsuits pile up and the dividend is suspended. Closes at $11."]};
 const WHY=[
@@ -466,7 +466,8 @@ function taskHTML(t,Y){
       <input data-t="${t.id}" data-k="${k}" data-f="dr" inputmode="decimal" aria-label="Debit ${k+1}" value="${esc(r.dr||"")}"><input data-t="${t.id}" data-k="${k}" data-f="cr" inputmode="decimal" aria-label="Credit ${k+1}" value="${esc(r.cr||"")}">`}).join("");
     return `<div class="task">${head}<p>${esc(t.p)}</p><div class="jin"><span class="h">Account</span><span class="h">Debit</span><span class="h">Credit</span>${rows}</div>
       <div class="row"><button class="btn main" data-chk="${t.id}">Check entry</button>${show}</div><div class="msg no" id="m-${t.id}">${tries?"Not quite. Try #"+(tries+1)+".":""}</div></div>`}
-  return `<div class="task">${head}<p>${esc(t.p)}</p><div class="ans">${t.unit==="$"?'<span class="unit">$</span>':""}<input data-t="${t.id}" data-f="v" inputmode="decimal" aria-label="${esc(t.label)}" value="${esc(dr.v||"")}">${t.unit!=="$"?`<span class="unit">${t.unit==="%"?"%":"times"}</span>`:""}<button class="btn main" data-chk="${t.id}">Check</button>${show}</div>
+  const divTbl=t.kind==="div"?`<div class="tw" style="margin:0 0 10px"><table class="rep"><thead><tr><th>Company</th><th>Shares you owned coming into Year ${Y.y}</th><th>Dividend per share</th></tr></thead><tbody>${CO.map((c,i)=>`<tr><td>${c.t} · ${esc(c.n)}</td><td>${comma((R.start||[0,0,0,0])[i])}</td><td>${Y.dps[i]?money(Y.dps[i],true):"$0.00 (no dividend)"}</td></tr>`).join("")}</tbody></table></div>`:"";
+  return `<div class="task">${head}<p>${esc(t.p)}</p>${divTbl}<div class="ans">${t.unit==="$"?'<span class="unit">$</span>':""}<input data-t="${t.id}" data-f="v" inputmode="decimal" aria-label="${esc(t.label)}" value="${esc(dr.v||"")}">${t.unit!=="$"?`<span class="unit">${t.unit==="%"?"%":"times"}</span>`:""}<button class="btn main" data-chk="${t.id}">Check</button>${show}</div>
     <div class="msg no" id="m-${t.id}">${tries?"Not quite. Try #"+(tries+1)+".":""}</div></div>`;
 }
 function tradeHTML(Y,open){
