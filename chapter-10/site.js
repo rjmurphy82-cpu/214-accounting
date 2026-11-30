@@ -22,6 +22,8 @@
     { href: "/chapter-5", ch: "5", label: "Same Goods, Three Costs" },
     { href: "/chapter-4", ch: "4", label: "Same Deal, Two Books" },
     { group: "Interactive Practices" },
+    { sub: "Chapter 11" },
+    { href: "/practice-ch11-stock", ch: "11", label: "Issuing Stock &amp; Ratios" },
     { sub: "Chapter 10" },
     { href: "/chapter-10/practice-bond-desk", ch: "10", label: "Bond Desk Solo", page: "practice-bond-desk" },
     { sub: "Chapter 9" },
