@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formula Sprint | District 214 Accounting</title>
+<meta name="description" content="Chapter 11 Formula Sprint: timed rounds of randomly generated stock issuance and ratio problems (EPS, book value, P/E, dividend yield).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: logo bar, deck title, numbered problem strip, one problem card with click-to-reveal steps */
+:root{
+  --bg:#F4F3F3; --paper:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:rgba(17,17,17,.14);
+  --red:#C1102F; --redtext:#B00E2A; --redsoft:#FBE7EA; --black:#111111; --onblack:#FFFFFF;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --scale:1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:calc(18px * var(--scale))/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+/* App shell: fixed dark sidebar on the left with every game and practice, main content on the right */
+:root{--side:#111111; --sidehover:#202020; --sidetext:#E9E9E9; --sidemuted:#8E8E8E; --sidechip:#2A2A2A}
+html,body{height:100%}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidetext);padding:24px 16px 20px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.side .brandlink img{height:50px;width:auto;display:block;border-radius:3px}
+.side .sitename{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 10px 2px;color:#fff}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side .ng{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sidemuted);margin:18px 0 6px 10px}
+.side .nch{font-size:12px;font-weight:600;color:var(--sidemuted);margin:8px 0 2px 10px}
+.side nav a{display:flex;gap:10px;align-items:center;color:var(--sidetext);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.25}
+.side nav a:hover{background:var(--sidehover)}
+.side nav a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.side nav a[aria-current="page"]{background:var(--red);color:#fff}
+.side .ch{flex:0 0 auto;width:24px;height:24px;border-radius:4px;background:var(--sidechip);font-family:var(--display);font-weight:600;font-size:13px;display:grid;place-items:center}
+.side nav a[aria-current="page"] .ch{background:rgba(0,0,0,.28)}
+.side .home .ch{background:transparent;font-size:16px}
+.side .sidefoot{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--sidemuted)}
+.mbar{display:none}
+.scrim{display:none}
+.main{min-width:0;padding-block:30px 60px;padding-inline:clamp(20px,4vw,52px)}
+.inner{max-width:1120px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--side);padding:10px 16px}
+  .mbar img{height:36px;width:auto;display:block;border-radius:3px}
+  .mbar button{background:transparent;color:#fff;border:2px solid #444;border-radius:8px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .main{padding-block:22px 48px}
+}
+@media (prefers-reduced-motion: reduce){.side{transition:none}}
+
+.inner{max-width:1080px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;font-weight:600;color:var(--muted)}
+.top a{color:inherit}
+.top .sp{flex:1}
+.size{display:flex;gap:6px}
+.size button{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:20px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;font-size:calc(17px * var(--scale))}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip button{flex:0 0 auto;min-width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--paper);font-family:var(--display);font-weight:600;font-size:17px}
+.strip button.seen{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.strip button[aria-current="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+.head{background:var(--black);color:var(--onblack);padding:16px 24px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.head .label{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale));line-height:1.1}
+.head .tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.head .date{margin-left:auto;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.head .section{width:100%;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FF8A99}
+.body{padding:20px 24px 24px;display:grid;gap:16px}
+.body h2{font-family:var(--display);font-weight:600;font-size:calc(24px * var(--scale));margin:0;line-height:1.15}
+.body p{margin:0;max-width:72ch}
+.body ul{margin:0;padding-left:1.2em}
+.q{font-weight:700;font-size:calc(20px * var(--scale))}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:calc(17px * var(--scale));min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+th{background:var(--black);color:var(--onblack);font-family:var(--display);font-weight:500;letter-spacing:.02em}
+td.s{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.tnote{font-size:15px;color:var(--muted);margin-top:4px}
+.reveals{display:grid;gap:12px}
+.rv{border-left:6px solid var(--red);background:color-mix(in srgb,var(--redsoft) 55%,var(--paper));border-radius:0 10px 10px 0;padding:12px 18px 14px;display:grid;gap:10px;animation:in .25s ease-out}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rv .rl{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--redtext)}
+.lines{display:grid;gap:2px;font-variant-numeric:tabular-nums;font-size:calc(19px * var(--scale));font-weight:500}
+.answer{justify-self:start;background:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));line-height:1.15;padding:6px 18px;border-radius:8px}
+.jt{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table.journal{min-width:min(100%,560px);background:var(--paper)}
+table.journal td.acct{min-width:16em}
+table.journal td.cr{padding-left:3em}
+table.journal td.n{text-align:right;width:8em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 24px 22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:600;font-size:20px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 18px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.left{color:var(--muted);font-size:15px;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px;margin-top:14px}
+kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;background:var(--paper)}
+@media (max-width:600px){.head,.body{padding-inline:16px}.controls{padding-inline:16px}.head .date{margin-left:0}table.journal td.acct{min-width:10em}}
+@media (prefers-reduced-motion: reduce){.rv{animation:none}}
+</style>
+<style>
+/* ---- Formula Sprint ---- */
+.inner{max-width:1100px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 24px 24px;margin-top:6px}
+.panel h2{font-family:var(--display);font-weight:600;font-size:28px;margin:0 0 4px}
+.lab{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px}
+.chips button[aria-pressed="true"]{background:var(--black);border-color:var(--black);color:#fff}
+.chips button[aria-pressed="true"]::before{content:"✓ "}
+.best{margin-top:16px;color:var(--muted);font-weight:600}
+.go{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 12px}
+.hud div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 14px}
+.hud small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hud b{font-family:var(--display);font-weight:700;font-size:calc(38px * var(--scale));line-height:1.1;font-variant-numeric:tabular-nums}
+.hud .clock.low b{color:var(--red)}
+.hud .streak b{color:var(--red)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.q .qh{background:var(--black);color:#fff;padding:12px 22px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.q .qh .tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.q .qh .nm{font-family:var(--display);font-weight:600;font-size:calc(24px * var(--scale))}
+.q .qb{padding:18px 22px 22px;display:grid;gap:14px}
+.story{font-size:calc(21px * var(--scale));margin:0;max-width:60ch}
+.givens{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.givens div{background:var(--soft,#F4F4F4);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.givens small{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+.givens b{font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));font-variant-numeric:tabular-nums}
+.find{font-family:var(--display);font-weight:600;font-size:calc(30px * var(--scale));line-height:1.15}
+.find span{color:var(--red)}
+.ansrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ansrow input{font:700 calc(32px * var(--scale)) var(--body);width:min(320px,70vw);padding:8px 14px;border:3px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.ansrow input:focus{outline:none;border-color:var(--red)}
+.ansrow .u{font-family:var(--display);font-weight:600;font-size:calc(30px * var(--scale));color:var(--muted)}
+.mc{display:grid;gap:8px}
+.mc button{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;font-size:calc(20px * var(--scale));display:flex;gap:12px;align-items:baseline}
+.mc button kbd{flex:0 0 auto}
+.mc button:hover{border-color:var(--red)}
+.mc button.right{border-color:var(--good,#1E7A3C);background:#E7F4EB}
+.mc button.wrong{border-color:var(--red);background:var(--redsoft)}
+.fb{border-radius:12px;padding:12px 18px;display:grid;gap:6px;font-size:calc(19px * var(--scale))}
+.fb.ok{background:#E7F4EB;border:2px solid #1E7A3C}
+.fb.no{background:var(--redsoft);border:2px solid var(--red)}
+.fb .t{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale))}
+.fb .f{font-weight:700}
+.fb .w{font-variant-numeric:tabular-nums}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:700;font-size:64px;color:#1E7A3C;pointer-events:none;animation:pop .7s ease-out forwards;z-index:40}
+@keyframes pop{from{opacity:1;transform:translate(-50%,-30%) scale(.8)}to{opacity:0;transform:translate(-50%,-110%) scale(1.15)}}
+.big{font-family:var(--display);font-weight:700;font-size:calc(80px * var(--scale));line-height:1;margin:6px 0}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.rgrid div{background:var(--soft,#F4F4F4);border-radius:10px;padding:8px 12px}
+.rgrid small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rgrid b{font-family:var(--display);font-size:30px}
+table.sk{border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums}
+table.sk th,table.sk td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
+table.sk td.n,table.sk th.n{text-align:right}
+.meter{height:10px;background:var(--soft,#F4F4F4);border-radius:99px;overflow:hidden;min-width:120px}
+.meter i{display:block;height:100%;background:var(--red)}
+.meter i.good{background:#1E7A3C}
+.newbest{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 14px;font-weight:700;font-size:16px;margin-left:8px;vertical-align:middle}
+@media (max-width:700px){.hud,.rgrid{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion: reduce){.pop{animation:none;opacity:0}}
+</style>
+<style>
+/* ---- simulation layout: problem card on the left, live ledger on the right ---- */
+.inner{max-width:1500px}
+:root{--good:#1E7A3C;--goodsoft:#E7F4EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good:#3FB86A;--goodsoft:#123020}}
+:root[data-theme="dark"]{--good:#3FB86A;--goodsoft:#123020}
+.sim{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:18px;align-items:start}
+.body{font-size:20px}
+.body p{max-width:none}
+.q{font-size:22px}
+.lines{font-size:21px}
+table{font-size:19px}
+table.journal td.acct{min-width:12em}
+.why{border-left:6px solid var(--good);background:var(--goodsoft);border-radius:0 10px 10px 0;padding:10px 16px;font-size:19px}
+.why b{font-family:var(--display);font-weight:600}
+.ledger{position:sticky;top:12px;display:grid;gap:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lh b{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.lh span{font-size:14px;color:var(--muted);font-weight:600}
+.tacct{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.tacct .tn{font-family:var(--display);font-weight:600;font-size:20px;text-align:center;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:4px 8px;display:grid;gap:1px;align-content:start;min-height:30px}
+.tcols>div:first-child{border-right:3px solid var(--ink)}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:16px;line-height:1.3;padding:1px 4px;border-radius:4px}
+.tl span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl b{font-weight:700;white-space:nowrap}
+.tl.new{background:var(--redsoft);animation:in .3s ease-out}
+.tl.new span{color:var(--ink)}
+.tbal{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:4px;padding:4px 8px 0;font-weight:700;font-size:18px}
+.tbal.zero{color:var(--muted)}
+.tacct.off{opacity:.45}
+.nrv{background:var(--black);color:#fff;border-radius:12px;padding:10px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.nrv .r{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.nrv .r.big{font-family:var(--display);font-weight:600;font-size:26px;border-top:2px solid rgba(255,255,255,.4);padding-top:4px;margin-top:2px}
+.nrv .r.big b{color:#FF8A99}
+.bde{display:flex;gap:8px;flex-wrap:wrap}
+.bde span{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.bde span.new{border-color:var(--red);background:var(--redsoft)}
+table.aging td.n,table.aging th.n{text-align:right}
+table.aging tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper)}
+.cmp>div.bad{border-color:var(--red)}
+.cmp .ct{font-family:var(--display);font-weight:600;font-size:19px;margin-bottom:4px}
+.cmp .ct small{font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:auto auto;gap:2px 28px;justify-content:start;font-variant-numeric:tabular-nums;font-size:20px}
+.cal .u{border-bottom:2px solid var(--ink)}
+.cal .t{font-weight:700}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--display);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.formula span{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:2px 12px}
+.formula span.eq{background:var(--red);border-color:var(--red);color:#fff}
+.sim>*{min-width:0}
+.cmp>div{min-width:0}
+.cmp table.journal{min-width:0;width:100%}
+.cmp table.journal td.acct{min-width:0}
+.cmp table.journal td.cr{padding-left:1.4em}
+.cmp table.journal td.n{width:auto}
+.cmp table,.cmp th,.cmp td{font-size:16px}
+@media (max-width:1280px){.sim{grid-template-columns:1fr}.ledger{position:static}}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="shell">
+  <div class="mbar"><a href="/"><img src="logo-214.png" alt="High School District 214"></a><button id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button></div>
+  <aside class="side" id="side">
+    <a class="brandlink" href="/"><img src="logo-214.png" alt="High School District 214"></a>
+    <div class="sitename">Accounting</div>
+    <nav aria-label="Site">
+      <a class="home" href="/"><span class="ch">⌂</span>Home</a>
+      <div class="ng">Live Class Games</div>
+      <a href="ipo-to-payday.html"><span class="ch">11</span>IPO to Payday</a>
+      <a href="/chapter-10/join"><span class="ch">10</span>The Bond Desk</a>
+      <a href="paper-airplane.html"><span class="ch">9</span>Paper Airplane Inc.</a>
+      <a href="credit-desk.html"><span class="ch">7</span>The Credit Desk</a>
+      <a href="receivables-live.html"><span class="ch">7</span>Receivables Live</a>
+      <a href="note-desk.html"><span class="ch">7</span>The Note Desk</a>
+      <a href="notes-live.html"><span class="ch">7</span>Notes Live</a>
+      <a href="review-live.html"><span class="ch">6</span>Review Live</a>
+      <a href="bank-rec-live.html"><span class="ch">6</span>Bank Rec Live</a>
+      <a href="controls-live.html"><span class="ch">6</span>Controls Live</a>
+      <a href="inside-job.html"><span class="ch">6</span>Inside Job</a>
+      <a href="two-books-live.html"><span class="ch">4</span>Two Books Live</a>
+      <div class="ng">Review Games</div>
+      <a href="chapter-9.html"><span class="ch">9</span>Repair or Replace</a>
+      <a href="chapter-7.html"><span class="ch">7</span>Collect or Write Off</a>
+      <a href="chapter-7-notes.html"><span class="ch">7</span>Principal Plus Interest</a>
+      <a href="chapter-6.html"><span class="ch">6</span>Make It Match</a>
+      <a href="chapter-5.html"><span class="ch">5</span>Same Goods, Three Costs</a>
+      <a href="chapter-4.html"><span class="ch">4</span>Same Deal, Two Books</a>
+      <div class="ng">Interactive Practices</div>
+      <div class="nch">Chapter 11</div>
+      <a href="practice-ch11-stock.html"><span class="ch">11</span>Issuing Stock &amp; Ratios</a>
+      <a href="practice-ch11-stock-round-2.html"><span class="ch">11</span>Issuing Stock &amp; Ratios Round 2</a>
+      <a href="practice-ch11-formula-sprint.html" aria-current="page"><span class="ch">11</span>Formula Sprint</a>
+      <div class="nch">Chapter 10</div>
+      <a href="/chapter-10/practice-bond-desk"><span class="ch">10</span>Bond Desk Solo</a>
+      <a href="/chapter-10/bonds-live?solo=1"><span class="ch">10</span>Bonds Live Solo</a>
+      <div class="nch">Chapter 9</div>
+      <a href="practice-ch9-warranty-sim.html"><span class="ch">9</span>Warranty Simulation</a>
+      <a href="practice-ch9-warranties.html"><span class="ch">9</span>Warranty Practice</a>
+      <div class="nch">Chapter 7</div>
+      <a href="practice-ch7-sim.html"><span class="ch">7</span>Receivables Simulation</a>
+      <a href="practice-ch7-bad-debts.html"><span class="ch">7</span>Bad Debts Practice</a>
+      <a href="practice-ch7-notes.html"><span class="ch">7</span>Notes Receivable Practice</a>
+      <div class="nch">Chapter 6</div>
+      <a href="practice-ch6-bank-rec.html"><span class="ch">6</span>Bank Rec Practice</a>
+      <a href="practice-ch6-side-by-side.html"><span class="ch">6</span>Side-by-Side Recs</a>
+      <div class="nch">Chapter 5</div>
+      <a href="practice-ch5-set-1.html"><span class="ch">5</span>Practice Problem Set 1</a>
+      <a href="practice-ch5-weighted-average.html"><span class="ch">5</span>Weighted Average</a>
+      <div class="nch">Chapter 4</div>
+      <a href="practice-ch4-round-1.html"><span class="ch">4</span>Problem Set Round 1</a>
+      <a href="practice-ch4-round-2.html"><span class="ch">4</span>Problem Set Round 2</a>
+      <div class="nch">Chapter 3</div>
+      <a href="practice-ch3-adjusting.html"><span class="ch">3</span>Adjusting Entries</a>
+      <a href="practice-ch3-depr-closing.html"><span class="ch">3</span>Depreciation and Closing Entries</a>
+    </nav>
+    <div class="sidefoot">High School District 214 | Accounting</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main"><div class="inner">
+  <div class="top">
+    <span><a href="/#practices">Interactive Practices</a> / Chapter 11</span>
+  </div>
+  <h1>Formula Sprint</h1>
+  <p class="sub">Timed drill on every Chapter 11 formula. New numbers every question, so you never run out of practice.</p>
+  <div id="app" aria-live="polite"></div>
+  </div></main>
+</div>
+<script>
+(function(){const s=document.getElementById("side"),b=document.getElementById("menuBtn"),c=document.getElementById("scrim");
+function set(o){s.classList.toggle("open",o);c.classList.toggle("on",o);b.setAttribute("aria-expanded",o);b.textContent=o?"Close":"Menu"}
+b.addEventListener("click",()=>set(!s.classList.contains("open")));c.addEventListener("click",()=>set(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
+const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});})();
+</script>
+<script>
+"use strict";
+/* Formula Sprint: every question is generated with fresh numbers.
+   Skills: stock for cash, stock for a noncash asset, EPS, book value per share, P/E, dividend yield, name that formula. */
+(function(){
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));          // whole number a..b
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const c2=n=>Math.round(n*100)/100;
+const money=(n,cents)=>"$"+(cents||!Number.isInteger(c2(n))?c2(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):c2(n).toLocaleString("en-US"));
+const comma=n=>Number(n).toLocaleString("en-US");
+const parseNum=s=>{const v=String(s==null?"":s).replace(/[$,%\s]/g,"").replace(/[−–]/g,"-");return v===""||isNaN(+v)?null:+v};
+function beep(f,d){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+
+const CORP=["Summit Trail","Lakeshore Coffee","Redline Bikes","Northwind Solar","Maple Street Bakery","Prairie Power","Pixel Forge","Harbor Point","Copper Kettle","Bluebird Fitness","Ironwood Tools","Riverbend Tours","Arlington Auto","Fresh Fork","Stride Athletic","Glacier Coolers"];
+const ASSETS=["Land","Building","Equipment","Delivery Equipment","Machinery"];
+const F={
+ cash:"Cash = shares × issue price",
+ cs:"Common Stock = shares × par value",
+ pic:"Paid-In Capital = cash received − par amount",
+ asset:"Asset = fair value of the asset",
+ picN:"Paid-In Capital = fair value − par amount",
+ eps:"EPS = (Net income − Preferred dividends) ÷ Weighted-avg. common shares",
+ bv:"Book value per share = (Total stockholders' equity − Preferred stock) ÷ Common shares outstanding",
+ pe:"P/E ratio = Market price per share ÷ Earnings per share",
+ yld:"Dividend yield = Annual dividends per share ÷ Market price per share"
+};
+const SKILLS=[
+ {id:"cash",name:"Stock for cash"},
+ {id:"noncash",name:"Stock for land, buildings, equipment"},
+ {id:"eps",name:"EPS"},
+ {id:"bv",name:"Book value per share"},
+ {id:"pe",name:"P/E ratio"},
+ {id:"yld",name:"Dividend yield"},
+ {id:"name",name:"Name that formula"}];
+
+/* ---------- question makers ---------- */
+function qCash(){
+  const co=pick(CORP),sh=R(2,60)*1000,par=pick([1,1,2,3,5,10]),atPar=Math.random()<.15,price=atPar?par:par+R(1,30);
+  const cash=sh*price,cs=sh*par,pic=cash-cs;
+  const ask=pick(atPar?["cash","cs","pic"]:["cash","cs","pic","pic"]);
+  const g=[["Shares issued",comma(sh)],["Par value per share",money(par,true)],["Cash price per share",money(price,true)]];
+  const A={cash:[cash,"Cash (debit)",F.cash,`${comma(sh)} × ${money(price)} = ${money(cash)}`],
+           cs:[cs,"Common Stock (credit)",F.cs,`${comma(sh)} × ${money(par)} = ${money(cs)}`],
+           pic:[pic,"Paid-In Capital in Excess of Par (credit)",F.pic,`${money(cash)} − ${money(cs)} = ${money(pic)}${pic===0?". Sold at par, so there is no Paid-In Capital line.":""}`]}[ask];
+  return {skill:"cash",tag:"Stock for cash",story:`${co} issued ${comma(sh)} shares of ${money(par)} par value common stock for ${money(price)} cash per share.`,givens:g,find:A[1],unit:"$",ans:A[0],tol:.5,formula:A[2],work:A[3]};
+}
+function qNoncash(){
+  const co=pick(CORP),asset=pick(ASSETS),sh=R(2,40)*1000,par=pick([1,2,5,10]),fv=sh*par+R(5,400)*1000,cs=sh*par,pic=fv-cs;
+  const ask=pick(["asset","cs","pic","pic"]);
+  const A={asset:[fv,asset+" (debit)",F.asset,`No cash changes hands. Record the ${asset.toLowerCase()} at its fair value: ${money(fv)}`],
+           cs:[cs,"Common Stock (credit)",F.cs,`${comma(sh)} × ${money(par)} = ${money(cs)}`],
+           pic:[pic,"Paid-In Capital in Excess of Par (credit)",F.picN,`${money(fv)} − ${money(cs)} = ${money(pic)}`]}[ask];
+  return {skill:"noncash",tag:"Stock for "+asset.toLowerCase(),story:`${co} issued ${comma(sh)} shares of ${money(par)} par value common stock in exchange for ${asset.toLowerCase()} with a fair value of ${money(fv)}.`,
+    givens:[["Shares issued",comma(sh)],["Par value per share",money(par,true)],["Fair value of the "+asset.toLowerCase(),money(fv)]],find:A[1],unit:"$",ans:A[0],tol:.5,formula:A[2],work:A[3]};
+}
+function qEps(){
+  const co=pick(CORP),sh=R(2,16)*50000,eps=R(10,120)*.05,pref=Math.random()<.25?0:R(1,30)*10000,ni=Math.round(eps*sh)+pref;
+  return {skill:"eps",tag:"EPS",story:`${co} reported these numbers for the year.`,givens:[["Net income",money(ni)],["Preferred dividends",money(pref)],["Weighted-avg. common shares",comma(sh)]],
+    find:"Earnings per share",unit:"$",ans:c2(eps),tol:.006,formula:F.eps,work:`(${money(ni)} − ${money(pref)}) ÷ ${comma(sh)} = ${money(ni-pref)} ÷ ${comma(sh)} = ${money(eps,true)}${pref?"":". No preferred dividends, so subtract $0."}`};
+}
+function qBv(){
+  const co=pick(CORP),sh=R(2,16)*50000,bv=R(10,120)*.5,pref=Math.random()<.25?0:R(1,12)*250000,se=Math.round(bv*sh)+pref;
+  return {skill:"bv",tag:"Book value",story:`${co}'s balance sheet shows:`,givens:[["Total stockholders' equity",money(se)],["Preferred stock (par)",money(pref)],["Common shares outstanding",comma(sh)]],
+    find:"Book value per common share",unit:"$",ans:c2(bv),tol:.006,formula:F.bv,work:`(${money(se)} − ${money(pref)}) ÷ ${comma(sh)} = ${money(se-pref)} ÷ ${comma(sh)} = ${money(bv,true)}`};
+}
+function qPe(){
+  const co=pick(CORP),eps=c2(R(3,30)*.2),pe=R(10,80)*.5,price=c2(eps*pe);
+  const bv=c2(price*R(30,70)/100); // a distractor: book value is NOT used
+  const g=[["Market price per share",money(price,true)],["Earnings per share",money(eps,true)]];if(Math.random()<.5)g.push(["Book value per share",money(bv,true)]);
+  return {skill:"pe",tag:"P/E ratio",story:`${co}'s stock:`,givens:shuffle(g),find:"Price-earnings ratio",unit:"times",ans:pe,tol:.051,formula:F.pe,work:`${money(price,true)} ÷ ${money(eps,true)} = ${pe.toFixed(1)} times${g.length>2?". Book value is not part of P/E.":""}`};
+}
+function qYld(){
+  const co=pick(CORP),price=R(5,60)*2,y=R(1,16)*.5,dps=c2(price*y/100),yy=c2(dps/price*1000)/10;
+  const eps=c2(dps*R(15,40)/10);const g=[["Annual dividends per share",money(dps,true)],["Market price per share",money(price,true)]];if(Math.random()<.5)g.push(["Earnings per share",money(eps,true)]);
+  return {skill:"yld",tag:"Dividend yield",story:`${co}'s stock:`,givens:shuffle(g),find:"Dividend yield",unit:"%",ans:yy,tol:.051,pct:true,formula:F.yld,work:`${money(dps,true)} ÷ ${money(price,true)} = ${(dps/price).toFixed(4)} = ${yy.toFixed(1)}%`};
+}
+const NAMES=[
+ ["Earnings per share",F.eps.split(" = ")[1]],
+ ["Book value per share",F.bv.split(" = ")[1]],
+ ["Price-earnings (P/E) ratio",F.pe.split(" = ")[1]],
+ ["Dividend yield",F.yld.split(" = ")[1]],
+ ["The Common Stock credit",F.cs.split(" = ")[1]],
+ ["Paid-In Capital in Excess of Par (cash sale)",F.pic.split(" = ")[1]],
+ ["The Cash debit when stock is sold",F.cash.split(" = ")[1]],
+ ["The debit for land received for stock",F.asset.split(" = ")[1]]];
+const TRAPS=["Net income ÷ Common shares outstanding","Market price per share ÷ Book value per share","Earnings per share ÷ Market price per share","Annual dividends per share ÷ Earnings per share","Total stockholders' equity ÷ Common shares outstanding","Shares × issue price","Market price per share ÷ Annual dividends per share","Par value of the shares issued for the land"];
+function qName(){
+  const k=R(0,NAMES.length-1),[nm,right]=NAMES[k];
+  const pool=shuffle(NAMES.filter((_,i)=>i!==k).map(x=>x[1]).concat(TRAPS)).filter(x=>x!==right);
+  const choices=shuffle([right,...pool.slice(0,3)]);
+  return {skill:"name",tag:"Name that formula",story:"",givens:[],find:nm,unit:"mc",choices,ans:choices.indexOf(right),formula:nm+" = "+right,work:""};
+}
+const MAKE={cash:qCash,noncash:qNoncash,eps:qEps,bv:qBv,pe:qPe,yld:qYld,name:qName};
+
+/* ---------- settings + bests ---------- */
+const KEY="ch11Sprint";
+let S={skills:SKILLS.map(s=>s.id),secs:90};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+S.skills=S.skills.filter(id=>MAKE[id]);if(!S.skills.length)S.skills=SKILLS.map(s=>s.id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const bestKey=()=>"b"+S.secs+":"+S.skills.slice().sort().join(",");
+const getBest=()=>S.best&&S.best[bestKey()]||0;
+
+/* ---------- game ---------- */
+let G=null,TICK=null;
+function setup(){
+  stop();
+  const timeOpts=[[60,"60 sec"],[90,"90 sec"],[120,"2 min"],[0,"Practice (no clock)"]];
+  app.innerHTML=`<div class="panel"><h2>Set up your sprint</h2>
+   <p>Answer as many as you can before time runs out. A right answer is worth 100 points, plus a streak bonus of 10 for every right answer in a row (up to +50). Miss one and you'll see the formula and the work, then keep going. The clock stops while you read.</p>
+   <div class="lab">Skills</div><div class="chips" id="sk">${SKILLS.map(s=>`<button type="button" data-s="${s.id}" aria-pressed="${S.skills.includes(s.id)}">${esc(s.name)}</button>`).join("")}</div>
+   <div class="lab">Round length</div><div class="chips" id="tm">${timeOpts.map(([v,l])=>`<button type="button" data-t="${v}" aria-pressed="${S.secs===v}">${l}</button>`).join("")}</div>
+   <div class="best" id="best"></div>
+   <div class="go"><button class="btn" id="start">Start sprint</button><span class="left">Keys: <kbd>Enter</kbd> checks your answer and moves on. <kbd>1</kbd> to <kbd>4</kbd> pick a choice.</span></div></div>`;
+  const showBest=()=>{const b=getBest();$("#best").textContent=S.secs?(b?`Your best with these settings: ${comma(b)} points`:"No best score yet with these settings."):"Practice mode: no clock, no score to beat. Stop whenever you want."};
+  app.querySelectorAll("#sk button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,on=S.skills.includes(id);if(on&&S.skills.length===1)return;S.skills=on?S.skills.filter(x=>x!==id):S.skills.concat(id);b.setAttribute("aria-pressed",!on);save();showBest()});
+  app.querySelectorAll("#tm button").forEach(b=>b.onclick=()=>{S.secs=+b.dataset.t;app.querySelectorAll("#tm button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();showBest()});
+  $("#start").onclick=start;showBest();
+}
+function start(){
+  G={score:0,streak:0,bestStreak:0,n:0,right:0,per:{},left:S.secs*1000,last:null,q:null,review:false,deck:[]};
+  next();
+  if(S.secs){G.t=Date.now();TICK=setInterval(tick,200)}
+}
+function stop(){if(TICK){clearInterval(TICK);TICK=null}}
+function tick(){if(!G||G.review)return;const now=Date.now();G.left-=now-G.t;G.t=now;
+  const el=$("#clock");if(el){el.textContent=fmt(G.left);el.parentElement.classList.toggle("low",G.left<=10000)}
+  if(G.left<=0)finish()}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function draw(){
+  // deal skills evenly: shuffle a fresh deck of the chosen skills each time it runs out
+  if(!G.deck.length)G.deck=shuffle(S.skills);
+  let id=G.deck.pop();if(id===G.lastSkill&&S.skills.length>1){G.deck.unshift(id);id=G.deck.pop()}
+  G.lastSkill=id;return MAKE[id]();
+}
+function next(){G.q=draw();G.review=false;G.t=Date.now();render()}
+function hud(){return `<div class="hud"><div class="clock"><small>${S.secs?"Time":"Mode"}</small><b id="clock">${S.secs?fmt(G.left):"Practice"}</b></div><div><small>Score</small><b>${comma(G.score)}</b></div><div class="streak"><small>Streak</small><b>${G.streak}${G.streak>=3?" 🔥":""}</b></div><div><small>Right</small><b>${G.right}/${G.n}</b></div></div>`}
+function render(fb){
+  const q=G.q;
+  const body=q.unit==="mc"
+    ?`<div class="find">Which formula is <span>${esc(q.find)}</span>?</div><div class="mc">${q.choices.map((c,i)=>`<button type="button" data-c="${i}" ${G.review?"disabled":""} class="${G.review?(i===q.ans?"right":i===G.picked?"wrong":""):""}"><kbd>${i+1}</kbd>${esc(c)}</button>`).join("")}</div>`
+    :`${q.story?`<p class="story">${esc(q.story)}</p>`:""}<div class="givens">${q.givens.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join("")}</div>
+      <div class="find">Find: <span>${esc(q.find)}</span></div>
+      <div class="ansrow">${q.unit==="$"?'<span class="u">$</span>':""}<input id="ans" inputmode="decimal" autocomplete="off" aria-label="${esc(q.find)}" ${G.review?"disabled":""} value="${esc(G.review?G.typed||"":"")}">${q.unit==="%"?'<span class="u">%</span>':q.unit==="times"?'<span class="u">times</span>':""}
+      ${G.review?"":`<button class="btn" id="chk">Check</button>`}<button class="btn ghost" id="quit">${S.secs?"End round":"I'm done"}</button></div>`;
+  app.innerHTML=hud()+`<div class="q"><div class="qh"><span class="tag">${esc(q.tag)}</span><span class="nm">Question ${G.n+(G.review?0:1)}</span></div><div class="qb">${body}${fb||""}</div></div>`;
+  if(q.unit==="mc"){app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>answer(+b.dataset.c))}
+  else{const i=$("#ans");if(i&&!G.review){i.focus();i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();answer(i.value)}})}const c=$("#chk");if(c)c.onclick=()=>answer($("#ans").value)}
+  const qt=$("#quit");if(qt)qt.onclick=finish;
+  if(q.unit==="mc"&&!G.review){const d=document.createElement("div");d.className="ansrow";d.innerHTML=`<button class="btn ghost" id="quit2">${S.secs?"End round":"I'm done"}</button>`;app.querySelector(".qb").appendChild(d);$("#quit2").onclick=finish}
+  const nx=$("#nx");if(nx){nx.focus();nx.onclick=next}
+}
+function grade(q,raw){
+  if(q.unit==="mc")return raw===q.ans;
+  let v=parseNum(raw);if(v==null)return false;
+  if(q.pct&&v>0&&v<.2&&q.ans>=1)v*=100;   // accept 0.025 for 2.5%
+  return Math.abs(v-q.ans)<=q.tol;
+}
+function answer(raw){
+  if(!G||G.review)return;const q=G.q;
+  if(q.unit!=="mc"&&parseNum(raw)==null){const i=$("#ans");if(i){i.focus();i.style.borderColor="var(--red)"}return}
+  const ok=grade(q,raw);G.n++;const P=G.per[q.skill]=G.per[q.skill]||{n:0,r:0};P.n++;
+  if(ok){G.right++;P.r++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);const pts=100+Math.min(50,(G.streak-1)*10);G.score+=pts;beep(880,.08);
+    const p=document.createElement("div");p.className="pop";p.textContent="+"+pts;document.body.appendChild(p);setTimeout(()=>p.remove(),750);next();return}
+  G.streak=0;G.review=true;G.reviewAt=Date.now();G.typed=String(raw);G.picked=q.unit==="mc"?raw:null;beep(200,.18);
+  const ansTxt=q.unit==="$"?money(q.ans,!Number.isInteger(q.ans)):q.unit==="%"?q.ans.toFixed(1)+"%":q.unit==="times"?q.ans.toFixed(1)+" times":"";
+  render(`<div class="fb no"><div class="t">Not quite${ansTxt?`. The answer is ${esc(ansTxt)}`:""}</div><div class="f">${esc(q.formula)}</div>${q.work?`<div class="w">${esc(q.work)}</div>`:""}<div class="ansrow" style="margin-top:6px"><button class="btn" id="nx">Next question →</button><span class="left">The clock is paused.</span></div></div>`);
+}
+function finish(){
+  if(!G)return;stop();
+  const timed=S.secs>0,k=bestKey();let nb=false;
+  if(timed&&G.score>0&&G.score>getBest()){S.best=S.best||{};S.best[k]=G.score;save();nb=true}
+  const acc=G.n?Math.round(G.right/G.n*100):0;
+  const rows=SKILLS.filter(s=>G.per[s.id]).map(s=>{const p=G.per[s.id],a=p.r/p.n;return{s,p,a}});
+  const weak=rows.filter(x=>x.a<.8).map(x=>x.s.id);
+  app.innerHTML=`<div class="panel"><h2>${timed?"Time!":"Nice work"}${nb?'<span class="newbest">New personal best</span>':""}</h2>
+    ${timed?`<div class="big">${comma(G.score)} <span style="font-size:.4em;color:var(--muted)">points</span></div>`:""}
+    <div class="rgrid"><div><small>Right</small><b>${G.right} of ${G.n}</b></div><div><small>Accuracy</small><b>${acc}%</b></div><div><small>Best streak</small><b>${G.bestStreak}</b></div><div><small>${timed?"Best score":"Mode"}</small><b>${timed?comma(getBest()):"Practice"}</b></div></div>
+    ${rows.length?`<table class="sk"><thead><tr><th>Skill</th><th class="n">Right</th><th>Accuracy</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.s.name)}</td><td class="n">${x.p.r}/${x.p.n}</td><td><div class="meter"><i class="${x.a>=.8?"good":""}" style="width:${Math.round(x.a*100)}%"></i></div></td></tr>`).join("")}</tbody></table>`:""}
+    <div class="go"><button class="btn" id="again">Go again</button>${weak.length?`<button class="btn ghost" id="weak">Drill my weak spots (${weak.length})</button>`:""}<button class="btn ghost" id="set">Change settings</button></div></div>`;
+  G=null;
+  $("#again").onclick=start;$("#set").onclick=setup;
+  const w=$("#weak");if(w)w.onclick=()=>{S.skills=weak;save();start()};
+}
+document.addEventListener("keydown",e=>{if(!G||!G.q)return;
+  if(G.review&&e.key==="Enter"&&e.target.id!=="nx"&&Date.now()-(G.reviewAt||0)>400){e.preventDefault();next();return}
+  if(!G.review&&G.q.unit==="mc"&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}});
+setup();
+})();
+</script>
+
+<!-- Text size controls: scale the page content, remembered across pages -->
+<style id="tsz-css">
+#tsz{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;background:#111;color:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.3);font:600 15px "Barlow",system-ui,sans-serif}
+#tsz button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:999px;min-width:40px;height:36px;padding:0 10px}
+#tsz button:hover{background:rgba(255,255,255,.15)}
+#tsz button:focus-visible{outline:3px solid #C1102F;outline-offset:1px}
+#tsz button:disabled{opacity:.35;cursor:default}
+#tsz .big{font-size:20px}
+#tsz .pct{min-width:58px;font-variant-numeric:tabular-nums}
+@media print{#tsz{display:none}}
+</style>
+<div id="tsz" role="group" aria-label="Text size">
+  <button type="button" data-d="-1" aria-label="Smaller text" title="Smaller text (-)">A−</button>
+  <button type="button" data-d="0" class="pct" aria-label="Reset text size" title="Reset text size (0)">100%</button>
+  <button type="button" data-d="1" class="big" aria-label="Bigger text" title="Bigger text (+)">A+</button>
+</div>
+<script>
+(function(){
+  var STEPS=[0.8,0.9,1,1.1,1.25,1.4,1.6,1.8,2],KEY="d214-text-size",box=document.getElementById("tsz");
+  var target=document.querySelector("main")||document.body;
+  var i=2;try{var v=parseFloat(localStorage.getItem(KEY));var j=STEPS.indexOf(v);if(j>=0)i=j}catch(e){}
+  function apply(){
+    var z=STEPS[i];target.style.zoom=z;
+    box.style.zoom=target===document.body?1/z:1;
+    box.children[1].textContent=Math.round(z*100)+"%";
+    box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
+    try{localStorage.setItem(KEY,z)}catch(e){}
+  }
+  function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+    if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
+  });
+  apply();
+})();
+</script>
+
+
+<script src="/num-commas.js"></script>
+</body>
+</html>

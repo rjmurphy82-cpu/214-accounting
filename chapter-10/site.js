@@ -26,6 +26,7 @@
     { sub: "Chapter 11" },
     { href: "/practice-ch11-stock", ch: "11", label: "Issuing Stock &amp; Ratios" },
     { href: "/practice-ch11-stock-round-2", ch: "11", label: "Issuing Stock &amp; Ratios Round 2" },
+    { href: "/practice-ch11-formula-sprint", ch: "11", label: "Formula Sprint" },
     { sub: "Chapter 10" },
     { href: "/chapter-10/practice-bond-desk", ch: "10", label: "Bond Desk Solo", page: "practice-bond-desk" },
     { sub: "Chapter 9" },
