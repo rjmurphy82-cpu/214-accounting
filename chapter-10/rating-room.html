@@ -490,7 +490,7 @@ function scorecard(el, state, opts={}){
   el.innerHTML = `<div class="card"><div class="label">${opts.title||"Your scorecard"}</div>` + F.map(f=>{
     const pick = state[f.key], o = off ? off.scores[f.key] : undefined;
     const cls = off ? (pick===o?"good":"bad") : "";
-    const math = f.kind==="ratio" ? `<div class="formula">${f.formula} = <input class="mathin num" data-k="${f.key}" placeholder="?" value="${state["m_"+f.key]??""}"> ${f.unit==="years"?"years":""}</div>` : "";
+    const math = f.kind==="ratio" ? `<div class="formula">${f.formula} = <input class="mathin num" inputmode="decimal" data-k="${f.key}" placeholder="?" value="${state["m_"+f.key]??""}"> ${f.unit==="years"?"years":""}</div>` : "";
     let verdict = "";
     if (off){ const rv=off.ratios; const shown = f.key==="debt"? (rv.debt===null?"no earnings":rv.debt.toFixed(2)+" years") : f.key==="coverage"? rv.coverage.toFixed(2)+"x" : f.key==="cash"? rv.cash.toFixed(2) : f.key==="stability"? `profit in ${rv.P} of 5 years; revenue ${rv.R>=0?"+":""}${rv.R.toFixed(1)}%` : "";
       verdict = `<div class="verdict">${pick===o?'<span class="pill g">Correct</span>':'<span class="pill r">Official: '+o+'</span>'} ${shown?"<b>"+shown+"</b> → ":""}${f.levels[o]}</div>`; }
@@ -766,5 +766,6 @@ window.rrZoom=d=>set(z+d*.1);set(z);})();
     else if((e.key===" "||e.key==="Enter")&&!(e.target&&e.target.tagName==="BUTTON"))e.preventDefault();},true);
 })();
 </script>
+<script src="/num-commas.js"></script>
 </body>
 </html>
