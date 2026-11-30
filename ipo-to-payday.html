@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPO to Payday | District 214 Accounting</title>
+<meta name="description" content="Chapter 11 live class game: buy into four IPOs, record the stock issuance entries, compute EPS, P/E, dividend yield and book value, collect dividends, and trade for four years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F2F2;--paper:#FFFFFF;--ink:#111111;--muted:#5C5C5C;--line:rgba(17,17,17,.14);--soft:#F4F4F4;--dark:#111111;
+  --red:#C1102F;--good:#1E7A3C;--goodsoft:#E7F4EB;--bad:#C1102F;--badsoft:#FBE7EA;--amber:#9A6700;--ambersoft:#FFF4D6;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --nk:1;color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 18px 28px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:15px;font-weight:600}
+.top img{height:34px;width:auto;border-radius:3px;display:block}
+.top a{color:inherit;text-decoration:none}
+.sp{flex:1}
+.pill{background:var(--dark);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.zm{display:inline-flex;gap:4px}
+.zm button{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+h1.title{font-family:var(--display);font-weight:700;font-size:clamp(40px,6.5vw,72px);line-height:.98;margin:18px 0 6px}
+h1.title span{color:var(--red)}
+.lede{max-width:70ch;color:var(--muted);margin:0 0 18px}
+.btn{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:700;font-size:17px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:24px;padding:10px 28px}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px;max-width:680px;margin:10px auto 0}
+.panel h2{font-family:var(--display);font-weight:600;font-size:32px;margin:0 0 6px}
+.field{display:block;width:100%;font-size:26px;font-weight:600;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--soft);margin:6px 0 14px;font-family:var(--body);color:var(--ink)}
+.field.code{letter-spacing:.3em;text-align:center;font-family:var(--display);font-size:40px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.note{font-size:15px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{font-variant-numeric:tabular-nums}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:12px 0}
+.cfg label{display:flex;flex-direction:column;font-weight:700;font-size:15px;color:var(--muted)}
+.cfg input{font:600 22px var(--body);padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--soft);margin-top:4px;color:var(--ink)}
+.wait{text-align:center;padding:34px 10px}
+.wait h2{font-family:var(--display);font-size:clamp(32px,6vw,54px);margin:0 0 8px;line-height:1.05}
+.wait p{color:var(--muted);font-size:20px;max-width:46ch;margin:6px auto}
+
+/* lobby */
+.lobby{text-align:center}
+.lobtop{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,60px);flex-wrap:wrap}
+.lobby .join{font-size:clamp(20px,2.4vw,30px);color:var(--muted);font-weight:600}
+.lobby .code{font-family:var(--display);font-weight:700;font-size:clamp(80px,14vw,170px);line-height:1;letter-spacing:.12em;margin:6px 0}
+.lobby .url{font-weight:700;color:var(--muted);font-size:clamp(14px,1.4vw,20px);word-break:break-all}
+.qr{background:#fff;border-radius:16px;padding:10px;border:2px solid var(--line)}
+.qr svg{width:clamp(180px,20vw,300px);height:auto;display:block}
+.names{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}
+.names span{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;font-size:22px}
+
+/* company cards */
+.cos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.co{background:var(--paper);border:2px solid var(--line);border-top:10px solid var(--c);border-radius:14px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.co .tk{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.co .tk b{font-family:var(--display);font-weight:700;font-size:calc(26px*var(--nk));letter-spacing:.04em;color:var(--c)}
+.co .tk small{font-weight:600;color:var(--muted);font-size:14px;text-align:right}
+.co .nm{font-weight:700;font-size:17px;line-height:1.15}
+.co .px{font-family:var(--display);font-weight:700;font-size:calc(42px*var(--nk));line-height:1.05;font-variant-numeric:tabular-nums}
+.co .ch{font-weight:700;font-size:16px}
+.co .ch.up{color:var(--good)}.co .ch.dn{color:var(--bad)}
+.co .nw{font-size:16px;line-height:1.3}
+.co .dv{font-weight:700;font-size:15px;color:var(--muted)}
+.headline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0 10px}
+.headline .yr{font-family:var(--display);font-weight:700;font-size:clamp(34px,4.5vw,56px);line-height:1}
+.headline .yr span{color:var(--red)}
+.headline .sub{font-weight:600;color:var(--muted);font-size:19px}
+
+/* host board */
+.hostgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start;margin-top:12px}
+.timer{font-family:var(--display);font-weight:700;font-size:calc(96px*var(--nk));line-height:1;text-align:center;font-variant-numeric:tabular-nums;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:8px 12px}
+.timer.low{color:var(--red);border-color:var(--red)}
+.timer.done{background:var(--red);color:#fff;border-color:var(--red)}
+.tiles{display:grid;gap:8px;margin-top:10px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:6px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.tile .tn{font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .pg{font-family:var(--display);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
+.tile .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--red)}
+.tile.ok .bar i{background:var(--good)}
+.tile .tr{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--muted)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.kbox{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.kbox.wide{grid-column:1/-1}
+.kbox h3{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 6px}
+.kbox p{margin:0 0 6px;font-size:17px}
+.kgrid{display:grid;grid-template-columns:auto auto;justify-content:start;gap:2px 22px;font-size:calc(22px*var(--nk));font-weight:700;font-variant-numeric:tabular-nums}
+.kgrid span:nth-child(odd){color:var(--muted);font-weight:600}
+
+/* journal entry display + input */
+.je{font-weight:700;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 18px;align-items:baseline;font-size:calc(20px*var(--nk))}
+.je .a{white-space:nowrap}
+.je .a.ind{padding-left:1.6em}
+.je .v{text-align:right;white-space:nowrap}
+
+/* student */
+.bar1{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 14px;display:flex;flex-direction:column}
+.stat small{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-family:var(--display);font-weight:700;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat.cd b{color:var(--red)}
+.sec{font-family:var(--display);font-weight:600;font-size:26px;margin:20px 0 8px;display:flex;align-items:center;gap:10px}
+.sec .badge{font-family:var(--body);font-size:14px;font-weight:700;background:var(--dark);color:#fff;border-radius:999px;padding:2px 10px}
+.task{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.task.done{border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:color-mix(in srgb,var(--goodsoft) 60%,var(--paper))}
+.task.shown{border-color:color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--ambersoft) 60%,var(--paper))}
+.task h3{font-family:var(--display);font-weight:600;font-size:21px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.task h3 .tag{font-family:var(--body);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c,var(--red));border-radius:999px;padding:1px 10px}
+.task p{margin:0 0 8px}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{font:600 24px var(--body);width:200px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-variant-numeric:tabular-nums}
+.ans .unit{font-weight:700;font-size:22px;color:var(--muted)}
+.msg{font-weight:700;min-height:1.3em;margin-top:6px}
+.msg.no{color:var(--bad)}.msg.ok{color:var(--good)}
+.jin{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:6px;margin:6px 0;max-width:760px}
+.jin .h{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.jin select,.jin input{font:600 18px var(--body);padding:7px 8px;border:2px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);min-width:0;width:100%}
+.jin input{text-align:right;font-variant-numeric:tabular-nums}
+table.rep{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--paper);font-size:17px}
+table.rep th,table.rep td{border:1px solid var(--line);padding:5px 10px;text-align:right}
+table.rep th:first-child,table.rep td:first-child{text-align:left}
+table.rep thead th{background:var(--dark);color:#fff;font-family:var(--display);font-weight:500}
+.tw{overflow-x:auto}
+.trade{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.trade.locked{opacity:.55}
+.trow{display:grid;grid-template-columns:minmax(0,1.4fr) 90px 110px minmax(0,1.6fr) 120px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow:last-of-type{border-bottom:0}
+.trow.h{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+.trow b.tk{font-family:var(--display);font-size:22px;color:var(--c)}
+.trow .q{display:flex;gap:4px;align-items:center}
+.trow .q button{background:var(--soft);border:2px solid var(--line);border-radius:8px;padding:4px 8px;font-weight:700;font-size:15px;min-width:52px}
+.trow .q input{font:600 20px var(--body);width:110px;padding:5px 8px;border:2px solid var(--line);border-radius:8px;text-align:right;background:var(--paper);color:var(--ink)}
+.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.tsum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-weight:700}
+.lockmsg{background:var(--dark);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;margin-bottom:8px}
+@media (max-width:900px){.cos{grid-template-columns:1fr 1fr}.hostgrid{grid-template-columns:1fr}.trow{grid-template-columns:1fr 80px 1fr}.trow .hide-s{display:none}.jin{grid-template-columns:1fr 110px 110px}}
+
+/* finale */
+.finale{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a0a10,#0a0a0a 70%);color:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;padding:3vh 3vw;overflow:auto}
+.finale canvas{position:fixed;inset:0;pointer-events:none}
+.finale h2{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,80px);margin:0;line-height:1}
+.finale .kick{font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FF8A99;font-size:clamp(14px,1.6vw,22px)}
+.ranks{display:grid;gap:12px;width:min(1100px,94vw);margin-top:3vh}
+.rk{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:18px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 22px;opacity:0;transform:translateY(24px) scale(.97);transition:all .8s cubic-bezier(.2,1.2,.4,1)}
+.rk.in{opacity:1;transform:none}
+.rk .p{font-family:var(--display);font-weight:700;font-size:clamp(34px,4vw,58px);color:#FF8A99}
+.rk .n{font-family:var(--display);font-weight:700;font-size:clamp(30px,3.6vw,52px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .v{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.2vw,48px);font-variant-numeric:tabular-nums}
+.rk .v small{display:block;font-family:var(--body);font-size:16px;font-weight:600;opacity:.75;text-align:right}
+.rk.first{background:var(--red);border-color:#fff}
+.rk.first .p{color:#fff}
+.fbar{display:flex;gap:10px;margin-top:3vh;position:relative;z-index:2;flex-wrap:wrap;justify-content:center}
+.fbar .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#fff}
+table.full{border-collapse:collapse;width:min(1100px,94vw);margin-top:3vh;font-variant-numeric:tabular-nums;font-size:20px}
+table.full th,table.full td{padding:6px 12px;border-bottom:1px solid rgba(255,255,255,.2);text-align:right}
+table.full th:nth-child(-n+2),table.full td:nth-child(-n+2){text-align:left}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="/logo-214.png" alt="District 214"><a href="/">District 214 Accounting</a> | Chapter 11: IPO to Payday<span class="sp"></span><span class="zm"><button id="zo" aria-label="Smaller numbers">A−</button><button id="zi" aria-label="Bigger numbers">A+</button></span><span class="pill" id="who" hidden></span></div>
+  <main id="app"></main>
+</div>
+<script>
+"use strict";
+/* ============================================================ GAME DATA
+   Four fictional companies, four years. Prices are the price at the START of each year (the trading price).
+   CLOSE is the final closing-bell price used for the standings. DPS = dividend per share paid that year
+   on the shares a team held coming into the year. */
+const CO=[
+ {t:"STRD",n:"Stride Athletic",s:"Sneakers and gear",c:"#C1102F"},
+ {t:"PXFG",n:"Pixel Forge Games",s:"Video games",c:"#6F3FA8"},
+ {t:"PRPL",n:"Prairie Power & Light",s:"Electric utility",c:"#1F5FAD"},
+ {t:"FORK",n:"Fresh Fork Kitchen",s:"Fast-casual food",c:"#1E7A3C"}];
+const START_CASH=100000, B1=500, B2=250; // analyst bonus: right on the 1st try, right on the 2nd try
+const ACCTS=["Cash","Land","Equipment","Building","Common Stock","Preferred Stock","Paid-In Capital in Excess of Par","Retained Earnings","Dividends Payable"];
+const E=(dr,crs)=>[[dr[0],"dr",dr[1]],...crs.map(c=>[c[0],"cr",c[1]])];
+const YEARS=[
+ {y:1,title:"IPO Day",sub:"Four companies go public. Record two of the IPOs, then buy in at the IPO price.",
+  price:[25,20,40,15],dps:[0,0,0,0],
+  news:["IPO: 400,000 shares of $1 par common stock at $25.","IPO: 600,000 shares of $1 par common stock at $20.","IPO: 700,000 shares of $10 par common stock at $40.","IPO: 300,000 shares of $2 par common stock at $15."],
+  outlook:["Popular running shoe line. Plans to pay a dividend.","One game in the works. Says it will not pay dividends.","Steady power company. Known for big dividends.","Growing fast in the suburbs. Small dividend planned."],
+  tasks:[
+   {id:"y1e1",kind:"entry",co:1,label:"Pixel Forge's IPO",p:"Pixel Forge Games issued 600,000 shares of $1 par value common stock for $20 cash per share. Record Pixel Forge's journal entry.",key:E(["Cash",12000000],[["Common Stock",600000],["Paid-In Capital in Excess of Par",11400000]])},
+   {id:"y1e2",kind:"entry",co:2,label:"Prairie Power's IPO",p:"Prairie Power & Light issued 700,000 shares of $10 par value common stock for $40 cash per share. Record Prairie Power's journal entry.",key:E(["Cash",28000000],[["Common Stock",7000000],["Paid-In Capital in Excess of Par",21000000]])}]},
+ {y:2,title:"Year 2",sub:"The first annual reports are out. Find each company's EPS, collect your dividends, then trade.",
+  price:[28,32,41,19],dps:[0.50,0,2.40,0.30],
+  news:["Signature shoe sold out nationwide. First dividend: $0.50 a share.","Debut game Skyward hit #1. Every dollar goes into the sequel, so no dividend.","Steady year. Dividend: $2.40 a share. Traded stock for land for a solar farm.","Opened 12 new locations. First dividend: $0.30 a share."],
+  report:{rows:[["Net income",[1040000,960000,2250000,540000],"$"],["Preferred dividends",[40000,0,150000,0],"$"],["Weighted-avg. common shares",[400000,600000,700000,300000],"#"]]},
+  tasks:[
+   {id:"y2e",kind:"entry",co:2,label:"Prairie Power buys land with stock",p:"Prairie Power issued 50,000 shares of $10 par value common stock in exchange for land with a fair value of $2,050,000. Record Prairie Power's journal entry.",key:E(["Land",2050000],[["Common Stock",500000],["Paid-In Capital in Excess of Par",1550000]])},
+   ...[2.50,1.60,3.00,1.80].map((a,i)=>({id:"y2eps"+i,kind:"num",co:i,label:CO[i].t+" earnings per share",p:"(Net income − Preferred dividends) ÷ Weighted-avg. common shares",ans:a,unit:"$",tol:0.005})),
+   {id:"y2div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you bought on IPO Day. Shares owned × dividend per share, added up for all four companies."}]},
+ {y:3,title:"Year 3",sub:"Prices moved. Find each company's P/E ratio before you trade. Is anything overpriced?",
+  price:[33,46,44,24],dps:[0.60,0,2.50,0.30],
+  news:["Signed a pro basketball star. Dividend raised to $0.60 a share.","Sequel hype pushed the stock to $46, but huge spending cut earnings. Rumor: the sequel may be delayed.","Solar farm is online. Dividend: $2.50 a share.","Still expanding. Some customers are complaining about food quality online."],
+  report:{rows:[["Earnings per share",[3.00,0.80,3.52,2.00],"$2"]]},
+  tasks:[
+   {id:"y3e",kind:"entry",co:0,label:"Stride sells more stock",p:"Stride Athletic issued 20,000 more shares of $1 par value common stock for $33 cash per share. Record Stride's journal entry.",key:E(["Cash",660000],[["Common Stock",20000],["Paid-In Capital in Excess of Par",640000]])},
+   ...[11.0,57.5,12.5,12.0].map((a,i)=>({id:"y3pe"+i,kind:"num",co:i,label:CO[i].t+" P/E ratio",p:"Market price per share ÷ Earnings per share. Round to one decimal.",ans:a,unit:"times",tol:0.051})),
+   {id:"y3div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 3. Shares owned × dividend per share, added up."}]},
+ {y:4,title:"Year 4",sub:"Big news this year. Find each dividend yield and Prairie Power's book value, collect dividends, then make your final trades.",
+  price:[36,22,45,16],dps:[0.72,0,2.70,0.40],
+  news:["Steady growth. Dividend raised to $0.72 a share.","The sequel was delayed a year and the stock crashed to $22. The CEO confirmed a spring launch, and early reviews are glowing.","State approved a rate increase. Dividend: $2.70 a share.","Food safety recall closed 20 locations. Dividend cut to $0.40, and it may be suspended."],
+  report:{rows:[["Dividend per share",[0.72,0,2.70,0.40],"$2"]]},
+  tasks:[
+   {id:"y4e",kind:"entry",co:3,label:"Fresh Fork buys equipment with stock",p:"Fresh Fork issued 25,000 shares of $2 par value common stock in exchange for kitchen equipment with a fair value of $400,000. Record Fresh Fork's journal entry.",key:E(["Equipment",400000],[["Common Stock",50000],["Paid-In Capital in Excess of Par",350000]])},
+   ...[2.0,0,6.0,2.5].map((a,i)=>({id:"y4yld"+i,kind:"num",co:i,label:CO[i].t+" dividend yield",p:"Dividend per share ÷ Market price per share. Enter it as a percent.",ans:a,unit:"%",tol:0.051,pct:true})),
+   {id:"y4bv",kind:"num",co:2,label:"PRPL book value per share",p:"Prairie Power has total stockholders' equity of $25,500,000, preferred stock of $3,000,000, and 750,000 common shares outstanding.",ans:30,unit:"$",tol:0.005},
+   {id:"y4div",kind:"div",label:"Your dividend check",p:"Dividends are paid on the shares you owned coming into Year 4. Shares owned × dividend per share, added up."}]}
+];
+const CLOSE={price:[42,40,47,11],news:["Record sales year. Closes at $42.","Sequel launched to rave reviews. Closes at $40.","Another steady year. Closes at $47.","Recall lawsuits pile up and the dividend is suspended. Closes at $11."]};
+const WHY=[
+ "Pixel Forge traded high in Year 3 with a P/E near 58 while the sequel was in doubt. Teams that sold there and bought back at $22 in Year 4 won big.",
+ "Prairie Power's 6% dividend yield paid real cash every year even though its price barely moved.",
+ "Fresh Fork's quality complaints in Year 3 were the warning before the recall.",
+ "Every right answer on the first try added $"+B1+" to your cash."];
+
+/* ============================================================ HELPERS */
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const r2=n=>Math.round(n*100)/100;
+const money=(n,c)=>{const a=r2(Math.abs(n));return (n<0?"−$":"$")+(c||!Number.isInteger(a)?a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):a.toLocaleString("en-US"))};
+const comma=n=>Number(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ord=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+const rid=()=>Math.random().toString(36).slice(2,9);
+const parseNum=s=>{const v=String(s==null?"":s).replace(/[$,%\s]/g,"").replace(/[−–]/g,"-");if(v===""||isNaN(+v))return null;return +v};
+const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function beep(f,d){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const ROLE=window.PA_ROLE||"team";
+const MOCK=/[?&]mock=1/.test(location.search);
+const priceAt=(y,i)=>y>=5?CLOSE.price[i]:YEARS[Math.max(1,y)-1].price[i];
+const yearOf=st=>st.phase==="close"||st.phase==="final"?5:(st.y||1);
+const valueOf=(rec,y)=>rec.cash+rec.hold.reduce((s,h,i)=>s+h*priceAt(y,i),0);
+const divDue=(rec,y)=>r2(rec.start?rec.start.reduce((s,h,i)=>s+h*YEARS[y-1].dps[i],0):0);
+
+/* ---------- backend (same database as the other class games) ---------- */
+function mockNet(){
+  const KEY="ipoLiveMock",bc=("BroadcastChannel" in window)?new BroadcastChannel(KEY):null,subs=[];
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}};
+  const write=t=>{localStorage.setItem(KEY,JSON.stringify(t));fire();if(bc)bc.postMessage(1)};
+  const at=(t,p)=>p.split("/").filter(Boolean).reduce((o,k)=>o==null?undefined:o[k],t);
+  const put=(t,p,v)=>{const ks=p.split("/").filter(Boolean);let o=t;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=="object"||o[k]===null)o[k]={};o=o[k]});if(v===null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=v};
+  const fire=()=>{const t=read();subs.forEach(s=>{const v=JSON.stringify(at(t,s.p)??null);if(v!==s.last){s.last=v;s.cb(JSON.parse(v))}})};
+  if(bc)bc.onmessage=fire;window.addEventListener("storage",e=>{if(e.key===KEY)fire()});
+  return{kind:"mock",get:async p=>at(read(),p)??null,set:async(p,v)=>{const t=read();put(t,p,v);write(t)},
+    remove:async p=>{const t=read();put(t,p,null);write(t)},
+    on:(p,cb)=>{const s={p,cb,last:undefined};subs.push(s);setTimeout(fire,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}}};
+}
+async function vercelNet(){
+  const call=async(op,path,v)=>{const r=await fetch("/api/live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op,path,v})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+  try{const p=await call("ping");if(!p.ok)return null}catch(e){return null}
+  return{kind:"vercel",get:async p=>(await call("get",p)).v??null,set:(p,v)=>call("set",p,v),remove:p=>call("remove",p),
+    on:(p,cb)=>{let last,stop=false,t;
+      const tick=async()=>{if(stop)return;if(!document.hidden){try{const v=(await call("get",p)).v??null,s=JSON.stringify(v);if(s!==last){last=s;cb(v)}}catch(e){}}if(!stop)t=setTimeout(tick,1200)};
+      tick();return()=>{stop=true;clearTimeout(t)}}};
+}
+let NET=null;
+async function net(){if(NET)return NET;NET=MOCK?mockNet():await vercelNet();return NET}
+function needSetup(){app.innerHTML=`<div class="panel"><h2>${ROLE==="teacher"?"Class games need a one-time setup":"The game isn't open yet"}</h2><p>${ROLE==="teacher"?"Connect Upstash for Redis to this Vercel project (Storage tab), then redeploy.":"Wait for your teacher to start it, then reload this page."}</p><button class="btn main" id="b">Reload</button></div>`;$("#b").onclick=()=>location.reload()}
+
+/* ---------- number size ---------- */
+const ZKEY=ROLE==="teacher"?"ipoNumSize":"ipoTeamZoom";
+function getZ(){let z=1;try{z=+localStorage.getItem(ZKEY)||1}catch(e){}return z}
+function setZ(d){let z=Math.min(1.8,Math.max(.7,Math.round((getZ()+d)*10)/10));try{localStorage.setItem(ZKEY,z)}catch(e){}applyZ()}
+function applyZ(){const z=getZ();if(ROLE==="teacher")document.documentElement.style.setProperty("--nk",z);else app.style.zoom=z===1?"":z}
+$("#zo").onclick=()=>setZ(-.1);$("#zi").onclick=()=>setZ(.1);applyZ();
+
+/* ---------- shared pieces ---------- */
+function coCards(y,opts){opts=opts||{};
+  return `<div class="cos">${CO.map((c,i)=>{const p=y>=5?CLOSE.price[i]:YEARS[y-1].price[i],prev=y>1?(y>=5?YEARS[3].price[i]:YEARS[y-2].price[i]):null;
+    const ch=prev==null?"":`<div class="ch ${p>=prev?"up":"dn"}">${p>=prev?"▲":"▼"} ${money(Math.abs(p-prev))} (${p>=prev?"+":"−"}${Math.abs(Math.round((p-prev)/prev*100))}%)</div>`;
+    const nw=y>=5?CLOSE.news[i]:YEARS[y-1].news[i];const ol=y===1?`<div class="nw" style="color:var(--muted)">${esc(YEARS[0].outlook[i])}</div>`:"";
+    return `<div class="co" style="--c:${c.c}"><div class="tk"><b>${c.t}</b><small>${esc(c.s)}</small></div><div class="nm">${esc(c.n)}</div>
+      <div class="px">${money(p,true)}</div>${ch}<div class="nw">${esc(nw)}</div>${ol}${opts.hold?`<div class="dv">You own ${comma(opts.hold[i])} shares</div>`:""}</div>`}).join("")}</div>`}
+function reportTable(Y){
+  const rows=[["Market price per share",Y.price,"$2"],...(Y.report?Y.report.rows:[])];
+  const f=(v,k)=>k==="#"?comma(v):k==="$2"?money(v,true):money(v);
+  return `<div class="tw"><table class="rep"><thead><tr><th>Year ${Y.y} annual report</th>${CO.map(c=>`<th>${c.t}</th>`).join("")}</tr></thead><tbody>
+   ${rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map(v=>`<td>${f(v,r[2])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function jeHTML(key){return `<div class="je">${key.map(([a,s,v])=>`<span class="a${s==="cr"?" ind":""}">${esc(a)}</span><span class="v">${s==="dr"?comma(v):""}</span><span class="v">${s==="cr"?comma(v):""}</span>`).join("")}</div>`}
+function fmtAns(t){return t.unit==="$"?money(t.ans,true):t.unit==="%"?t.ans.toFixed(1)+"%":t.ans.toFixed(1)+" times"}
+
+/* ============================================================ TEACHER (projector) */
+let H=null;
+const DEFAULTS={m1:4,m2:5,m3:5,m4:5};
+function hdr(){return `<h1 class="title">IPO to <span>Payday</span></h1>`}
+async function hostSetup(){
+  const N=await net();if(!N)return needSetup();
+  app.innerHTML=`${hdr()}<p class="lede">Teacher screen. One iPad per team. Every team starts with $${comma(START_CASH)} and four fictional companies going public. Each year teams must record the year's stock issuance entry, compute the year's ratios, and figure their own dividend check before the trading desk unlocks. Right on the first try adds $${B1} to their cash, second try $${B2}. Highest portfolio value at the closing bell wins. About 25 minutes.</p>
+   <div class="panel"><h2>Start a game</h2><p class="note">Minutes on the clock for each year. You can add time or move on whenever you want.</p>
+   <div class="cfg"><label>IPO Day (Year 1)<input id="m1" type="number" min="1" max="15" value="${DEFAULTS.m1}"></label><label>Year 2<input id="m2" type="number" min="1" max="15" value="${DEFAULTS.m2}"></label><label>Year 3<input id="m3" type="number" min="1" max="15" value="${DEFAULTS.m3}"></label><label>Year 4<input id="m4" type="number" min="1" max="15" value="${DEFAULTS.m4}"></label></div>
+   <button class="btn main" id="go">Start a new game</button><div class="err" id="er"></div></div>`;
+  $("#go").onclick=async()=>{const cfg={};["m1","m2","m3","m4"].forEach(k=>cfg[k]=Math.max(1,+$("#"+k).value||DEFAULTS[k]));
+    for(let n=0;n<6;n++){const code=String(1000+Math.floor(Math.random()*9000));
+      try{if(N.kind==="mock"&&await N.get("games/"+code))continue;await N.set("games/"+code,{game:"ipo",created:Date.now(),state:{phase:"lobby",y:0,cfg}});startHost(N,code);return}catch(e){if(!/in use/i.test(e.message))return $("#er").textContent="Couldn't start: "+e.message}}
+    $("#er").textContent="Try again."};
+}
+function startHost(N,code){
+  H={N,code,state:null,players:{},qr:null};
+  try{history.replaceState(null,"","?host="+code+(MOCK?"&mock=1":""))}catch(e){}
+  H.off=N.on("games/"+code,g=>{if(!g){return}H.state=g.state;H.players=g.players||{};hostRender()});
+}
+function teams(){return Object.entries(H.players||{}).map(([id,p])=>({id,...p})).filter(p=>p&&p.name).sort((a,b)=>(a.joined||0)-(b.joined||0))}
+function hostSet(st){H.state=st;H.N.set("games/"+H.code+"/state",st).catch(()=>{});hostRender()}
+function joinUrl(){return location.origin+"/ipo-to-payday?code="+H.code+(MOCK?"&mock=1":"")}
+async function getQR(){if(H.qr!=null)return;H.qr="";try{const m=await import("/chapter-10/qr.js");H.qr=m.qrSVG(joinUrl(),"#111");hostRender()}catch(e){}}
+function progress(p,Y){const ts=Y.tasks,d=p.done||{};const n=ts.filter(t=>d[t.id]).length;return{n,of:ts.length,traded:p.tradedY===Y.y}}
+function standings(){return teams().map(p=>({id:p.id,name:p.name,value:r2(valueOf(p,5)),bonus:p.bonus||0,divs:p.divs||0})).sort((a,b)=>b.value-a.value)}
+function hostRender(){
+  const st=H.state;if(!st)return;
+  if(st.phase==="final"){if(!app.querySelector(".finale"))finale();return} // the finale draws itself
+  const T=teams();
+  if(st.phase==="lobby"){getQR();
+    app.innerHTML=`<div class="lobby">${hdr()}<div class="lobtop"><div><div class="join">Go to the Accounting site, open <b>IPO to Payday</b>, and enter</div><div class="code">${H.code}</div><div class="url">${esc(joinUrl())}</div></div>${H.qr?`<div class="qr">${H.qr}</div>`:""}</div>
+      <div class="names">${T.map(p=>`<span>${esc(p.name)}</span>`).join("")||'<span class="note" style="border:0;background:none">Waiting for teams…</span>'}</div>
+      <p style="font-family:var(--display);font-size:24px">${T.length} team${T.length===1?"":"s"} in</p>
+      <div class="row" style="justify-content:center"><button class="btn main" id="b1" ${T.length?"":"disabled"}>Open IPO Day</button><button class="btn" id="er">Erase game</button></div></div>`;
+    $("#b1").onclick=()=>openYear(1);$("#er").onclick=hostErase;return}
+  if(st.phase==="close"){
+    app.innerHTML=`<div class="headline"><div class="yr">The <span>Closing Bell</span></div><div class="sub">Final prices. Every portfolio is valued at these prices plus cash.</div></div>${coCards(5)}
+      <div class="keys" style="margin-top:14px"><div class="kbox"><h3>What happened</h3>${WHY.map(w=>`<p>${esc(w)}</p>`).join("")}</div></div>
+      <div class="ctrl"><button class="btn main" id="fin">Final standings</button><button class="btn" id="back">Back to Year ${st.y}</button></div>`;
+    $("#fin").onclick=()=>{const S=standings();hostSet({...st,phase:"final",final:S,revealed:false});finale()};$("#back").onclick=()=>hostSet({...st,phase:"year",early:false});return}
+  const Y=YEARS[st.y-1];
+  const tiles=T.map(p=>{const g=progress(p,Y);return `<div class="tile${g.n===g.of?" ok":""}"><span class="tn">${esc(p.name)}</span><span class="pg">${g.n}/${g.of}</span><span class="bar"><i style="width:${g.n/g.of*100}%"></i></span><span class="tr">${g.n<g.of?"Working":g.traded?"✓ Traded":"Trading desk open"}</span></div>`}).join("");
+  const main=st.show?`<div class="keys">${Y.tasks.filter(t=>t.kind==="entry").map(t=>`<div class="kbox wide"><h3>${esc(t.label)}</h3><p class="note">${esc(t.p)}</p>${jeHTML(t.key)}</div>`).join("")}
+      ${Y.tasks.some(t=>t.kind==="num")?`<div class="kbox"><h3>Ratios</h3><div class="kgrid">${Y.tasks.filter(t=>t.kind==="num").map(t=>`<span>${esc(t.label)}</span><span>${fmtAns(t)}</span>`).join("")}</div></div>`:""}
+      ${Y.y>1?`<div class="kbox"><h3>Dividend per share this year</h3><div class="kgrid">${CO.map((c,i)=>`<span>${c.t}</span><span>${money(Y.dps[i],true)}</span>`).join("")}</div><p class="note" style="margin-top:6px">Each team's check = shares it owned coming into the year × these amounts.</p></div>`:""}</div>`
+    :`${coCards(st.y)}${Y.y>1?`<div style="margin-top:12px">${reportTable(Y)}</div>`:""}`;
+  const left=st.timer?st.timer.end-Date.now():null;
+  app.innerHTML=`<div class="headline"><div class="yr">${Y.y===1?"IPO <span>Day</span>":"Year <span>"+Y.y+"</span>"}</div><div class="sub">${esc(Y.sub)}</div></div>
+    <div class="hostgrid"><div>${main}</div><div>
+      <div class="timer" id="tm">${st.timer?fmtT(left):fmtT(st.cfg["m"+Y.y]*60000)}</div>
+      <div class="ctrl">${st.timer?`<button class="btn" data-a="add">+1 min</button>`:`<button class="btn main" data-a="start">Start clock</button>`}<button class="btn" data-a="show">${st.show?"Back to the news":"Show answers"}</button></div>
+      <div class="tiles">${tiles}</div>
+      <div class="ctrl"><button class="btn main" data-a="next">${Y.y<4?"Next: Year "+(Y.y+1)+" →":"Closing bell →"}</button><button class="btn dark" data-a="end">End game now</button></div>
+    </div></div>`;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>hostAct(b.dataset.a));
+  tick();
+}
+function openYear(y){const st=H.state;hostSet({...st,phase:"year",y,timer:null,show:false})}
+function hostAct(a){const st=H.state,Y=YEARS[st.y-1];
+  if(a==="start"){const ms=st.cfg["m"+Y.y]*60000,now=Date.now();hostSet({...st,timer:{id:rid(),end:now+ms,sent:now}})}
+  if(a==="add"&&st.timer){const now=Date.now();hostSet({...st,timer:{id:rid(),end:st.timer.end+60000,sent:now}})}
+  if(a==="show")hostSet({...st,show:!st.show});
+  if(a==="next"){if(st.y<4)openYear(st.y+1);else hostSet({...st,phase:"close",timer:null,show:false})}
+  if(a==="end"){hostSet({...st,phase:"close",timer:null,show:false,early:true})}
+}
+let lastBeep=null;
+function tick(){const el=$("#tm");const st=(ROLE==="teacher"?H&&H.state:ME&&ME.state);
+  if(ROLE==="teacher"){if(!el||!st||!st.timer)return;const ms=st.timer.end-Date.now();el.textContent=fmtT(ms);el.classList.toggle("low",ms>0&&ms<=30000);el.classList.toggle("done",ms<=0);if(ms<=0&&lastBeep!==st.timer.id){lastBeep=st.timer.id;beep(440,.5)}}
+  else{const c=$("#cd");if(!c||!st||!st.timer)return;c.textContent=fmtT(remain(st.timer))}}
+setInterval(tick,250);
+async function hostErase(){if(H){try{H.off&&H.off();await H.N.remove("games/"+H.code)}catch(e){}}H=null;stopFireworks();try{history.replaceState(null,"",location.pathname+(MOCK?"?mock=1":""))}catch(e){}hostSetup()}
+
+/* ---------- finale: slow 5th-to-1st reveal ---------- */
+let FW=null,FIN=[];
+function fanfare(){[[523,0],[659,.12],[784,.24],[1047,.4]].forEach(([f,t])=>setTimeout(()=>beep(f,.35),t*1000))}
+function stopFireworks(){FIN.forEach(clearTimeout);FIN=[];if(FW){cancelAnimationFrame(FW.raf);FW=null}}
+function startFireworks(){
+  const cv=$("#fw");if(!cv||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cx=cv.getContext("2d");
+  const dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;
+  const COLS=["#C1102F","#E8193C","#FFFFFF","#FFFFFF","#D9D9D9"],rockets=[],parts=[],t0=performance.now();
+  const launch=()=>{const W=cv.width,Hh=cv.height;rockets.push({x:W*(.12+Math.random()*.76),y:Hh,vx:(Math.random()-.5)*1.2*dpr,vy:-(Hh*.0125+Math.random()*Hh*.004),ty:Hh*(.12+Math.random()*.35),c:COLS[Math.floor(Math.random()*COLS.length)]})};
+  const burst=r=>{const n=70+Math.floor(Math.random()*40),sp=(2.2+Math.random()*2.2)*dpr;for(let k=0;k<n;k++){const a=Math.PI*2*k/n,v=sp*(.35+Math.random()*.75);parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,d:.008+Math.random()*.01,c:Math.random()<.25?"#FFFFFF":r.c,s:(1.6+Math.random()*1.4)*dpr})}};
+  FW={raf:0};
+  const frame=now=>{if(!FW)return;const el=now-t0,rate=el<7000?260:el<20000?900:1800;if(now-(FW.l||0)>rate){FW.l=now;launch()}
+    cx.globalCompositeOperation="destination-out";cx.fillStyle="rgba(0,0,0,.22)";cx.fillRect(0,0,cv.width,cv.height);cx.globalCompositeOperation="lighter";
+    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.x+=r.vx;r.y+=r.vy;r.vy+=.09*dpr;cx.fillStyle=r.c;cx.beginPath();cx.arc(r.x,r.y,2.2*dpr,0,7);cx.fill();if(r.y<=r.ty||r.vy>=0){burst(r);rockets.splice(i,1)}}
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.045*dpr;p.life-=p.d;if(p.life<=0){parts.splice(i,1);continue}cx.globalAlpha=p.life;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s,0,7);cx.fill()}
+    cx.globalAlpha=1;FW.raf=requestAnimationFrame(frame)};
+  FW.raf=requestAnimationFrame(frame);
+}
+function finale(){
+  const S=H.state.final||[],top=S.slice(0,5);stopFireworks();
+  const ret=v=>{const g=(v/START_CASH-1)*100;return (g>=0?"+":"−")+Math.abs(g).toFixed(1)+"%"};
+  app.innerHTML=`<div class="finale"><canvas id="fw"></canvas><div class="kick">IPO to Payday · Final portfolio value at the closing bell</div><h2>Final standings</h2>
+    <div class="ranks">${top.map((x,i)=>`<div class="rk${i===0?" first":""}" data-i="${i}"><span class="p">${ord(i+1)}</span><span class="n">${esc(x.name)}</span><span class="v">${money(x.value)}<small>${ret(x.value)} · bonuses ${money(x.bonus)} · dividends ${money(x.divs)}</small></span></div>`).reverse().join("")}</div>
+    <div class="fbar"><button class="btn" id="all">Everyone</button><button class="btn" id="again">Replay</button><button class="btn" id="bk">Back</button><button class="btn" id="er">Erase game</button></div></div>`;
+  $("#all").onclick=()=>{stopFireworks();allTeams()};$("#again").onclick=finale;$("#bk").onclick=()=>{stopFireworks();hostSet({...H.state,phase:"close"})};$("#er").onclick=hostErase;
+  const seq=[4,3,2,1,0].filter(i=>top[i]),at=[2000,8000,14500,21000,28500].slice(5-seq.length);
+  FIN=seq.map((i,n)=>setTimeout(()=>{const el=app.querySelector(`.rk[data-i="${i}"]`);if(!el)return;el.classList.add("in");
+    if(i===0){fanfare();startFireworks();H.N.set("games/"+H.code+"/state",{...H.state,revealed:true}).catch(()=>{})}else beep(i<3?660:520,.15)},at[n]));
+}
+function allTeams(){const S=H.state.final||[];
+  app.innerHTML=`<div class="finale"><div class="kick">IPO to Payday</div><h2>Every team</h2><table class="full"><thead><tr><th>#</th><th>Team</th><th>Final value</th><th>Analyst bonuses</th><th>Dividends</th></tr></thead><tbody>
+   ${S.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${money(x.value)}</td><td>${money(x.bonus)}</td><td>${money(x.divs)}</td></tr>`).join("")}</tbody></table>
+   <div class="fbar"><button class="btn" id="bk">Back to the reveal</button><button class="btn" id="er">Erase game</button></div></div>`;
+  $("#bk").onclick=finale;$("#er").onclick=hostErase;
+  if(!H.state.revealed)H.N.set("games/"+H.code+"/state",{...H.state,revealed:true}).catch(()=>{});
+}
+
+/* ============================================================ TEAM (iPad) */
+let ME=null;const SKEY="ipoSession";
+const DRAFT={};
+async function joinForm(err){
+  const N=await net();if(!N)return needSetup();
+  const qc=(location.search.match(/[?&]code=(\d{4})/)||[])[1]||"";
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}
+  if(saved&&saved.code&&(!qc||qc===saved.code)&&!err){const rec=await N.get(`games/${saved.code}/players/${saved.pid}`).catch(()=>null);if(rec&&rec.name)return startTeam(N,saved.code,saved.pid,rec)}
+  app.innerHTML=`${hdr()}<p class="lede">Your team runs a $${comma(START_CASH)} portfolio for four years. Record the stock entries, crunch the ratios, collect your dividends, and trade. Highest value at the closing bell wins.</p>
+   <div class="panel"><h2>Join the game</h2><label class="note" for="c">Game code</label><input class="field code" id="c" inputmode="numeric" maxlength="4" value="${esc(qc)}" autocomplete="off">
+   <label class="note" for="n">Team name</label><input class="field" id="n" maxlength="24" autocomplete="off" placeholder="Example: Wolf of Hersey">
+   <button class="btn main" id="j">Join</button><div class="err" id="er">${esc(err||"")}</div></div>`;
+  $("#j").onclick=async()=>{const code=$("#c").value.trim(),name=$("#n").value.trim().replace(/\s+/g," ");
+    if(!/^\d{4}$/.test(code))return $("#er").textContent="Enter the 4-digit code on the board.";if(!name)return $("#er").textContent="Enter a team name.";
+    const st=await N.get(`games/${code}/state`).catch(()=>null);if(!st)return $("#er").textContent="No game with that code.";
+    const pid="p"+rid(),rec={name,joined:Date.now(),cash:START_CASH,hold:[0,0,0,0],start:[0,0,0,0],startY:0,done:{},bonus:0,divs:0};
+    await N.set(`games/${code}/players/${pid}`,rec);try{localStorage.setItem(SKEY,JSON.stringify({code,pid}))}catch(e){}startTeam(N,code,pid,rec)};
+}
+function startTeam(N,code,pid,rec){
+  ME={N,code,pid,rec,state:null,anchor:null,sig:""};
+  $("#who").hidden=false;$("#who").textContent=rec.name;
+  ME.off=N.on(`games/${code}/state`,st=>{if(!st){try{localStorage.removeItem(SKEY)}catch(e){}ME.off&&ME.off();return joinForm("That game has ended.")}ME.state=st;
+    if(st.timer&&(!ME.anchor||ME.anchor.id!==st.timer.id))ME.anchor={id:st.timer.id,t0:Date.now(),left:st.timer.end-st.timer.sent};teamRender()});
+}
+function remain(T){const A=ME&&ME.anchor;if(!A||A.id!==T.id)return T.end-T.sent;return A.left-(Date.now()-A.t0)}
+function saveRec(){ME.N.set(`games/${ME.code}/players/${ME.pid}`,ME.rec).catch(()=>{})}
+/* Lock in the holdings each team brings into a year: dividends are paid on these. */
+function rollYear(){const st=ME.state,R=ME.rec;if(st.phase==="year"&&R.startY!==st.y){R.start=R.hold.slice();R.startY=st.y;saveRec()}}
+function teamRender(force){
+  const st=ME.state,R=ME.rec;if(!st)return;
+  const sig=JSON.stringify([st.phase,st.y,st.timer&&st.timer.id,st.revealed,R]);
+  if(!force&&sig===ME.sig)return;ME.sig=sig;
+  if(st.phase==="lobby"){app.innerHTML=`<div class="wait"><h2>You're in, ${esc(R.name)}!</h2><p>Your team has ${money(START_CASH)} to invest. Watch the board. IPO Day starts soon.</p></div>`;return}
+  if(st.phase==="close"||st.phase==="final"){const v=valueOf(R,5);const S=st.final||[];const rank=S.findIndex(x=>x.id===ME.pid);
+    app.innerHTML=`<div class="wait"><h2>${st.phase==="final"&&st.revealed&&rank>=0?"You finished "+ord(rank+1)+"!":"The closing bell"}</h2><p>Final portfolio value</p><p style="font-family:var(--display);font-size:64px;color:var(--ink);margin:0">${money(v)}</p>
+     <p>${(v>=START_CASH?"Up ":"Down ")+Math.abs((v/START_CASH-1)*100).toFixed(1)}% · Analyst bonuses ${money(R.bonus)} · Dividends ${money(R.divs)}</p>${st.phase==="final"&&!st.revealed?"<p><b>Eyes on the board for the standings.</b></p>":""}</div>
+     <div style="margin-top:10px">${coCards(5,{hold:R.hold})}</div>`;return}
+  rollYear();
+  const Y=YEARS[st.y-1],done=Y.tasks.every(t=>R.done[t.id]);
+  const nDone=Y.tasks.filter(t=>R.done[t.id]).length;
+  app.innerHTML=`<div class="headline"><div class="yr">${Y.y===1?"IPO <span>Day</span>":"Year <span>"+Y.y+"</span>"}</div><div class="sub">${esc(Y.sub)}</div></div>
+   <div class="bar1"><div class="stat"><small>Cash</small><b>${money(R.cash,true)}</b></div><div class="stat"><small>Portfolio value</small><b>${money(valueOf(R,st.y),true)}</b></div><div class="stat"><small>Analyst bonuses</small><b>${money(R.bonus)}</b></div>${st.timer?`<div class="stat cd"><small>Time left</small><b id="cd">${fmtT(remain(st.timer))}</b></div>`:""}</div>
+   ${coCards(st.y,{hold:R.hold})}
+   ${Y.y>1?`<div style="margin-top:12px">${reportTable(Y)}</div>`:""}
+   <div class="sec">Analyst work <span class="badge">${nDone} of ${Y.tasks.length} done</span></div>
+   ${Y.tasks.map(t=>taskHTML(t,Y)).join("")}
+   <div class="sec">Trading desk</div>${tradeHTML(Y,done)}`;
+  wire(Y,done);
+}
+function taskHTML(t,Y){
+  const R=ME.rec,d=R.done[t.id],c=t.co!=null?CO[t.co].c:"var(--dark)";
+  const head=`<h3><span class="tag" style="--c:${c}">${t.co!=null?CO[t.co].t:"You"}</span>${esc(t.label)}</h3>`;
+  if(d){const what=t.kind==="entry"?jeHTML(t.key):t.kind==="div"?`<b>${money(d.ans,true)}</b> added to your cash`:`<b>${fmtAns(t)}</b>`;
+    return `<div class="task ${d.shown?"shown":"done"}">${head}<div>${what}</div><div class="msg ${d.shown?"":"ok"}">${d.shown?"Answer shown, no bonus.":"✓ Right"+(d.bonus?" · +"+money(d.bonus)+" bonus":"")}</div></div>`}
+  const tries=(R.tries&&R.tries[t.id])||0,show=tries>=3?`<button class="btn" data-show="${t.id}">Show answer</button>`:"";
+  const dr=DRAFT[t.id]||{};
+  if(t.kind==="entry"){const rows=[0,1,2].map(k=>{const r=dr[k]||{};return `<select data-t="${t.id}" data-k="${k}" data-f="a" aria-label="Account ${k+1}"><option value="">Choose account</option>${ACCTS.map(a=>`<option${r.a===a?" selected":""}>${esc(a)}</option>`).join("")}</select>
+      <input data-t="${t.id}" data-k="${k}" data-f="dr" inputmode="decimal" aria-label="Debit ${k+1}" value="${esc(r.dr||"")}"><input data-t="${t.id}" data-k="${k}" data-f="cr" inputmode="decimal" aria-label="Credit ${k+1}" value="${esc(r.cr||"")}">`}).join("");
+    return `<div class="task">${head}<p>${esc(t.p)}</p><div class="jin"><span class="h">Account</span><span class="h">Debit</span><span class="h">Credit</span>${rows}</div>
+      <div class="row"><button class="btn main" data-chk="${t.id}">Check entry</button>${show}</div><div class="msg no" id="m-${t.id}">${tries?"Not quite. Try #"+(tries+1)+".":""}</div></div>`}
+  return `<div class="task">${head}<p>${esc(t.p)}</p><div class="ans">${t.unit==="$"?'<span class="unit">$</span>':""}<input data-t="${t.id}" data-f="v" inputmode="decimal" aria-label="${esc(t.label)}" value="${esc(dr.v||"")}">${t.unit!=="$"?`<span class="unit">${t.unit==="%"?"%":"times"}</span>`:""}<button class="btn main" data-chk="${t.id}">Check</button>${show}</div>
+    <div class="msg no" id="m-${t.id}">${tries?"Not quite. Try #"+(tries+1)+".":""}</div></div>`;
+}
+function tradeHTML(Y,open){
+  const R=ME.rec,dr=DRAFT.trade||{};
+  const rows=CO.map((c,i)=>{const p=Y.price[i],want=dr[i]!=null?dr[i]:R.hold[i];return `<div class="trow" style="--c:${c.c}"><span><b class="tk">${c.t}</b> <span class="note hide-s">${esc(c.n)}</span></span><span class="r">${money(p,true)}</span><span class="r hide-s">${comma(R.hold[i])}</span>
+    <span class="q"><button data-q="${i}" data-d="-100" ${open?"":"disabled"}>−100</button><input data-hold="${i}" inputmode="numeric" value="${want}" ${open?"":"disabled"} aria-label="${c.t} shares to own"><button data-q="${i}" data-d="100" ${open?"":"disabled"}>+100</button></span><span class="r" id="tv${i}">${money(want*p)}</span></div>`}).join("");
+  return `<div class="trade${open?"":" locked"}">${open?"":`<div class="lockmsg">🔒 Finish your analyst work to unlock trading.</div>`}
+    <div class="trow h"><span>Company</span><span class="r">Price</span><span class="r hide-s">You own</span><span>Shares you want to own</span><span class="r">Value</span></div>${rows}
+    <div class="tsum"><span>Cash after these trades: <span id="cash2" class="num">${money(R.cash,true)}</span></span><span class="row"><button class="btn" id="maxb" ${open?"":"disabled"}>Reset</button><button class="btn main" id="place" ${open?"":"disabled"}>Place trades</button></span></div><div class="msg" id="tm2"></div></div>`;
+}
+function wantList(Y){return CO.map((c,i)=>{const el=app.querySelector(`[data-hold="${i}"]`);const v=Math.floor(parseNum(el&&el.value)||0);return Math.max(0,v)})}
+function cashAfter(Y,w){return r2(ME.rec.cash-w.reduce((s,h,i)=>s+(h-ME.rec.hold[i])*Y.price[i],0))}
+function refreshTrade(Y){const w=wantList(Y);DRAFT.trade=w;w.forEach((h,i)=>{const e=$("#tv"+i);if(e)e.textContent=money(h*Y.price[i])});const c=cashAfter(Y,w),e=$("#cash2");if(e){e.textContent=money(c,true);e.style.color=c<0?"var(--bad)":""}}
+function wire(Y,open){
+  app.querySelectorAll("[data-t]").forEach(el=>el.addEventListener("input",()=>{const t=el.dataset.t,f=el.dataset.f;DRAFT[t]=DRAFT[t]||{};
+    if(f==="v")DRAFT[t].v=el.value;else{const k=el.dataset.k;DRAFT[t][k]=DRAFT[t][k]||{};DRAFT[t][k][f]=el.value}}));
+  app.querySelectorAll("[data-chk]").forEach(b=>b.onclick=()=>check(Y,Y.tasks.find(t=>t.id===b.dataset.chk)));
+  app.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>finish(Y,Y.tasks.find(t=>t.id===b.dataset.show),true));
+  if(!open)return;
+  app.querySelectorAll("[data-hold]").forEach(el=>el.addEventListener("input",()=>refreshTrade(Y)));
+  app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,el=app.querySelector(`[data-hold="${i}"]`);el.value=Math.max(0,(Math.floor(parseNum(el.value)||0))+(+b.dataset.d));refreshTrade(Y)});
+  $("#maxb").onclick=()=>{delete DRAFT.trade;teamRender(true)};
+  $("#place").onclick=()=>{const w=wantList(Y),c=cashAfter(Y,w);if(c<-0.001){$("#tm2").className="msg no";$("#tm2").textContent="Not enough cash for that. Buy fewer shares.";return}
+    ME.rec.hold=w;ME.rec.cash=c;ME.rec.tradedY=Y.y;delete DRAFT.trade;saveRec();teamRender(true);const m=$("#tm2");if(m){m.className="msg ok";m.textContent="✓ Trades placed. You can change them until the year ends."}};
+  refreshTrade(Y);
+}
+function gradeEntry(t){const d=DRAFT[t.id]||{};const got=[];
+  for(let k=0;k<3;k++){const r=d[k]||{};const dr=parseNum(r.dr),cr=parseNum(r.cr);if(!r.a&&dr==null&&cr==null)continue;if(!r.a||(dr==null)===(cr==null))return false;got.push([r.a,dr!=null?"dr":"cr",dr!=null?dr:cr])}
+  if(got.length!==t.key.length)return false;const used=new Set();
+  return t.key.every(([a,s,v])=>{const j=got.findIndex((g,n)=>!used.has(n)&&g[0]===a&&g[1]===s&&Math.abs(g[2]-v)<.005);if(j<0)return false;used.add(j);return true})}
+function check(Y,t){const R=ME.rec;let ok=false;
+  if(t.kind==="entry")ok=gradeEntry(t);
+  else{let v=parseNum((DRAFT[t.id]||{}).v);if(v!=null){if(t.kind==="div")ok=Math.abs(v-divDue(R,Y.y))<.006;else{if(t.pct&&v>0&&v<0.2&&t.ans>=1)v=v*100;ok=Math.abs(v-t.ans)<=t.tol}}}
+  if(ok)return finish(Y,t,false);
+  R.tries=R.tries||{};R.tries[t.id]=(R.tries[t.id]||0)+1;saveRec();teamRender(true);beep(220,.15);
+  const m=$("#m-"+t.id);if(m){m.textContent=R.tries[t.id]>=3?"Not quite. Check your work with your team, or tap Show answer (no bonus).":"Not quite. Try #"+(R.tries[t.id]+1)+".";m.scrollIntoView({block:"nearest"})}}
+function finish(Y,t,shown){const R=ME.rec,tries=(R.tries&&R.tries[t.id])||0;
+  const bonus=shown?0:tries===0?B1:tries===1?B2:0;const rec={tries,bonus,shown:!!shown};
+  if(t.kind==="div"){rec.ans=divDue(R,Y.y);R.cash=r2(R.cash+rec.ans);R.divs=r2((R.divs||0)+rec.ans)}
+  R.cash=r2(R.cash+bonus);R.bonus=(R.bonus||0)+bonus;R.done[t.id]=rec;delete DRAFT[t.id];saveRec();if(!shown)beep(880,.12);teamRender(true)}
+
+/* ============================================================ BOOT */
+(function(){
+  if(ROLE==="teacher"){const m=location.search.match(/[?&]host=(\d{4})/);
+    if(m)net().then(N=>{if(!N)return needSetup();N.get("games/"+m[1]).then(g=>g?(startHost(N,m[1])):hostSetup())});else hostSetup()}
+  else joinForm();
+})();
+</script>
+</body>
+</html>

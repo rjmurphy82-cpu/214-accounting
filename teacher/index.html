@@ -79,6 +79,16 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
   <div class="layout">
   <div class="games">
 
+  <h2 class="chhead" id="ch11">Chapter 11<span>Corporations: issuing stock and ratios</span></h2>
+  <div class="grid">
+    <a class="card" href="/teacher/ipo-to-payday">
+      <span class="chip">Chapter 11</span>
+      <h2>IPO to Payday</h2>
+      <p>Stock issuance and ratios. One iPad per team; each team runs a $100,000 portfolio across four fictional companies for four years. IPO Day: record two IPO entries, then buy in. Years 2 to 4: news moves prices, and teams must record that year's stock issuance entry (cash or noncash), compute the year's ratios (EPS, then P/E, then dividend yield and book value) and their own dividend check before the trading desk unlocks. Right on the first try adds $500 cash, second try $250, and after three misses they can show the answer for no bonus. Closing bell, then a slow 5th-to-1st reveal. About 25 minutes.</p>
+      <div class="stu">Teams go to <b>IPO to Payday</b> on the site <span class="go">Host →</span></div>
+    </a>
+  </div>
+
   <h2 class="chhead" id="ch10">Chapter 10<span>Bonds and long-term liabilities</span></h2>
   <div class="grid">
     <a class="card" href="/chapter-10/host">
@@ -225,6 +235,36 @@ const KAHOOT_STEPS = (name, url) => [
 ];
 const KAHOOT_NEED = ["Calculators.", "Questions per round: more = longer game. Extra time (+50%) helps on calculation-heavy days."];
 const HOW = [
+ { id:"ipo", name:"IPO to Payday", unit:"Chapter 11", href:"/teacher/ipo-to-payday",
+   who:"1 iPad per team (2 to 4 students).", go:"/ipo-to-payday",
+   learn:[
+    "Issuing stock for cash: Cash = shares x price, Common Stock = shares x par, the rest to Paid-In Capital in Excess of Par.",
+    "Issuing stock for land or equipment: the asset goes on the books at fair value.",
+    "EPS, P/E ratio, dividend yield and book value per share, and how investors use them.",
+    "Dividends are paid on the shares you own, and a high P/E can mean a stock is overpriced."
+   ],
+   tell:[
+    "Your team starts with $100,000. Four companies go public on IPO Day.",
+    "Every year you must finish your analyst work (entries, ratios, your dividend check) before the trading desk unlocks.",
+    "Right on the first try adds $500 to your cash. Second try adds $250. After three misses you can show the answer, but no bonus.",
+    "Dividends are paid on the shares you owned coming into the year, so you have to own the stock to get paid.",
+    "Highest portfolio value (cash plus shares at the closing bell price) wins."
+   ],
+   strat:[
+    "Split the work: one person on the entry, the others on the ratios.",
+    "Read the news. It hints at what comes next.",
+    "Compare P/E ratios. A sky-high P/E with bad news is a warning.",
+    "A big dividend yield pays you cash every year even if the price barely moves."
+   ],
+   steps:[
+    "Open IPO to Payday and click <b>Start a new game</b>.",
+    "Teams go to <code>/ipo-to-payday</code> (or scan the QR), type the code and a team name.",
+    "Click <b>Open IPO Day</b>, read the four companies together, then <b>Start clock</b>.",
+    "Watch the team tiles. <b>Show answers</b> puts the entries and ratios on the board for the debrief.",
+    "Click <b>Next: Year 2</b> and repeat. After Year 4, <b>Closing bell</b>, then <b>Final standings</b>."
+   ],
+   need:["Calculators.","Clock defaults: 4 minutes for IPO Day, 5 for each later year (about 25 minutes with the reveal). Change them on the start screen or use +1 min."],
+   tip:"The big lesson is Pixel Forge: in Year 3 its P/E is about 58 while the sequel is in doubt, and it crashes to $22 in Year 4. Ask who sold, and why."},
  { id:"bonddesk", name:"The Bond Desk", unit:"Chapter 10", href:"/chapter-10/host",
    who:"1 iPad per desk (one student or a small group).", go:"/chapter-10/join",
    learn:[
