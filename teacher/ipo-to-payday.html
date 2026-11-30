@@ -249,6 +249,17 @@ const priceAt=(y,i)=>y>=5?CLOSE.price[i]:YEARS[Math.max(1,y)-1].price[i];
 const yearOf=st=>st.phase==="close"||st.phase==="final"?5:(st.y||1);
 const valueOf=(rec,y)=>rec.cash+rec.hold.reduce((s,h,i)=>s+h*priceAt(y,i),0);
 const divDue=(rec,y)=>r2(rec.start?rec.start.reduce((s,h,i)=>s+h*YEARS[y-1].dps[i],0):0);
+/* A team record stores only what students did: done/<task>, tries/<task>, trades/<year> (shares held after that
+   year's trades). Cash, bonuses and dividends are worked out from those, so two partners on two iPads can act at
+   the same time without overwriting each other. */
+const Z4=[0,0,0,0];
+function holdEnd(T,y){const tr=T.trades||{};for(let k=Math.min(4,y);k>=1;k--)if(tr[k])return tr[k];return Z4}
+const startHold=(T,y)=>y<=1?Z4:holdEnd(T,y-1);
+function ledger(T){let cash=START_CASH,bonus=0,divs=0;const d=T.done||{};
+  YEARS.forEach(Y=>{Y.tasks.forEach(t=>{const x=d[t.id];if(!x)return;bonus+=x.bonus||0;if(t.kind==="div")divs+=startHold(T,Y.y).reduce((s,h,i)=>s+h*Y.dps[i],0)});
+    const a=startHold(T,Y.y),b=holdEnd(T,Y.y);cash-=b.reduce((s,h,i)=>s+(h-a[i])*Y.price[i],0)});
+  return{cash:r2(cash+bonus+divs),bonus,divs:r2(divs)}}
+function view(T,y){const L=ledger(T);return{name:T.name,cash:L.cash,bonus:L.bonus,divs:L.divs,hold:holdEnd(T,y),start:startHold(T,Math.min(4,y)),done:T.done||{},tries:T.tries||{}}}
 
 /* ---------- backend (same database as the other class games) ---------- */
 function mockNet(){
@@ -260,6 +271,7 @@ function mockNet(){
   const fire=()=>{const t=read();subs.forEach(s=>{const v=JSON.stringify(at(t,s.p)??null);if(v!==s.last){s.last=v;s.cb(JSON.parse(v))}})};
   if(bc)bc.onmessage=fire;window.addEventListener("storage",e=>{if(e.key===KEY)fire()});
   return{kind:"mock",get:async p=>at(read(),p)??null,set:async(p,v)=>{const t=read();put(t,p,v);write(t)},
+    update:async(p,o)=>{const t=read();if(at(t,p)==null)put(t,p,{});Object.entries(o).forEach(([k,v])=>put(t,p+"/"+k,v));write(t)},
     remove:async p=>{const t=read();put(t,p,null);write(t)},
     on:(p,cb)=>{const s={p,cb,last:undefined};subs.push(s);setTimeout(fire,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}}};
 }
@@ -267,7 +279,7 @@ async function vercelNet(){
   const call=async(op,path,v)=>{const r=await fetch("/api/live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op,path,v})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
   try{const p=await call("ping");if(!p.ok)return null}catch(e){return null}
-  return{kind:"vercel",get:async p=>(await call("get",p)).v??null,set:(p,v)=>call("set",p,v),remove:p=>call("remove",p),
+  return{kind:"vercel",get:async p=>(await call("get",p)).v??null,set:(p,v)=>call("set",p,v),update:(p,o)=>call("update",p,o),remove:p=>call("remove",p),
     on:(p,cb)=>{let last,stop=false,t;
       const tick=async()=>{if(stop)return;if(!document.hidden){try{const v=(await call("get",p)).v??null,s=JSON.stringify(v);if(s!==last){last=s;cb(v)}}catch(e){}}if(!stop)t=setTimeout(tick,1200)};
       tick();return()=>{stop=true;clearTimeout(t)}}};
@@ -304,7 +316,7 @@ const DEFAULTS={m1:4,m2:5,m3:5,m4:5};
 function hdr(){return `<h1 class="title">IPO to <span>Payday</span></h1>`}
 async function hostSetup(){
   const N=await net();if(!N)return needSetup();
-  app.innerHTML=`${hdr()}<p class="lede">Teacher screen. One iPad per team. Every team starts with $${comma(START_CASH)} and four fictional companies going public. Each year teams must record the year's stock issuance entry, compute the year's ratios, and figure their own dividend check before the trading desk unlocks. Right on the first try adds $${B1} to their cash, second try $${B2}. Highest portfolio value at the closing bell wins. About 25 minutes.</p>
+  app.innerHTML=`${hdr()}<p class="lede">Teacher screen. Students sign in on their own iPads with their first name, then you click Make teams of 2 (one team of 3 if the class is odd). Partners share one portfolio on both iPads. Every team starts with $${comma(START_CASH)} and four fictional companies going public. Each year teams must record the year's stock issuance entry, compute the year's ratios, and figure their own dividend check before the trading desk unlocks. Right on the first try adds $${B1} to their cash, second try $${B2}. Highest portfolio value at the closing bell wins. About 25 minutes.</p>
    <div class="panel"><h2>Start a game</h2><p class="note">Minutes on the clock for each year. You can add time or move on whenever you want.</p>
    <div class="cfg"><label>IPO Day (Year 1)<input id="m1" type="number" min="1" max="15" value="${DEFAULTS.m1}"></label><label>Year 2<input id="m2" type="number" min="1" max="15" value="${DEFAULTS.m2}"></label><label>Year 3<input id="m3" type="number" min="1" max="15" value="${DEFAULTS.m3}"></label><label>Year 4<input id="m4" type="number" min="1" max="15" value="${DEFAULTS.m4}"></label></div>
    <button class="btn main" id="go">Start a new game</button><div class="err" id="er"></div></div>`;
@@ -318,22 +330,44 @@ function startHost(N,code){
   try{history.replaceState(null,"","?host="+code+(MOCK?"&mock=1":""))}catch(e){}
   H.off=N.on("games/"+code,g=>{if(!g){return}H.state=g.state;H.players=g.players||{};hostRender()});
 }
-function teams(){return Object.entries(H.players||{}).map(([id,p])=>({id,...p})).filter(p=>p&&p.name).sort((a,b)=>(a.joined||0)-(b.joined||0))}
+const entries=()=>Object.entries(H.players||{}).filter(([id,p])=>p&&typeof p==="object").map(([id,p])=>({id,...p}));
+function teams(){return entries().filter(p=>p.kind==="team"&&p.name).sort((a,b)=>(a.n||0)-(b.n||0))}
+function students(){return entries().filter(p=>p.kind!=="team"&&p.name).sort((a,b)=>(a.joined||0)-(b.joined||0))}
+function unassigned(){const inT=new Set(teams().flatMap(t=>t.members||[]));return students().filter(s=>!inT.has(s.id))}
+function teamName(ids){const n=ids.map(id=>(H.players[id]||{}).name).filter(Boolean);return n.length<=2?n.join(" & "):n.slice(0,-1).join(", ")+" & "+n[n.length-1]}
+/* Random teams of 2 (one team of 3 when the class is odd). */
+async function makeTeams(){
+  const S=students().map(s=>s.id).sort(()=>Math.random()-.5);if(!S.length)return;
+  const groups=[];for(let i=0;i<S.length;i+=2)groups.push(S.slice(i,i+2));
+  if(groups.length>1&&groups[groups.length-1].length===1)groups[groups.length-2].push(groups.pop()[0]);
+  const old=teams();H.players={...H.players};old.forEach(t=>{H.players[t.id]=null;H.N.set(`games/${H.code}/players/${t.id}`,null).catch(()=>{})});
+  groups.forEach((g,n)=>{const id="t"+rid(),rec={kind:"team",n,name:teamName(g),members:g,done:{},tries:{},trades:{}};H.players[id]=rec;H.N.set(`games/${H.code}/players/${id}`,rec).catch(()=>{})});
+  hostSet({...H.state,teamsMade:true});
+}
+/* Anyone who signs in after teams are made joins the smallest team. */
+const PEND=new Set();
+function placeLate(){if(!H.state||!H.state.teamsMade)return;const T=teams();if(!T.length)return;
+  unassigned().forEach(s=>{if(PEND.has(s.id))return;PEND.add(s.id);const t=T.slice().sort((a,b)=>(a.members||[]).length-(b.members||[]).length)[0];
+    t.members=(t.members||[]).concat(s.id);const name=teamName(t.members);H.players[t.id]={...H.players[t.id],members:t.members,name};
+    H.N.update(`games/${H.code}/players/${t.id}`,{members:t.members,name}).catch(()=>PEND.delete(s.id))})}
 function hostSet(st){H.state=st;H.N.set("games/"+H.code+"/state",st).catch(()=>{});hostRender()}
 function joinUrl(){return location.origin+"/ipo-to-payday?code="+H.code+(MOCK?"&mock=1":"")}
 async function getQR(){if(H.qr!=null)return;H.qr="";try{const m=await import("/chapter-10/qr.js");H.qr=m.qrSVG(joinUrl(),"#111");hostRender()}catch(e){}}
-function progress(p,Y){const ts=Y.tasks,d=p.done||{};const n=ts.filter(t=>d[t.id]).length;return{n,of:ts.length,traded:p.tradedY===Y.y}}
-function standings(){return teams().map(p=>({id:p.id,name:p.name,value:r2(valueOf(p,5)),bonus:p.bonus||0,divs:p.divs||0})).sort((a,b)=>b.value-a.value)}
+function progress(p,Y){const ts=Y.tasks,d=p.done||{};const n=ts.filter(t=>d[t.id]).length;return{n,of:ts.length,traded:!!(p.trades&&p.trades[Y.y])}}
+function standings(){return teams().map(p=>{const v=view(p,5);return{id:p.id,name:p.name,members:p.members||[],value:r2(valueOf(v,5)),bonus:v.bonus,divs:v.divs}}).sort((a,b)=>b.value-a.value)}
 function hostRender(){
   const st=H.state;if(!st)return;
   if(st.phase==="final"){if(!app.querySelector(".finale"))finale();return} // the finale draws itself
-  const T=teams();
+  placeLate();
+  const T=teams(),P=students();
   if(st.phase==="lobby"){getQR();
+    const made=st.teamsMade&&T.length;
     app.innerHTML=`<div class="lobby">${hdr()}<div class="lobtop"><div><div class="join">Go to the Accounting site, open <b>IPO to Payday</b>, and enter</div><div class="code">${H.code}</div><div class="url">${esc(joinUrl())}</div></div>${H.qr?`<div class="qr">${H.qr}</div>`:""}</div>
-      <div class="names">${T.map(p=>`<span>${esc(p.name)}</span>`).join("")||'<span class="note" style="border:0;background:none">Waiting for teams…</span>'}</div>
-      <p style="font-family:var(--display);font-size:24px">${T.length} team${T.length===1?"":"s"} in</p>
-      <div class="row" style="justify-content:center"><button class="btn main" id="b1" ${T.length?"":"disabled"}>Open IPO Day</button><button class="btn" id="er">Erase game</button></div></div>`;
-    $("#b1").onclick=()=>openYear(1);$("#er").onclick=hostErase;return}
+      ${made?`<div class="names">${T.map(t=>`<span>${esc(t.name)}</span>`).join("")}</div><p style="font-family:var(--display);font-size:24px">${T.length} teams · ${P.length} students</p>`
+        :`<div class="names">${P.map(p=>`<span>${esc(p.name)}</span>`).join("")||'<span class="note" style="border:0;background:none">Waiting for students…</span>'}</div><p style="font-family:var(--display);font-size:24px">${P.length} student${P.length===1?"":"s"} in</p>`}
+      <div class="row" style="justify-content:center"><button class="btn ${made?"":"main"}" id="mk" ${P.length?"":"disabled"}>${made?"Reshuffle teams":"Make teams of 2"}</button><button class="btn main" id="b1" ${made?"":"disabled"}>Open IPO Day</button><button class="btn" id="er">Erase game</button></div>
+      ${made?'<p class="note">Anyone who signs in late joins the smallest team automatically.</p>':""}</div>`;
+    $("#mk").onclick=makeTeams;$("#b1").onclick=()=>openYear(1);$("#er").onclick=hostErase;return}
   if(st.phase==="close"){
     app.innerHTML=`<div class="headline"><div class="yr">The <span>Closing Bell</span></div><div class="sub">Final prices. Every portfolio is valued at these prices plus cash.</div></div>${coCards(5)}
       <div class="keys" style="margin-top:14px"><div class="kbox"><h3>What happened</h3>${WHY.map(w=>`<p>${esc(w)}</p>`).join("")}</div></div>
@@ -416,39 +450,56 @@ async function joinForm(err){
   const qc=(location.search.match(/[?&]code=(\d{4})/)||[])[1]||"";
   let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}
   if(saved&&saved.code&&(!qc||qc===saved.code)&&!err){const rec=await N.get(`games/${saved.code}/players/${saved.pid}`).catch(()=>null);if(rec&&rec.name)return startTeam(N,saved.code,saved.pid,rec)}
-  app.innerHTML=`${hdr()}<p class="lede">Your team runs a $${comma(START_CASH)} portfolio for four years. Record the stock entries, crunch the ratios, collect your dividends, and trade. Highest value at the closing bell wins.</p>
+  app.innerHTML=`${hdr()}<p class="lede">Sign in with your first name. Your teacher will pair you with a partner, and the two of you run a $${comma(START_CASH)} portfolio for four years. Record the stock entries, crunch the ratios, collect your dividends, and trade. Highest value at the closing bell wins.</p>
    <div class="panel"><h2>Join the game</h2><label class="note" for="c">Game code</label><input class="field code" id="c" inputmode="numeric" maxlength="4" value="${esc(qc)}" autocomplete="off">
-   <label class="note" for="n">Team name</label><input class="field" id="n" maxlength="24" autocomplete="off" placeholder="Example: Wolf of Hersey">
+   <label class="note" for="n">Your first name</label><input class="field" id="n" maxlength="20" autocomplete="given-name" placeholder="First name">
    <button class="btn main" id="j">Join</button><div class="err" id="er">${esc(err||"")}</div></div>`;
   $("#j").onclick=async()=>{const code=$("#c").value.trim(),name=$("#n").value.trim().replace(/\s+/g," ");
-    if(!/^\d{4}$/.test(code))return $("#er").textContent="Enter the 4-digit code on the board.";if(!name)return $("#er").textContent="Enter a team name.";
+    if(!/^\d{4}$/.test(code))return $("#er").textContent="Enter the 4-digit code on the board.";if(!name)return $("#er").textContent="Enter your first name.";
     const st=await N.get(`games/${code}/state`).catch(()=>null);if(!st)return $("#er").textContent="No game with that code.";
-    const pid="p"+rid(),rec={name,joined:Date.now(),cash:START_CASH,hold:[0,0,0,0],start:[0,0,0,0],startY:0,done:{},bonus:0,divs:0};
+    const pid="p"+rid(),rec={name,joined:Date.now()};
     await N.set(`games/${code}/players/${pid}`,rec);try{localStorage.setItem(SKEY,JSON.stringify({code,pid}))}catch(e){}startTeam(N,code,pid,rec)};
 }
-function startTeam(N,code,pid,rec){
-  ME={N,code,pid,rec,state:null,anchor:null,sig:""};
-  $("#who").hidden=false;$("#who").textContent=rec.name;
-  ME.off=N.on(`games/${code}/state`,st=>{if(!st){try{localStorage.removeItem(SKEY)}catch(e){}ME.off&&ME.off();return joinForm("That game has ended.")}ME.state=st;
+function startTeam(N,code,pid,me){
+  ME={N,code,pid,me,state:null,all:{},T:null,tid:null,rec:null,anchor:null,sig:""};
+  $("#who").hidden=false;$("#who").textContent=me.name;
+  ME.off2=N.on(`games/${code}/players`,all=>{ME.all=all||{};findTeam();reconcile(); // check the server's copy first
+    if(ME.T&&ME.pend)Object.entries(ME.pend).forEach(([k,p])=>{const got=k.split("/").reduce((o,x)=>o==null?undefined:o[x],ME.T);if(got===undefined){const ks=k.split("/");let t=ME.T;ks.slice(0,-1).forEach(x=>{if(typeof t[x]!=="object"||t[x]===null)t[x]={};t=t[x]});t[ks[ks.length-1]]=p.v}});
+    teamRender()});
+  ME.off=N.on(`games/${code}/state`,st=>{if(!st){try{localStorage.removeItem(SKEY)}catch(e){}ME.off&&ME.off();ME.off2&&ME.off2();return joinForm("That game has ended.")}ME.state=st;
     if(st.timer&&(!ME.anchor||ME.anchor.id!==st.timer.id))ME.anchor={id:st.timer.id,t0:Date.now(),left:st.timer.end-st.timer.sent};teamRender()});
 }
 function remain(T){const A=ME&&ME.anchor;if(!A||A.id!==T.id)return T.end-T.sent;return A.left-(Date.now()-A.t0)}
-function saveRec(){ME.N.set(`games/${ME.code}/players/${ME.pid}`,ME.rec).catch(()=>{})}
-/* Lock in the holdings each team brings into a year: dividends are paid on these. */
-function rollYear(){const st=ME.state,R=ME.rec;if(st.phase==="year"&&R.startY!==st.y){R.start=R.hold.slice();R.startY=st.y;saveRec()}}
+function findTeam(){const e=Object.entries(ME.all).find(([id,t])=>t&&t.kind==="team"&&(t.members||[]).includes(ME.pid));
+  ME.tid=e?e[0]:null;ME.T=e?e[1]:null;$("#who").textContent=ME.T?ME.T.name:ME.me.name}
+/* Write only the parts that changed, so partners don't overwrite each other. Show it right away on this iPad too. */
+function upd(o){if(!ME.tid)return;const T=ME.T;Object.entries(o).forEach(([k,v])=>{const ks=k.split("/");let t=T;ks.slice(0,-1).forEach(x=>{if(typeof t[x]!=="object"||t[x]===null)t[x]={};t=t[x]});t[ks[ks.length-1]]=v});
+  ME.pend=ME.pend||{};const now=Date.now();Object.entries(o).forEach(([k,v])=>ME.pend[k]={v,at:now});
+  ME.N.update(`games/${ME.code}/players/${ME.tid}`,o).catch(()=>{})}
+/* If partners save at the same instant, the server can keep only one. Each iPad checks its own saves on the next
+   update and sends again anything that didn't stick. */
+function reconcile(){if(!ME.pend||!ME.T||!ME.tid)return;const again={},now=Date.now();
+  Object.entries(ME.pend).forEach(([k,p])=>{const got=k.split("/").reduce((o,x)=>o==null?undefined:o[x],ME.T);
+    if(JSON.stringify(got)===JSON.stringify(p.v)){if(now-p.at>8000)delete ME.pend[k];return}
+    if(k.startsWith("done/")&&got)return void delete ME.pend[k];   // partner finished it first: fine
+    if(now-p.at>1500){again[k]=p.v;p.at=now}});
+  if(Object.keys(again).length)ME.N.update(`games/${ME.code}/players/${ME.tid}`,again).catch(()=>{})}
+const partners=()=>ME.T?(ME.T.members||[]).filter(id=>id!==ME.pid).map(id=>(ME.all[id]||{}).name).filter(Boolean):[];
 function teamRender(force){
-  const st=ME.state,R=ME.rec;if(!st)return;
-  const sig=JSON.stringify([st.phase,st.y,st.timer&&st.timer.id,st.revealed,R]);
+  const st=ME.state;if(!st)return;
+  const sig=JSON.stringify([st.phase,st.y,st.timer&&st.timer.id,st.revealed,ME.T,partners()]);
   if(!force&&sig===ME.sig)return;ME.sig=sig;
-  if(st.phase==="lobby"){app.innerHTML=`<div class="wait"><h2>You're in, ${esc(R.name)}!</h2><p>Your team has ${money(START_CASH)} to invest. Watch the board. IPO Day starts soon.</p></div>`;return}
-  if(st.phase==="close"||st.phase==="final"){const v=valueOf(R,5);const S=st.final||[];const rank=S.findIndex(x=>x.id===ME.pid);
+  const pals=partners(),withTxt=pals.length?"You're with "+pals.map(esc).join(" and "):"";
+  if(!ME.T){app.innerHTML=`<div class="wait"><h2>You're in, ${esc(ME.me.name)}!</h2><p>${st.phase==="lobby"?"Waiting for your teacher to make teams of 2.":"Getting you onto a team…"}</p></div>`;return}
+  const R=ME.rec=view(ME.T,yearOf(st));
+  if(st.phase==="lobby"){app.innerHTML=`<div class="wait"><h2>${withTxt||"You're on a team"}!</h2><p>Sit together. You'll share a ${money(START_CASH)} portfolio, and both of your iPads show the same team. Watch the board. IPO Day starts soon.</p></div>`;return}
+  if(st.phase==="close"||st.phase==="final"){const v=valueOf(R,5);const S=st.final||[];const rank=S.findIndex(x=>x.id===ME.tid);
     app.innerHTML=`<div class="wait"><h2>${st.phase==="final"&&st.revealed&&rank>=0?"You finished "+ord(rank+1)+"!":"The closing bell"}</h2><p>Final portfolio value</p><p style="font-family:var(--display);font-size:64px;color:var(--ink);margin:0">${money(v)}</p>
      <p>${(v>=START_CASH?"Up ":"Down ")+Math.abs((v/START_CASH-1)*100).toFixed(1)}% · Analyst bonuses ${money(R.bonus)} · Dividends ${money(R.divs)}</p>${st.phase==="final"&&!st.revealed?"<p><b>Eyes on the board for the standings.</b></p>":""}</div>
      <div style="margin-top:10px">${coCards(5,{hold:R.hold})}</div>`;return}
-  rollYear();
   const Y=YEARS[st.y-1],done=Y.tasks.every(t=>R.done[t.id]);
   const nDone=Y.tasks.filter(t=>R.done[t.id]).length;
-  app.innerHTML=`<div class="headline"><div class="yr">${Y.y===1?"IPO <span>Day</span>":"Year <span>"+Y.y+"</span>"}</div><div class="sub">${esc(Y.sub)}</div></div>
+  app.innerHTML=`<div class="headline"><div class="yr">${Y.y===1?"IPO <span>Day</span>":"Year <span>"+Y.y+"</span>"}</div><div class="sub">${esc(Y.sub)}${pals.length?` <b>${withTxt}.</b>`:""}</div></div>
    <div class="bar1"><div class="stat"><small>Cash</small><b>${money(R.cash,true)}</b></div><div class="stat"><small>Portfolio value</small><b>${money(valueOf(R,st.y),true)}</b></div><div class="stat"><small>Analyst bonuses</small><b>${money(R.bonus)}</b></div>${st.timer?`<div class="stat cd"><small>Time left</small><b id="cd">${fmtT(remain(st.timer))}</b></div>`:""}</div>
    ${coCards(st.y,{hold:R.hold})}
    ${Y.y>1?`<div style="margin-top:12px">${reportTable(Y)}</div>`:""}
@@ -460,7 +511,7 @@ function teamRender(force){
 function taskHTML(t,Y){
   const R=ME.rec,d=R.done[t.id],c=t.co!=null?CO[t.co].c:"var(--dark)";
   const head=`<h3><span class="tag" style="--c:${c}">${t.co!=null?CO[t.co].t:"You"}</span>${esc(t.label)}</h3>`;
-  if(d){const what=t.kind==="entry"?jeHTML(t.key):t.kind==="div"?`<b>${money(d.ans,true)}</b> added to your cash`:`<b>${fmtAns(t)}</b>`;
+  if(d){const what=t.kind==="entry"?jeHTML(t.key):t.kind==="div"?`<b>${money(divDue(R,Y.y),true)}</b> added to your cash`:`<b>${fmtAns(t)}</b>`;
     return `<div class="task ${d.shown?"shown":"done"}">${head}<div>${what}</div><div class="msg ${d.shown?"":"ok"}">${d.shown?"Answer shown, no bonus.":"✓ Right"+(d.bonus?" · +"+money(d.bonus)+" bonus":"")}</div></div>`}
   const tries=(R.tries&&R.tries[t.id])||0,show=tries>=3?`<button class="btn" data-show="${t.id}">Show answer</button>`:"";
   const dr=DRAFT[t.id]||{};
@@ -493,7 +544,7 @@ function wire(Y,open){
   app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,el=app.querySelector(`[data-hold="${i}"]`);el.value=Math.max(0,(Math.floor(parseNum(el.value)||0))+(+b.dataset.d));refreshTrade(Y)});
   $("#maxb").onclick=()=>{delete DRAFT.trade;teamRender(true)};
   $("#place").onclick=()=>{const w=wantList(Y),c=cashAfter(Y,w);if(c<-0.001){$("#tm2").className="msg no";$("#tm2").textContent="Not enough cash for that. Buy fewer shares.";return}
-    ME.rec.hold=w;ME.rec.cash=c;ME.rec.tradedY=Y.y;delete DRAFT.trade;saveRec();teamRender(true);const m=$("#tm2");if(m){m.className="msg ok";m.textContent="✓ Trades placed. You can change them until the year ends."}};
+    upd({["trades/"+Y.y]:w});delete DRAFT.trade;teamRender(true);const m=$("#tm2");if(m){m.className="msg ok";m.textContent="✓ Trades placed. You can change them until the year ends."}};
   refreshTrade(Y);
 }
 function gradeEntry(t){const d=DRAFT[t.id]||{};const got=[];
@@ -504,12 +555,12 @@ function check(Y,t){const R=ME.rec;let ok=false;
   if(t.kind==="entry")ok=gradeEntry(t);
   else{let v=parseNum((DRAFT[t.id]||{}).v);if(v!=null){if(t.kind==="div")ok=Math.abs(v-divDue(R,Y.y))<.006;else{if(t.pct&&v>0&&v<0.2&&t.ans>=1)v=v*100;ok=Math.abs(v-t.ans)<=t.tol}}}
   if(ok)return finish(Y,t,false);
-  R.tries=R.tries||{};R.tries[t.id]=(R.tries[t.id]||0)+1;saveRec();teamRender(true);beep(220,.15);
-  const m=$("#m-"+t.id);if(m){m.textContent=R.tries[t.id]>=3?"Not quite. Check your work with your team, or tap Show answer (no bonus).":"Not quite. Try #"+(R.tries[t.id]+1)+".";m.scrollIntoView({block:"nearest"})}}
+  const n=(R.tries[t.id]||0)+1;upd({["tries/"+t.id]:n});teamRender(true);beep(220,.15);
+  const m=$("#m-"+t.id);if(m){m.textContent=n>=3?"Not quite. Check your work with your team, or tap Show answer (no bonus).":"Not quite. Try #"+(n+1)+".";m.scrollIntoView({block:"nearest"})}}
 function finish(Y,t,shown){const R=ME.rec,tries=(R.tries&&R.tries[t.id])||0;
-  const bonus=shown?0:tries===0?B1:tries===1?B2:0;const rec={tries,bonus,shown:!!shown};
-  if(t.kind==="div"){rec.ans=divDue(R,Y.y);R.cash=r2(R.cash+rec.ans);R.divs=r2((R.divs||0)+rec.ans)}
-  R.cash=r2(R.cash+bonus);R.bonus=(R.bonus||0)+bonus;R.done[t.id]=rec;delete DRAFT[t.id];saveRec();if(!shown)beep(880,.12);teamRender(true)}
+  if(ME.T.done&&ME.T.done[t.id])return teamRender(true); // your partner already got it
+  const bonus=shown?0:tries===0?B1:tries===1?B2:0;upd({["done/"+t.id]:{tries,bonus,shown:!!shown}});
+  delete DRAFT[t.id];if(!shown)beep(880,.12);teamRender(true)}
 
 /* ============================================================ BOOT */
 (function(){
