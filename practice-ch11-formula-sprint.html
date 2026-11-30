@@ -137,11 +137,11 @@ kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);bor
 .q .qb{padding:18px 22px 22px;display:grid;gap:14px}
 .story{font-size:calc(21px * var(--scale));margin:0;max-width:60ch}
 .givens{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
-.givens div{background:var(--soft,#F4F4F4);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.givens div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
 .givens small{display:block;font-size:14px;font-weight:600;color:var(--muted)}
 .givens b{font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));font-variant-numeric:tabular-nums}
 .find{font-family:var(--display);font-weight:600;font-size:calc(30px * var(--scale));line-height:1.15}
-.find span{color:var(--red)}
+.find span{color:var(--redtext)}
 .ansrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ansrow input{font:700 calc(32px * var(--scale)) var(--body);width:min(320px,70vw);padding:8px 14px;border:3px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
 .ansrow input:focus{outline:none;border-color:var(--red)}
@@ -150,27 +150,27 @@ kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);bor
 .mc button{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;font-size:calc(20px * var(--scale));display:flex;gap:12px;align-items:baseline}
 .mc button kbd{flex:0 0 auto}
 .mc button:hover{border-color:var(--red)}
-.mc button.right{border-color:var(--good,#1E7A3C);background:#E7F4EB}
+.mc button.right{border-color:var(--good);background:var(--goodsoft)}
 .mc button.wrong{border-color:var(--red);background:var(--redsoft)}
 .fb{border-radius:12px;padding:12px 18px;display:grid;gap:6px;font-size:calc(19px * var(--scale))}
-.fb.ok{background:#E7F4EB;border:2px solid #1E7A3C}
+.fb.ok{background:var(--goodsoft);border:2px solid var(--good)}
 .fb.no{background:var(--redsoft);border:2px solid var(--red)}
 .fb .t{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale))}
 .fb .f{font-weight:700}
 .fb .w{font-variant-numeric:tabular-nums}
-.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:700;font-size:64px;color:#1E7A3C;pointer-events:none;animation:pop .7s ease-out forwards;z-index:40}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:700;font-size:64px;color:var(--good);pointer-events:none;animation:pop .7s ease-out forwards;z-index:40}
 @keyframes pop{from{opacity:1;transform:translate(-50%,-30%) scale(.8)}to{opacity:0;transform:translate(-50%,-110%) scale(1.15)}}
 .big{font-family:var(--display);font-weight:700;font-size:calc(80px * var(--scale));line-height:1;margin:6px 0}
 .rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-.rgrid div{background:var(--soft,#F4F4F4);border-radius:10px;padding:8px 12px}
+.rgrid div{background:var(--bg);border-radius:10px;padding:8px 12px}
 .rgrid small{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rgrid b{font-family:var(--display);font-size:30px}
 table.sk{border-collapse:collapse;width:100%;font-size:18px;font-variant-numeric:tabular-nums}
 table.sk th,table.sk td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}
 table.sk td.n,table.sk th.n{text-align:right}
-.meter{height:10px;background:var(--soft,#F4F4F4);border-radius:99px;overflow:hidden;min-width:120px}
+.meter{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;min-width:120px}
 .meter i{display:block;height:100%;background:var(--red)}
-.meter i.good{background:#1E7A3C}
+.meter i.good{background:var(--good)}
 .newbest{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 14px;font-weight:700;font-size:16px;margin-left:8px;vertical-align:middle}
 @media (max-width:700px){.hud,.rgrid{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion: reduce){.pop{animation:none;opacity:0}}
