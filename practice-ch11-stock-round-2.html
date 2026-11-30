@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Issuing Stock & Ratios Round 2 | District 214 Accounting</title>
+<meta name="description" content="Chapter 11 whiteboard practice: issuing common stock for cash and for noncash assets, plus EPS, book value, P/E ratio, and dividend yield.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: logo bar, deck title, numbered problem strip, one problem card with click-to-reveal steps */
+:root{
+  --bg:#F4F3F3; --paper:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:rgba(17,17,17,.14);
+  --red:#C1102F; --redtext:#B00E2A; --redsoft:#FBE7EA; --black:#111111; --onblack:#FFFFFF;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --scale:1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:calc(18px * var(--scale))/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+/* App shell: fixed dark sidebar on the left with every game and practice, main content on the right */
+:root{--side:#111111; --sidehover:#202020; --sidetext:#E9E9E9; --sidemuted:#8E8E8E; --sidechip:#2A2A2A}
+html,body{height:100%}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidetext);padding:24px 16px 20px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.side .brandlink img{height:50px;width:auto;display:block;border-radius:3px}
+.side .sitename{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 10px 2px;color:#fff}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side .ng{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sidemuted);margin:18px 0 6px 10px}
+.side .nch{font-size:12px;font-weight:600;color:var(--sidemuted);margin:8px 0 2px 10px}
+.side nav a{display:flex;gap:10px;align-items:center;color:var(--sidetext);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.25}
+.side nav a:hover{background:var(--sidehover)}
+.side nav a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.side nav a[aria-current="page"]{background:var(--red);color:#fff}
+.side .ch{flex:0 0 auto;width:24px;height:24px;border-radius:4px;background:var(--sidechip);font-family:var(--display);font-weight:600;font-size:13px;display:grid;place-items:center}
+.side nav a[aria-current="page"] .ch{background:rgba(0,0,0,.28)}
+.side .home .ch{background:transparent;font-size:16px}
+.side .sidefoot{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--sidemuted)}
+.mbar{display:none}
+.scrim{display:none}
+.main{min-width:0;padding-block:30px 60px;padding-inline:clamp(20px,4vw,52px)}
+.inner{max-width:1120px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--side);padding:10px 16px}
+  .mbar img{height:36px;width:auto;display:block;border-radius:3px}
+  .mbar button{background:transparent;color:#fff;border:2px solid #444;border-radius:8px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .main{padding-block:22px 48px}
+}
+@media (prefers-reduced-motion: reduce){.side{transition:none}}
+
+.inner{max-width:1080px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;font-weight:600;color:var(--muted)}
+.top a{color:inherit}
+.top .sp{flex:1}
+.size{display:flex;gap:6px}
+.size button{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:20px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;font-size:calc(17px * var(--scale))}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip button{flex:0 0 auto;min-width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--paper);font-family:var(--display);font-weight:600;font-size:17px}
+.strip button.seen{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.strip button[aria-current="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+.head{background:var(--black);color:var(--onblack);padding:16px 24px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.head .label{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale));line-height:1.1}
+.head .tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.head .date{margin-left:auto;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.head .section{width:100%;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FF8A99}
+.body{padding:20px 24px 24px;display:grid;gap:16px}
+.body h2{font-family:var(--display);font-weight:600;font-size:calc(24px * var(--scale));margin:0;line-height:1.15}
+.body p{margin:0;max-width:72ch}
+.body ul{margin:0;padding-left:1.2em}
+.q{font-weight:700;font-size:calc(20px * var(--scale))}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:calc(17px * var(--scale));min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+th{background:var(--black);color:var(--onblack);font-family:var(--display);font-weight:500;letter-spacing:.02em}
+td.s{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.tnote{font-size:15px;color:var(--muted);margin-top:4px}
+.reveals{display:grid;gap:12px}
+.rv{border-left:6px solid var(--red);background:color-mix(in srgb,var(--redsoft) 55%,var(--paper));border-radius:0 10px 10px 0;padding:12px 18px 14px;display:grid;gap:10px;animation:in .25s ease-out}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rv .rl{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--redtext)}
+.lines{display:grid;gap:2px;font-variant-numeric:tabular-nums;font-size:calc(19px * var(--scale));font-weight:500}
+.answer{justify-self:start;background:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));line-height:1.15;padding:6px 18px;border-radius:8px}
+.jt{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table.journal{min-width:min(100%,560px);background:var(--paper)}
+table.journal td.acct{min-width:16em}
+table.journal td.cr{padding-left:3em}
+table.journal td.n{text-align:right;width:8em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 24px 22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:600;font-size:20px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 18px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.left{color:var(--muted);font-size:15px;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px;margin-top:14px}
+kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;background:var(--paper)}
+@media (max-width:600px){.head,.body{padding-inline:16px}.controls{padding-inline:16px}.head .date{margin-left:0}table.journal td.acct{min-width:10em}}
+@media (prefers-reduced-motion: reduce){.rv{animation:none}}
+</style>
+<style>
+/* ---- simulation layout: problem card on the left, live ledger on the right ---- */
+.inner{max-width:1500px}
+:root{--good:#1E7A3C;--goodsoft:#E7F4EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good:#3FB86A;--goodsoft:#123020}}
+:root[data-theme="dark"]{--good:#3FB86A;--goodsoft:#123020}
+.sim{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;gap:18px;align-items:start}
+.body{font-size:20px}
+.body p{max-width:none}
+.q{font-size:22px}
+.lines{font-size:21px}
+table{font-size:19px}
+table.journal td.acct{min-width:12em}
+.why{border-left:6px solid var(--good);background:var(--goodsoft);border-radius:0 10px 10px 0;padding:10px 16px;font-size:19px}
+.why b{font-family:var(--display);font-weight:600}
+.ledger{position:sticky;top:12px;display:grid;gap:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lh b{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.lh span{font-size:14px;color:var(--muted);font-weight:600}
+.tacct{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.tacct .tn{font-family:var(--display);font-weight:600;font-size:20px;text-align:center;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:4px 8px;display:grid;gap:1px;align-content:start;min-height:30px}
+.tcols>div:first-child{border-right:3px solid var(--ink)}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:16px;line-height:1.3;padding:1px 4px;border-radius:4px}
+.tl span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl b{font-weight:700;white-space:nowrap}
+.tl.new{background:var(--redsoft);animation:in .3s ease-out}
+.tl.new span{color:var(--ink)}
+.tbal{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:4px;padding:4px 8px 0;font-weight:700;font-size:18px}
+.tbal.zero{color:var(--muted)}
+.tacct.off{opacity:.45}
+.nrv{background:var(--black);color:#fff;border-radius:12px;padding:10px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.nrv .r{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.nrv .r.big{font-family:var(--display);font-weight:600;font-size:26px;border-top:2px solid rgba(255,255,255,.4);padding-top:4px;margin-top:2px}
+.nrv .r.big b{color:#FF8A99}
+.bde{display:flex;gap:8px;flex-wrap:wrap}
+.bde span{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.bde span.new{border-color:var(--red);background:var(--redsoft)}
+table.aging td.n,table.aging th.n{text-align:right}
+table.aging tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper)}
+.cmp>div.bad{border-color:var(--red)}
+.cmp .ct{font-family:var(--display);font-weight:600;font-size:19px;margin-bottom:4px}
+.cmp .ct small{font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:auto auto;gap:2px 28px;justify-content:start;font-variant-numeric:tabular-nums;font-size:20px}
+.cal .u{border-bottom:2px solid var(--ink)}
+.cal .t{font-weight:700}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--display);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.formula span{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:2px 12px}
+.formula span.eq{background:var(--red);border-color:var(--red);color:#fff}
+.sim>*{min-width:0}
+.cmp>div{min-width:0}
+.cmp table.journal{min-width:0;width:100%}
+.cmp table.journal td.acct{min-width:0}
+.cmp table.journal td.cr{padding-left:1.4em}
+.cmp table.journal td.n{width:auto}
+.cmp table,.cmp th,.cmp td{font-size:16px}
+@media (max-width:1280px){.sim{grid-template-columns:1fr}.ledger{position:static}}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="shell">
+  <div class="mbar"><a href="/"><img src="logo-214.png" alt="High School District 214"></a><button id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button></div>
+  <aside class="side" id="side">
+    <a class="brandlink" href="/"><img src="logo-214.png" alt="High School District 214"></a>
+    <div class="sitename">Accounting</div>
+    <nav aria-label="Site">
+      <a class="home" href="/"><span class="ch">⌂</span>Home</a>
+      <div class="ng">Live Class Games</div>
+      <a href="ipo-to-payday.html"><span class="ch">11</span>IPO to Payday</a>
+      <a href="/chapter-10/join"><span class="ch">10</span>The Bond Desk</a>
+      <a href="paper-airplane.html"><span class="ch">9</span>Paper Airplane Inc.</a>
+      <a href="credit-desk.html"><span class="ch">7</span>The Credit Desk</a>
+      <a href="receivables-live.html"><span class="ch">7</span>Receivables Live</a>
+      <a href="note-desk.html"><span class="ch">7</span>The Note Desk</a>
+      <a href="notes-live.html"><span class="ch">7</span>Notes Live</a>
+      <a href="review-live.html"><span class="ch">6</span>Review Live</a>
+      <a href="bank-rec-live.html"><span class="ch">6</span>Bank Rec Live</a>
+      <a href="controls-live.html"><span class="ch">6</span>Controls Live</a>
+      <a href="inside-job.html"><span class="ch">6</span>Inside Job</a>
+      <a href="two-books-live.html"><span class="ch">4</span>Two Books Live</a>
+      <div class="ng">Review Games</div>
+      <a href="chapter-9.html"><span class="ch">9</span>Repair or Replace</a>
+      <a href="chapter-7.html"><span class="ch">7</span>Collect or Write Off</a>
+      <a href="chapter-7-notes.html"><span class="ch">7</span>Principal Plus Interest</a>
+      <a href="chapter-6.html"><span class="ch">6</span>Make It Match</a>
+      <a href="chapter-5.html"><span class="ch">5</span>Same Goods, Three Costs</a>
+      <a href="chapter-4.html"><span class="ch">4</span>Same Deal, Two Books</a>
+      <div class="ng">Interactive Practices</div>
+      <div class="nch">Chapter 11</div>
+      <a href="practice-ch11-stock.html"><span class="ch">11</span>Issuing Stock &amp; Ratios</a>
+      <a href="practice-ch11-stock-round-2.html" aria-current="page"><span class="ch">11</span>Issuing Stock &amp; Ratios Round 2</a>
+      <div class="nch">Chapter 10</div>
+      <a href="/chapter-10/practice-bond-desk"><span class="ch">10</span>Bond Desk Solo</a>
+      <a href="/chapter-10/bonds-live?solo=1"><span class="ch">10</span>Bonds Live Solo</a>
+      <div class="nch">Chapter 9</div>
+      <a href="practice-ch9-warranty-sim.html"><span class="ch">9</span>Warranty Simulation</a>
+      <a href="practice-ch9-warranties.html"><span class="ch">9</span>Warranty Practice</a>
+      <div class="nch">Chapter 7</div>
+      <a href="practice-ch7-sim.html"><span class="ch">7</span>Receivables Simulation</a>
+      <a href="practice-ch7-bad-debts.html"><span class="ch">7</span>Bad Debts Practice</a>
+      <a href="practice-ch7-notes.html"><span class="ch">7</span>Notes Receivable Practice</a>
+      <div class="nch">Chapter 6</div>
+      <a href="practice-ch6-bank-rec.html"><span class="ch">6</span>Bank Rec Practice</a>
+      <a href="practice-ch6-side-by-side.html"><span class="ch">6</span>Side-by-Side Recs</a>
+      <div class="nch">Chapter 5</div>
+      <a href="practice-ch5-set-1.html"><span class="ch">5</span>Practice Problem Set 1</a>
+      <a href="practice-ch5-weighted-average.html"><span class="ch">5</span>Weighted Average</a>
+      <div class="nch">Chapter 4</div>
+      <a href="practice-ch4-round-1.html"><span class="ch">4</span>Problem Set Round 1</a>
+      <a href="practice-ch4-round-2.html"><span class="ch">4</span>Problem Set Round 2</a>
+      <div class="nch">Chapter 3</div>
+      <a href="practice-ch3-adjusting.html"><span class="ch">3</span>Adjusting Entries</a>
+      <a href="practice-ch3-depr-closing.html"><span class="ch">3</span>Depreciation and Closing Entries</a>
+    </nav>
+    <div class="sidefoot">High School District 214 | Accounting</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main"><div class="inner">
+  <div class="top">
+    <span><a href="/#practices">Interactive Practices</a> / Chapter 11</span>
+  </div>
+  <h1>Issuing Stock &amp; Ratios: Round 2</h1>
+  <p class="sub">Round 2 whiteboard practice: new companies, same skills. Work it on your board, then reveal</p>
+  <nav class="strip" id="strip" aria-label="Steps"></nav>
+  <div class="sim">
+    <article class="card">
+      <header class="head" id="head"></header>
+      <div class="body"><div id="given" style="display:grid;gap:14px"></div><div class="reveals" id="reveals"></div></div>
+      <div class="controls">
+        <button class="btn" id="revealBtn">Reveal next</button>
+        <button class="btn ghost" id="allBtn">Show all</button>
+        <button class="btn ghost" id="resetBtn">Hide answers</button>
+        <span class="left" id="left"></span>
+      </div>
+    </article>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="prevBtn">Back</button>
+    <span class="left" id="pos" style="align-self:center"></span>
+    <button class="btn ghost" id="nextBtn">Skip to next problem</button>
+  </div>
+  <p class="hint">Keys: <kbd>Space</kbd> or <kbd>→</kbd> reveals the next part, then moves on. <kbd>←</kbd> goes back a step. <kbd>H</kbd> hides answers.</p>
+  </div></main>
+</div>
+<script>
+(function(){const s=document.getElementById("side"),b=document.getElementById("menuBtn"),c=document.getElementById("scrim");
+function set(o){s.classList.toggle("open",o);c.classList.toggle("on",o);b.setAttribute("aria-expanded",o);b.textContent=o?"Close":"Menu"}
+b.addEventListener("click",()=>set(!s.classList.contains("open")));c.addEventListener("click",()=>set(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
+const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});})();
+</script>
+<script>
+"use strict";
+const J=(rows,title)=>({title,rows:rows.map(r=>r[1]!=null?{account:r[0],debit:r[1]}:{account:r[0],credit:r[2]})});
+const LAKE="Lakeshore Coffee Roasters, Inc. is a new corporation.";
+const HARBOR={table:{head:["Harbor Point Electronics","Amount"],rows:[["Net income","$1,450,000"],["Preferred dividends","$50,000"],["Weighted-average common shares outstanding","350,000"],["Common shares outstanding at year end","350,000"],["Total stockholders’ equity","$9,000,000"],["Preferred stock (par amount)","$2,000,000"],["Annual cash dividend per common share","$1.80"],["Market value per common share","$60.00"]]}};
+const STEPS=[
+ {label:"Warm-up",tag:"Formulas",date:"Before you start",heading:"Know the formulas",
+  given:[{p:"Write each one on your whiteboard from memory, then reveal to check."},{q:"What are the three lines of a stock issue? What are the four ratio formulas?"}],
+  reveals:[
+   {label:"Issuing stock for cash",table:{head:["Account","Amount"],rows:[["Dr  Cash","shares × price per share"],["   Cr  Common Stock","shares × par value"],["   Cr  Paid-In Capital in Excess of Par","cash − par amount"]]}},
+   {label:"Issuing stock for a noncash asset",table:{head:["Account","Amount"],rows:[["Dr  Asset (Land, Building, Equipment...)","fair value of the asset"],["   Cr  Common Stock","shares × par value"],["   Cr  Paid-In Capital in Excess of Par","fair value − par amount"]]}},
+   {label:"The four ratios",table:{head:["Ratio","Formula"],rows:[["Earnings per share","(Net income − Preferred dividends) ÷ Weighted-avg. common shares"],["Book value per share","SE applicable to common shares ÷ Common shares outstanding"],["P/E ratio","Market value per share ÷ Earnings per share"],["Dividend yield","Annual cash dividends per share ÷ Market value per share"]]}},
+   {why:"<b>Watch for:</b> stock sold at exactly par has no Paid-In Capital line."}]},
+ {label:"Problem 1",tag:"Cash",date:"Feb. 4",heading:"Lakeshore: $2 par, $14 per share",
+  given:[{p:LAKE+" On February 4, Lakeshore issued 30,000 shares of $2 par value common stock for $14 cash per share."},{q:"On your whiteboard: record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","420,000"],["Common Stock",null,"60,000"],["Paid-In Capital in Excess of Par",null,"360,000"]],"Feb. 4")},
+   {why:"<b>Why:</b> 30,000 × $14 = $420,000 cash. Par is 30,000 × $2 = $60,000. The other $360,000 is Paid-In Capital."}]},
+ {label:"Problem 2",tag:"Cash",date:"Apr. 12",heading:"Lakeshore: $5 par, $26 per share",
+  given:[{p:"On April 12, Lakeshore issued 8,000 shares of $5 par value common stock for $26 cash per share."},{q:"On your whiteboard: record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","208,000"],["Common Stock",null,"40,000"],["Paid-In Capital in Excess of Par",null,"168,000"]],"Apr. 12")},
+   {why:"<b>Why:</b> 8,000 × $26 = $208,000 cash. Par is 8,000 × $5 = $40,000. The rest, $168,000, is Paid-In Capital."}]},
+ {label:"Problem 3",tag:"Cash",date:"June 9",heading:"Lakeshore: $3 par, $3 per share",
+  given:[{p:"On June 9, Lakeshore issued 15,000 shares of $3 par value common stock for $3 cash per share."},{q:"On your whiteboard: record the journal entry. Do you need every line?"}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","45,000"],["Common Stock",null,"45,000"]],"June 9")},
+   {why:"<b>Why:</b> the stock sold at exactly par. Nothing was received above par, so there is no Paid-In Capital line."}]},
+ {label:"Problem 4",tag:"Noncash",date:"Aug. 1",heading:"Lakeshore: stock for a building",
+  given:[{p:"On August 1, Lakeshore issued 20,000 shares of $1 par value common stock in exchange for a building with a fair value of $350,000."},{q:"On your whiteboard: record the journal entry. No cash changes hands."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Building","350,000"],["Common Stock",null,"20,000"],["Paid-In Capital in Excess of Par",null,"330,000"]],"Aug. 1")},
+   {why:"<b>Why:</b> the building goes on the books at its fair value. Par is 20,000 × $1 = $20,000, and the rest is Paid-In Capital."}]},
+ {label:"Problem 5",tag:"Noncash",date:"Oct. 22",heading:"Lakeshore: stock for equipment",
+  given:[{p:"On October 22, Lakeshore issued 4,000 shares of $10 par value common stock in exchange for roasting equipment with a fair value of $96,000."},{q:"On your whiteboard: record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Equipment","96,000"],["Common Stock",null,"40,000"],["Paid-In Capital in Excess of Par",null,"56,000"]],"Oct. 22")},
+   {why:"<b>Why:</b> fair value sets the debit. Par is 4,000 × $10 = $40,000, and the other $56,000 is Paid-In Capital."}]},
+ {label:"Problem 6a",tag:"Ratio",date:"EPS",heading:"Harbor Point: earnings per share",
+  given:[{p:"Harbor Point Electronics reported the following for the year."},HARBOR,{q:"On your whiteboard: find earnings per share. Show your work."}],
+  reveals:[
+   {label:"Formula",lines:["(Net income − Preferred dividends) ÷ Weighted-avg. common shares"]},
+   {label:"Plug in",lines:["($1,450,000 − $50,000) ÷ 350,000","$1,400,000 ÷ 350,000"],answer:"$4.00 per share"},
+   {why:"<b>Why subtract preferred dividends?</b> EPS measures what common stockholders earned. Preferred stockholders get paid first."}]},
+ {label:"Problem 6b",tag:"Ratio",date:"Book value",heading:"Harbor Point: book value per share",
+  given:[{p:"Same Harbor Point data."},HARBOR,{q:"On your whiteboard: find book value per common share."}],
+  reveals:[
+   {label:"Formula",lines:["SE applicable to common shares ÷ Common shares outstanding"]},
+   {label:"SE for common",lines:["$9,000,000 − $2,000,000 preferred"],answer:"$7,000,000"},
+   {label:"Book value",lines:["$7,000,000 ÷ 350,000"],answer:"$20.00 per share"},
+   {why:"<b>Why:</b> take out the preferred stock first. What is left belongs to the common stockholders."}]},
+ {label:"Problem 6c",tag:"Ratio",date:"P/E",heading:"Harbor Point: price-earnings ratio",
+  given:[{p:"Same Harbor Point data. You found EPS in 6a."},HARBOR,{q:"On your whiteboard: find the P/E ratio."}],
+  reveals:[
+   {label:"Formula",lines:["Market value per share ÷ Earnings per share"]},
+   {label:"Plug in",lines:["$60.00 ÷ $4.00"],answer:"15 times"},
+   {why:"<b>Watch for:</b> use market value ($60), not book value ($20)."}]},
+ {label:"Problem 6d",tag:"Ratio",date:"Dividend yield",heading:"Harbor Point: dividend yield",
+  given:[{p:"Same Harbor Point data."},HARBOR,{q:"On your whiteboard: find the dividend yield."}],
+  reveals:[
+   {label:"Formula",lines:["Annual cash dividends per share ÷ Market value per share"]},
+   {label:"Plug in",lines:["$1.80 ÷ $60.00 = 0.03"],answer:"3.0%"},
+   {why:"<b>Why:</b> the yield is the cash return an investor gets from dividends for each dollar paid for the stock."}]},
+ {label:"Problem 6e",tag:"Explain",date:"One sentence",heading:"What does the P/E tell an investor?",
+  given:[{p:"Harbor Point's P/E ratio is 15. Round 1's Ridgeline had a P/E of 12."},{q:"On your whiteboard: in one sentence, explain what Harbor Point's P/E ratio tells an investor. Which company are investors more optimistic about?"}],
+  reveals:[
+   {label:"Sample answer",answer:"Investors pay $15 for every $1 of Harbor Point's earnings per share."},
+   {why:"<b>Talk about it:</b> investors pay more per dollar of earnings for Harbor Point (15) than for Ridgeline (12), which usually means they expect Harbor Point to grow faster."}]}
+];
+
+(function(){
+const $=id=>document.getElementById(id);
+let i=0,shown=0;const seen=new Set();
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const fmt=n=>"$"+Math.round(n).toLocaleString("en-US");
+const plain=n=>Math.round(n).toLocaleString("en-US");
+function table(t){
+  const w=el("div","tw"),tb=el("table",t.cls||null);
+  if(t.head){const tr=el("tr");t.head.forEach((h,k)=>tr.appendChild(el("th",k?"n":null,h)));const th=el("thead");th.appendChild(tr);tb.appendChild(th)}
+  const body=el("tbody");
+  (t.rows||[]).forEach((r,ri)=>{const tr=el("tr",t.cls==="aging"&&ri===t.rows.length-1?"tot":null);r.forEach((c,ci)=>tr.appendChild(el("td",ci&&t.cls==="aging"?"n":null,c)));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);return w;
+}
+function entry(e){
+  const box=el("div");if(e.title)box.appendChild(el("div","jt",e.title));
+  const w=el("div","tw"),tb=el("table","journal");
+  const hr=el("tr");["Account","Debit","Credit"].forEach(h=>hr.appendChild(el("th",null,h)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
+  const body=el("tbody");
+  e.rows.forEach(r=>{const cr=r.credit!=null;const tr=el("tr");tr.appendChild(el("td","acct"+(cr?" cr":""),r.account));tr.appendChild(el("td","n",r.debit||""));tr.appendChild(el("td","n",r.credit||""));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);box.appendChild(w);return box;
+}
+function block(b){
+  if(b.p!=null)return el("p",null,b.p);
+  if(b.q!=null)return el("p","q",b.q);
+  if(b.list){const u=el("ul");b.list.forEach(x=>u.appendChild(el("li",null,x)));return u}
+  if(b.table)return table(b.table);
+  return el("div");
+}
+function reveal(r){
+  if(r.why){const d=el("div","why");d.innerHTML=r.why;return d}
+  const d=el("div","rv");if(r.label)d.appendChild(el("div","rl",r.label));
+  if(r.lines){const l=el("div","lines");r.lines.forEach(x=>l.appendChild(el("div",null,x)));d.appendChild(l)}
+  if(r.cal){const c=el("div","cal");r.cal.forEach(([a,b,u])=>{c.appendChild(el("span",u===2?"t":null,a));c.appendChild(el("span",u===1?"u":u===2?"t":null,b))});d.appendChild(c)}
+  if(r.formula){const f=el("div","formula");r.formula.forEach(x=>{const sp=el("span",null,x);if(x==="×"){sp.style.border="0";sp.style.background="none"}f.appendChild(sp)});d.appendChild(f)}
+  if(r.table)d.appendChild(table(r.table));
+  if(r.entry)d.appendChild(entry(r.entry));
+  if(r.entries){const g=el("div");g.style.cssText="display:grid;gap:10px";r.entries.forEach(e=>g.appendChild(entry(e)));d.appendChild(g)}
+  if(r.cmp){const c=el("div","cmp");r.cmp.forEach(x=>{const b=el("div",x.bad?"bad":null);const t=el("div","ct",x.t);t.appendChild(el("small",null,x.s));b.appendChild(t);b.appendChild(entry(x.e));c.appendChild(b)});d.appendChild(c)}
+  if(r.answer)d.appendChild(el("div","answer",r.answer));
+  return d;
+}
+/* ---------- ledger ---------- */
+function posts(){
+  const out=[];
+  STEPS.forEach((s,k)=>{if(k>i)return;s.reveals.forEach((r,ri)=>{if(k===i&&ri>=shown)return;(r.post||[]).forEach(p=>out.push({a:p[0],side:p[1],amt:p[2],lab:p[3],isNew:k===i}))})});
+  return out;
+}
+function ledger(){}
+function strip(){
+  const s=$("strip");s.innerHTML="";
+  STEPS.forEach((p,k)=>{const b=el("button",seen.has(k)?"seen":null,String(k+1));b.title=p.label+": "+p.heading;b.setAttribute("aria-label",b.title);if(k===i)b.setAttribute("aria-current","true");b.onclick=()=>go(k);s.appendChild(b)});
+}
+function render(){
+  const p=STEPS[i],h=$("head");h.innerHTML="";
+  h.appendChild(el("span","label",p.label));h.appendChild(el("span","tag",p.tag));h.appendChild(el("span","date",p.date));
+  const g=$("given");g.innerHTML="";g.appendChild(el("h2",null,p.heading));p.given.forEach(b=>g.appendChild(block(b)));
+  const rv=$("reveals");rv.innerHTML="";p.reveals.slice(0,shown).forEach(r=>rv.appendChild(reveal(r)));
+  const n=p.reveals.length,left=n-shown;
+  $("revealBtn").disabled=left===0&&i===STEPS.length-1;$("allBtn").disabled=left===0;$("resetBtn").disabled=shown===0;
+  $("revealBtn").textContent=left===0?(i===STEPS.length-1?"Done":"Next problem →"):(shown===0?"Reveal":"Reveal next");
+  $("left").textContent=left?`${left} part${left===1?"":"s"} left`:"";
+  $("pos").textContent=`Problem ${i+1} of ${STEPS.length}`;
+  $("prevBtn").disabled=i===0;$("nextBtn").disabled=i===STEPS.length-1;
+  strip();ledger();
+}
+function go(k){i=Math.max(0,Math.min(STEPS.length-1,k));shown=0;seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
+function advance(){if(shown<STEPS[i].reveals.length){shown++;render();const r=$("reveals").lastElementChild;if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(i<STEPS.length-1)go(i+1)}
+$("revealBtn").onclick=advance;
+$("allBtn").onclick=()=>{shown=STEPS[i].reveals.length;render()};
+$("resetBtn").onclick=()=>{shown=0;render()};
+$("prevBtn").onclick=()=>go(i-1);
+$("nextBtn").onclick=()=>go(i+1);
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();advance()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
+  else if(e.key==="h"||e.key==="H"){shown=0;render()}
+});
+const m=/^#s(\d+)$/.exec(location.hash);go(m?(+m[1]-1):0);
+})();
+</script>
+
+<!-- Text size controls: scale the page content, remembered across pages -->
+<style id="tsz-css">
+#tsz{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;background:#111;color:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.3);font:600 15px "Barlow",system-ui,sans-serif}
+#tsz button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:999px;min-width:40px;height:36px;padding:0 10px}
+#tsz button:hover{background:rgba(255,255,255,.15)}
+#tsz button:focus-visible{outline:3px solid #C1102F;outline-offset:1px}
+#tsz button:disabled{opacity:.35;cursor:default}
+#tsz .big{font-size:20px}
+#tsz .pct{min-width:58px;font-variant-numeric:tabular-nums}
+@media print{#tsz{display:none}}
+</style>
+<div id="tsz" role="group" aria-label="Text size">
+  <button type="button" data-d="-1" aria-label="Smaller text" title="Smaller text (-)">A−</button>
+  <button type="button" data-d="0" class="pct" aria-label="Reset text size" title="Reset text size (0)">100%</button>
+  <button type="button" data-d="1" class="big" aria-label="Bigger text" title="Bigger text (+)">A+</button>
+</div>
+<script>
+(function(){
+  var STEPS=[0.8,0.9,1,1.1,1.25,1.4,1.6,1.8,2],KEY="d214-text-size",box=document.getElementById("tsz");
+  var target=document.querySelector("main")||document.body;
+  var i=2;try{var v=parseFloat(localStorage.getItem(KEY));var j=STEPS.indexOf(v);if(j>=0)i=j}catch(e){}
+  function apply(){
+    var z=STEPS[i];target.style.zoom=z;
+    box.style.zoom=target===document.body?1/z:1;
+    box.children[1].textContent=Math.round(z*100)+"%";
+    box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
+    try{localStorage.setItem(KEY,z)}catch(e){}
+  }
+  function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+    if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
+  });
+  apply();
+})();
+</script>
+
+
+</body>
+</html>
