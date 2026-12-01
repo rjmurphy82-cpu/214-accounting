@@ -604,10 +604,11 @@ function hostLobby(){
     <p style="font-size:1.1em;margin-top:12px">Everyone joins on their own iPad and types <b>just their name</b>. Calculators out.</p>
     <p class="muted">${H.state.rounds} rounds · ${H.state.secs} seconds a duel. Tap × to remove a duplicate or someone who isn't playing.</p>
     <div class="acts"><button class="btn" id="pair" ${n<2?"disabled":""}>Pair Round 1 (${n} students) ▶</button><button class="btn sec" id="erase">Erase game</button></div></div>
-   <div class="panel"><h3 style="font-size:1.5em">Joined: ${n}</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${ps.map(p=>`<span class="pill ${out.includes(p.pid)?"out":""}">${esc(p.name)}<button data-x="${p.pid}" title="${out.includes(p.pid)?"Put back in":"Remove"}">${out.includes(p.pid)?"↺":"×"}</button></span>`).join("")||`<p class="muted">Waiting for students...</p>`}</div></div></div>`;
+   <div><div class="panel"><h3 style="font-size:1.5em">Joined: ${n}</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${ps.map(p=>`<span class="pill ${out.includes(p.pid)?"out":""}">${esc(p.name)}<button data-x="${p.pid}" title="${out.includes(p.pid)?"Put back in":"Remove"}">${out.includes(p.pid)?"↺":"×"}</button></span>`).join("")||`<p class="muted">Waiting for students...</p>`}</div></div>${pinsPanel()}</div></div>`;
   drawQR($("#qr"),joinURL);
   app.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>toggleOut(b.dataset.x));
   $("#pair").onclick=()=>pairRound(1);
+  wirePins(hostLobby);
   $("#erase").onclick=hostErase;
 }
 function toggleOut(pid){const out=new Set(H.state.out||[]);out.has(pid)?out.delete(pid):out.add(pid);setState({out:[...out]})}
@@ -621,6 +622,28 @@ function showJoinQR(){
     <p style="font-size:22px;margin:0 0 6px">Late joiners start at 0-0 and get paired next round.</p><button class="btn" id="qrx">Close</button></div>`;
   document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector("#qrx").onclick=()=>o.remove();
   drawQR(o.querySelector("#qrBig"),joinURL)}
+
+/* ---------- students who stay at one table (saved on this computer) ----------
+   e.g. a student in a boot: whoever they play walks to their table instead. */
+const getPins=()=>store.get("rdPins",[]);
+const pinMatches=(pin,name)=>{const a=normName(pin),b=normName(name);return !!a&&(b===a||b.startsWith(a+" "))};
+function pinnedPids(){const out={};getPins().forEach(pin=>activePlayers().forEach(p=>{if(pinMatches(pin.name,p.name)&&!(p.pid in out))out[p.pid]=pin.t}));return out}
+function applyPins(pairs){
+  Object.entries(pinnedPids()).forEach(([pid,t])=>{
+    const me=pairs.find(p=>p.a===pid||p.b===pid);if(!me||me.t===t)return;
+    const other=pairs.find(p=>p.t===t);if(other)other.t=me.t;me.t=t});
+}
+function pinsPanel(){
+  const pins=getPins(),ps=activePlayers();
+  return `<div class="panel"><h3 style="font-size:1.3em">Stays at one table</h3>
+    <p class="muted" style="font-size:.9em;margin:4px 0 10px">Win or lose, this student keeps their table every round. Their opponent walks to them. Saved on this computer for every period.</p>
+    ${pins.map((pin,i)=>{const hit=ps.find(p=>pinMatches(pin.name,p.name));return `<div class="lead"><span class="n"><b>${esc(pin.name)}</b> at Table ${pin.t} <span class="muted" style="font-size:.85em">${hit?"· joined as "+esc(hit.name):"· not joined yet"}</span></span><button class="btn sec" data-unpin="${i}" style="padding:4px 12px;font-size:.85em">Remove</button></div>`}).join("")}
+    <div class="row" style="margin-top:10px"><input id="pinN" placeholder="First name" style="flex:1;min-width:120px;padding:9px 10px;border:2px solid var(--ln);border-radius:9px;font-size:1em"><span>Table</span><input id="pinT" inputmode="numeric" value="10" style="width:70px;padding:9px 10px;border:2px solid var(--ln);border-radius:9px;font-size:1em;text-align:center"><button class="btn sec" id="pinAdd" style="padding:9px 16px">Add</button></div></div>`}
+function wirePins(redraw){
+  app.querySelectorAll("[data-unpin]").forEach(b=>b.onclick=()=>{const p=getPins();p.splice(+b.dataset.unpin,1);store.set("rdPins",p);redraw()});
+  const add=$("#pinAdd");if(add)add.onclick=()=>{const n=$("#pinN").value.trim(),t=parseInt($("#pinT").value,10);if(!n||!(t>0))return;
+    const p=getPins().filter(x=>normName(x.name)!==normName(n)&&x.t!==t);p.push({name:n,t});store.set("rdPins",p);redraw()};
+}
 
 /* ---------- Swiss pairing: winners play winners, losers play losers ---------- */
 function pairRound(round){
@@ -641,6 +664,7 @@ function pairRound(round){
     used.add(list[j]);pairs.push({a,b:list[j]})});
   if(bye)pairs.push({a:bye,b:"HOUSE"});
   pairs.forEach((p,k)=>{p.t=k+1;p.an=nameOf(p.a);p.ar=recOf(T[p.a]);if(p.b!=="HOUSE"){p.bn=nameOf(p.b);p.br=recOf(T[p.b])}});
+  applyPins(pairs);
   setState({phase:"match",round,pairs,startAt:0,endAt:0});
 }
 function matchCards(st,mode){
