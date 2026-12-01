@@ -471,15 +471,16 @@ function remain(T){const A=ME&&ME.anchor;if(!A||A.id!==T.id)return T.end-T.sent;
 function findTeam(){const e=Object.entries(ME.all).find(([id,t])=>t&&t.kind==="team"&&(t.members||[]).includes(ME.pid));
   ME.tid=e?e[0]:null;ME.T=e?e[1]:null;$("#who").textContent=ME.T?ME.T.name:ME.me.name}
 /* Write only the parts that changed, so partners don't overwrite each other. Show it right away on this iPad too. */
-function upd(o){if(!ME.tid)return;const T=ME.T;Object.entries(o).forEach(([k,v])=>{const ks=k.split("/");let t=T;ks.slice(0,-1).forEach(x=>{if(typeof t[x]!=="object"||t[x]===null)t[x]={};t=t[x]});t[ks[ks.length-1]]=v});
-  ME.pend=ME.pend||{};const now=Date.now();Object.entries(o).forEach(([k,v])=>ME.pend[k]={v,at:now});
+function upd(o){if(!ME.tid)return;const T=ME.T,prevs={};Object.keys(o).forEach(k=>prevs[k]=k.split("/").reduce((x,y)=>x==null?undefined:x[y],T));Object.entries(o).forEach(([k,v])=>{const ks=k.split("/");let t=T;ks.slice(0,-1).forEach(x=>{if(typeof t[x]!=="object"||t[x]===null)t[x]={};t=t[x]});t[ks[ks.length-1]]=v});
+  ME.pend=ME.pend||{};const now=Date.now();Object.entries(o).forEach(([k,v])=>ME.pend[k]={v,prev:JSON.stringify(prevs[k]),at:now,born:now});
   ME.N.update(`games/${ME.code}/players/${ME.tid}`,o).catch(()=>{})}
 /* If partners save at the same instant, the server can keep only one. Each iPad checks its own saves on the next
-   update and sends again anything that didn't stick. */
+   update and sends again only a save that was lost (the server still has the value from before it). If the partner
+   saved something newer on purpose (new trades, another try), the partner's save wins and is never undone. */
 function reconcile(){if(!ME.pend||!ME.T||!ME.tid)return;const again={},now=Date.now();
-  Object.entries(ME.pend).forEach(([k,p])=>{const got=k.split("/").reduce((o,x)=>o==null?undefined:o[x],ME.T);
-    if(JSON.stringify(got)===JSON.stringify(p.v)){if(now-p.at>8000)delete ME.pend[k];return}
-    if(k.startsWith("done/")&&got)return void delete ME.pend[k];   // partner finished it first: fine
+  Object.entries(ME.pend).forEach(([k,p])=>{const got=JSON.stringify(k.split("/").reduce((o,x)=>o==null?undefined:o[x],ME.T));
+    if(got===JSON.stringify(p.v)){if(now-p.at>8000)delete ME.pend[k];return}
+    if(got!==p.prev||now-p.born>20000)return void delete ME.pend[k];   // partner changed it since: theirs is newer
     if(now-p.at>1500){again[k]=p.v;p.at=now}});
   if(Object.keys(again).length)ME.N.update(`games/${ME.code}/players/${ME.tid}`,again).catch(()=>{})}
 const partners=()=>ME.T?(ME.T.members||[]).filter(id=>id!==ME.pid).map(id=>(ME.all[id]||{}).name).filter(Boolean):[];
