@@ -81,6 +81,12 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
 
   <h2 class="chhead" id="ch11">Chapter 11<span>Corporations: issuing stock and ratios</span></h2>
   <div class="grid">
+    <a class="card" href="/teacher/ratio-duel">
+      <span class="chip">Chapter 11</span>
+      <h2>Ratio Duel</h2>
+      <p>The four investor ratios (EPS, book value per share, P/E, dividend yield), head to head. Every student on their own iPad. Each round is a 90-second one-on-one duel where both students get the same questions, asked lots of ways: straight formula, story form with an extra number, two steps, backward, compare two companies, quarterly dividends, "which number don't you need?" and "which ratio?". Most right answers wins; a tie goes to whoever got there first. Round 1 is random, then winners play winners and losers play losers. Odd student out duels The House (the class median). Slow Top 5 reveal by record. About 15 minutes for 5 rounds.</p>
+      <div class="stu">Students go to <b>Ratio Duel</b> on the site <span class="go">Host →</span></div>
+    </a>
     <a class="card" href="/teacher/ipo-to-payday">
       <span class="chip">Chapter 11</span>
       <h2>IPO to Payday</h2>
@@ -235,6 +241,36 @@ const KAHOOT_STEPS = (name, url) => [
 ];
 const KAHOOT_NEED = ["Calculators.", "Questions per round: more = longer game. Extra time (+50%) helps on calculation-heavy days."];
 const HOW = [
+ { id:"ratioduel", name:"Ratio Duel", unit:"Chapter 11", href:"/teacher/ratio-duel",
+   who:"Every student on their own iPad, one on one. Odd number? One student duels The House each round.", go:"/ratio-duel",
+   learn:[
+    "EPS = (Net income − Preferred dividends) ÷ Weighted-avg. common shares.",
+    "Book value per share = (Total stockholders' equity − Preferred stock) ÷ Common shares outstanding.",
+    "P/E ratio = Market price per share ÷ EPS. Dividend yield = Annual dividends per share ÷ Market price per share.",
+    "Working each ratio backward, spotting the number you don't need, and turning quarterly or total dividends into annual dividends per share."
+   ],
+   tell:[
+    "Each duel is 90 seconds, one on one. You and your opponent get the exact same questions in the same order.",
+    "Most right answers wins. If you tie, whoever reached that score first wins.",
+    "A wrong answer scores nothing and freezes you for a few seconds while the right answer and formula show. Guessing costs time.",
+    "After round 1, winners play winners and losers play losers. Top 5 records are celebrated at the end."
+   ],
+   strat:[
+    "Use the keypad as a calculator: type the math with parentheses, like (450,000 − 50,000) ÷ 120,000, and press the check.",
+    "Read for traps: an extra number you don't need, preferred dividends, dividends paid quarterly or as a total.",
+    "Dollars to the cent, P/E and yield to 1 decimal. Yield can be typed as 2.5 or .025.",
+    "Don't stall on one question. Every question is worth the same point."
+   ],
+   steps:[
+    "Open Ratio Duel. Pick the number of rounds (5 is about 15 minutes) and the duel length, then click <b>Create game</b>.",
+    "Students go to <code>/ratio-duel</code> (or scan the QR) and type the code and their name. Tap × on any duplicate name.",
+    "Click <b>Pair Round 1</b>. The board shows every table; opponents sit across from each other.",
+    "Click <b>Start the duel</b>. Every iPad counts down 5 seconds together, then the 90 seconds run. The board shows live scores.",
+    "Results post on their own a few seconds after time runs out. Click <b>Pair Round 2</b>: winners play winners, losers play losers.",
+    "After the last round click <b>Final standings</b> for the 5th to 1st reveal. <b>Play one more round</b> adds a round; <b>End game now</b> skips straight to the reveal."
+   ],
+   need:["Calculators are optional: the keypad does math.","Late arrivals start at 0-0 and get paired next round. Use <b>All standings</b> to sit out someone who left."],
+   tip:"Tiebreakers for the Top 5: record, then total right answers, then strength of schedule (the wins of everyone they played). With an odd number, the student at the bottom of the standings duels The House; nobody gets The House twice if it can be helped."},
  { id:"ipo", name:"IPO to Payday", unit:"Chapter 11", href:"/teacher/ipo-to-payday",
    who:"Every student on their own iPad, split into teams of 2 (one team of 3 if odd).", go:"/ipo-to-payday",
    learn:[

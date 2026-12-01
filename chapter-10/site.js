@@ -3,6 +3,7 @@
 (function () {
   var NAV = [
     { group: "Live Class Games" },
+    { href: "/ratio-duel", ch: "11", label: "Ratio Duel" },
     { href: "/ipo-to-payday", ch: "11", label: "IPO to Payday" },
     { href: "/chapter-10/join", ch: "10", label: "The Bond Desk", page: "bond-desk-join" },
     { href: "/paper-airplane", ch: "9", label: "Paper Airplane Inc." },

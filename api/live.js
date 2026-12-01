@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-  if (b.op === "ping") return res.json({ ok: !!(URL_ && TOKEN) });
+  if (b.op === "ping") return res.json({ ok: !!(URL_ && TOKEN), now: Date.now() });
   if (!URL_ || !TOKEN) return res.status(503).json({ error: "No database connected" });
   const parts = String(b.path || "").split("/").filter(Boolean);
   const code = parts[1], rest = parts.slice(2);
@@ -32,13 +32,13 @@ module.exports = async (req, res) => {
     if (b.op === "get") {
       if (!rest.length) {
         const meta = J(await r(["GET", K.meta]));
-        if (!meta) return res.json({ v: null });
+        if (!meta) return res.json({ now: Date.now(), v: null });
         const state = J(await r(["GET", K.state]));
-        return res.json({ v: { ...meta, state, players: hashToObj(await r(["HGETALL", K.players])) } });
+        return res.json({ now: Date.now(), v: { ...meta, state, players: hashToObj(await r(["HGETALL", K.players])) } });
       }
-      if (rest[0] === "state") return res.json({ v: J(await r(["GET", K.state])) });
-      if (rest[0] === "players" && rest.length === 1) { const a = await r(["HGETALL", K.players]); return res.json({ v: a && a.length ? hashToObj(a) : null }); }
-      if (rest[0] === "players" && rest[1]) return res.json({ v: J(await r(["HGET", K.players, rest[1]])) });
+      if (rest[0] === "state") return res.json({ now: Date.now(), v: J(await r(["GET", K.state])) });
+      if (rest[0] === "players" && rest.length === 1) { const a = await r(["HGETALL", K.players]); return res.json({ now: Date.now(), v: a && a.length ? hashToObj(a) : null }); }
+      if (rest[0] === "players" && rest[1]) return res.json({ now: Date.now(), v: J(await r(["HGET", K.players, rest[1]])) });
     }
     if (b.op === "set") {
       if (!rest.length) {
