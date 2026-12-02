@@ -123,7 +123,7 @@ function playerRender(st, ctx) {
 }
 
 /* ============================== TEACHER ============================== */
-let TICK = null;
+let TICK = null, AUTO = null;
 function rows() {
   const st = L.H.state;
   const r = L.active().map(p => ({ pid: p.pid, name: p.name, bank: bankOf(st, p.pid), right: (st.rights || {})[p.pid] || 0 }));
@@ -143,13 +143,14 @@ function hostRender(fresh) {
 function openRound(r) { const st = L.H.state, s = L.SNOW() + 1500, secs = r === NR ? st.ddSecs : st.secs; L.setState({ phase: "round", r, sub: "bid", openAt: s - 1500, endAt: s + secs * 1000 }) }
 function hostBid(fresh) {
   const st = L.H.state, r = st.r, dd = r === NR, ps = L.active(), locked = ps.filter(p => bidOf(p, st));
-  if (!fresh && $("#tiles")) { $("#tiles").innerHTML = tiles(ps, st); $("#cnt").textContent = `${locked.length} of ${ps.length} locked in`; return }
+  if (ps.length && locked.length === ps.length && !AUTO) { AUTO = setTimeout(() => { AUTO = null; const s2 = L.H.state; if (s2.phase === "round" && s2.sub === "bid" && s2.r === r) settle() }, 1500) }
+  if (!fresh && $("#tiles")) { $("#tiles").innerHTML = tiles(ps, st); $("#cnt").textContent = locked.length === ps.length && ps.length ? "Everyone's in! Revealing..." : `${locked.length} of ${ps.length} locked in`; return }
   clearInterval(TICK); L.head(dd ? "Double Down" : `Round ${r + 1} of ${NR}`);
   L.app().innerHTML = `<div class="hostgrid"><div class="panel"><div class="kick">${dd ? "Double Down · Final round" : `Round ${r + 1} of ${NR}`}</div>
       <div class="bigq" style="margin:6px 0 4px">${dd ? "Net cash provided by operating activities = ?" : ROUNDS[r].ask}</div>
       <div style="font-size:1.3em;margin-bottom:12px">${dd ? "Build the whole operating section. Wager up to everything." : "Add, subtract, or no adjustment? By how much? Lock in your wager."}</div>
       ${bsTable(dd ? null : ROUNDS[r].id)}</div>
-    <div><div class="panel center"><div class="htimer" id="tm">0:00</div><div class="osw" id="cnt" style="font-size:1.5em">${locked.length} of ${ps.length} locked in</div>
+    <div><div class="panel center"><div class="htimer" id="tm">0:00</div><div class="osw" id="cnt" style="font-size:1.5em">${locked.length} of ${ps.length} locked in</div><div class="muted">Reveals as soon as every team locks in</div>
       <div class="acts" style="justify-content:center"><button class="btn" id="rev">Reveal now ▶</button><button class="btn sec" id="more">+30 sec</button></div></div>
       <div class="panel"><div class="tiles" id="tiles">${tiles(ps, st)}</div></div>
       <div class="row"><button class="btn sec" id="qrb">Join QR</button><button class="btn sec" id="stand">Standings</button><button class="btn sec" id="end">End game now</button></div></div></div>`;
