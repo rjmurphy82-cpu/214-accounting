@@ -99,6 +99,12 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
       <p>A warmup or review race on iPads (one student each, or pairs). Everyone gets the same 32 cards in their own order. Round 1 (20 cards): Operating, Investing, Financing or Non-cash, traps included. Round 2 (12 cards): add or subtract from net income. 100 points a card, doubled at a 3-card streak and tripled at 6; wrong answers score nothing and show why. When time runs out the board shows the 5 most-missed cards for a quick reteach, then the Top 5 reveal. 5, 7 or 10 minutes.</p>
       <div class="stu">Students go to <b>Sort It Out</b> on the site <span class="go">Host →</span></div>
     </a>
+    <a class="card" href="/chapter-12/showdown-host">
+      <span class="chip">Chapter 12</span>
+      <h2>Operating Showdown</h2>
+      <p>Kahoot-style review of the operating activities section (indirect method only). 20 questions go up on the board one at a time with four colored answers, and every student answers on their own iPad. Right answers score up to 1,000 points (faster scores more, never below 500) plus +100 for every answer in a row (up to +500). Wrong answers score 0. After each question the board shows how the class answered and the why, then the top 5. 15, 20 or 30 seconds a question (the two calculations get double), in order or shuffled. About 15 to 20 minutes.</p>
+      <div class="stu">Students go to <b>Operating Showdown</b> on the site <span class="go">Host →</span></div>
+    </a>
   </div>
 
   <h2 class="chhead" id="ch11">Chapter 11<span>Corporations: issuing stock and ratios</span></h2>
@@ -351,6 +357,34 @@ const HOW = [
    ],
    need:["Nothing to print."],
    tip:"Works as a 12-minute warmup on Day 2, before the Adjustment Auction. <b>+1 min</b> adds time; <b>Stop the race</b> ends it early."},
+ { id:"showdown", name:"Operating Showdown", unit:"Chapter 12", href:"/chapter-12/showdown-host",
+   who:"Every student on their own iPad.", go:"/chapter-12/showdown",
+   learn:[
+    "What the operating section shows and which cash flows belong in it.",
+    "Indirect method adjustments: depreciation, gains and losses, and changes in current assets and current liabilities.",
+    "The traps: interest paid and interest and dividends received are operating; loan principal and dividends paid are financing.",
+    "Building net cash from operating activities from net income."
+   ],
+   tell:[
+    "20 questions on the board. Tap the matching color on your iPad.",
+    "Right answers score up to 1,000 points. The faster you answer, the more you get.",
+    "Answer streaks earn a bonus: +100 for every answer in a row, up to +500.",
+    "Wrong answers score 0. Nothing is ever taken away."
+   ],
+   strat:[
+    "Read the whole question first. You get 5 seconds before answers open.",
+    "Current asset up: subtract. Current liability up: add.",
+    "On the two calculation questions you get double time. Use scratch paper."
+   ],
+   steps:[
+    "Open Operating Showdown, pick the time per question (20 seconds is a good default) and the order, then click <b>Create game</b>.",
+    "Students go to <code>/chapter-12/showdown</code> (or scan the QR) and type the code and their name. Tap × on any duplicate.",
+    "Click <b>Start</b>. Each question shows for 5 seconds, then answers open on every iPad.",
+    "The answer reveals itself when everyone has answered or time runs out (or click <b>Reveal now</b>). Talk through the why.",
+    "Click <b>Leaderboard</b>, then the next question. After question 20 click <b>Final standings</b> for the 5th to 1st reveal."
+   ],
+   need:["Scratch paper or calculators for the two calculation questions."],
+   tip:"<b>+10 sec</b> gives more time on a question. <b>End game now</b> jumps to the final standings if you run short on time."},
  { id:"ratioduel", name:"Ratio Duel", unit:"Chapter 11", href:"/teacher/ratio-duel",
    who:"Every student on their own iPad, one on one. Odd number? One student duels The House each round.", go:"/ratio-duel",
    learn:[
