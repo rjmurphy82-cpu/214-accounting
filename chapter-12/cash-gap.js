@@ -24,6 +24,19 @@ const CLUES = [
   { id: "van", amt: -10000, sec: "i", label: "Bought a delivery van", fact: "We bought a <b>$10,000 used delivery van</b> and paid cash.", why: "Cash went out, but a van is an asset, not an expense, so profit never saw it." },
   { id: "div", amt: -4000, sec: "f", label: "Paid a dividend", fact: "The owners took a <b>$4,000 cash dividend</b>.", why: "Dividends aren't an expense, so profit never saw this cash leave." }
 ];
+const BONUS = [
+  { amt: 5000, sec: "o", fact: "Customers paid off <b>$5,000</b> of old bills they owed us from last year. Accounts Receivable went down.", why: "Money came into the bank, but those sales were part of last year's profit, not this year's." },
+  { amt: 2000, sec: "i", fact: "We sold an old heat press for <b>$2,000</b> cash.", why: "Money came into the bank from selling something we owned for years." },
+  { amt: 10000, sec: "f", fact: "We borrowed <b>$10,000</b> from the bank.", why: "Money came into the bank, but a loan isn't income, so profit didn't change." },
+  { amt: -6000, sec: "o", fact: "We paid <b>$6,000</b> in advance for next year's shop rent.", why: "Money left the bank now, but it's next year's expense, so this year's profit didn't change." },
+  { amt: 1500, sec: "o", fact: "We owe our workers <b>$1,500</b> more in wages than last year. Payday is next week.", why: "The wages lowered profit, but the money hasn't left the bank yet." },
+  { amt: -3000, sec: "f", fact: "We paid back <b>$3,000</b> of the bank loan.", why: "Money left the bank, but paying back a loan isn't an expense, so profit didn't change." },
+  { amt: 20000, sec: "f", fact: "The owners bought <b>$20,000</b> of new shares in the company.", why: "Money came in from the owners. That isn't profit." },
+  { amt: -5000, sec: "i", fact: "We bought <b>$5,000</b> of another company's stock as an investment.", why: "Money left the bank for an investment we plan to hold, not an expense." },
+  { amt: 4000, sec: "o", fact: "We sold <b>$4,000</b> worth of hoodies we bought last year, so Inventory went down.", why: "Profit subtracted the cost of those hoodies, but we paid for them last year. No money left the bank this year." },
+  { amt: -1200, sec: "o", fact: "We paid <b>$1,200</b> of taxes we owed from last year.", why: "Money left the bank, but those were last year's taxes, so this year's profit didn't change." }
+];
+const HINT = "Ask: what happened to the bank account? What happened to profit? If the bank did better than profit, cash is HIGHER. If the bank did worse, cash is LOWER.";
 const SECS = { o: ["Running the business", "Operating"], i: ["Long-term assets", "Investing"], f: ["Owners and lenders", "Financing"] };
 const BYID = Object.fromEntries(CLUES.map(c => [c.id, c]));
 const TOTAL = CLUES.length * 2;
@@ -33,7 +46,7 @@ function solved(rec) { return Object.keys((rec && rec.s1) || {}).length + Object
 function rows() {
   const st = L.H.state, r = L.active().map(p => ({ p, n: solved(p), done: p.doneAt || 0, miss: p.miss || 0 }));
   r.sort((a, b) => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.n - a.n || a.miss - b.miss || a.p.name.localeCompare(b.p.name)));
-  return r.map((x, i) => ({ pid: x.p.pid, name: x.p.name, rank: i + 1, line: x.done ? mmssFrom(x.done - (st.startAt || x.done)) : `${x.n} of ${TOTAL}`, sub: `${x.n} of ${TOTAL} solved, ${x.miss} wrong tries` }));
+  return r.map((x, i) => ({ pid: x.p.pid, name: x.p.name, rank: i + 1, line: x.done ? mmssFrom(x.done - (st.startAt || x.done)) : `${x.n} of ${TOTAL}`, sub: `${x.n} of ${TOTAL} solved, ${x.miss} wrong tries, ${x.p.bonus || 0} bonus cards` }));
 }
 const mmssFrom = ms => L.mmss(ms / 1000);
 
@@ -59,7 +72,38 @@ function playerRender(st, ctx) {
   if (next1) return stage1(ctx, next1, run, Object.keys(s1).length);
   if (next2) return stage2(ctx, next2, Object.keys(s2).length);
   if (!rec.doneAt) ctx.save({ doneAt: L.SNOW() });
-  return show("done", `<div class="panel center"><div class="lockbig">✓ CASE CLOSED</div>${meter(CASH, true)}<p style="font-size:1.25em">You explained the whole $42,000 gap <b>and</b> sorted every clue. You just built a statement of cash flows.</p><p class="muted">Watch the board for the other teams.</p></div>`);
+  return bonus(ctx, st);
+}
+/* ---------- bonus cards for teams that finish early (they don't change the standings) ---------- */
+let BSTEP = {};
+function bonus(ctx, st) {
+  const rec = ctx.rec, i = rec.bi || 0, got = rec.bonus || 0;
+  const top = `<div class="okbox" style="margin:0 0 12px"><b>✓ Case closed${st && st.startAt && rec.doneAt ? " in " + mmssFrom(rec.doneAt - st.startAt) : ""}!</b> Your finish time is locked in. While the other teams finish, try the bonus cards.</div>`;
+  if (i >= BONUS.length) return show("bdone", `${top}<div class="panel center"><div class="lockbig">ALL ${BONUS.length} BONUS CARDS DONE</div><p style="font-size:1.25em">Nice work. Watch the board for the other teams.</p></div>`);
+  const b = BONUS[i], step = BSTEP.i === i ? BSTEP.s : 0;
+  const headB = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="kick">Bonus card ${i + 1} of ${BONUS.length}</div><span class="pill">Bonus solved: <b>${got}</b></span></div>`;
+  if (step === 0) {
+    if (!show("b" + i + "a", `${top}${headB}<div class="card12"><div class="fact">${b.fact}</div>
+      <p class="lbl" style="font-size:1.15em">Compared to profit, does this make cash HIGHER or LOWER?</p>
+      <div class="choice c2"><button class="b-add" data-d="1">Cash is HIGHER<small>+ ${money(Math.abs(b.amt))}</small></button><button class="b-sub" data-d="-1">Cash is LOWER<small>− ${money(Math.abs(b.amt))}</small></button></div><div id="fb"></div></div>`)) return;
+    L.app().querySelectorAll("[data-d]").forEach(x => x.onclick = () => {
+      if (Date.now() < LOCKT) return;
+      if (Math.sign(b.amt) === +x.dataset.d) { L.beep(880, .12); L.app().querySelectorAll("[data-d]").forEach(y => y.disabled = true); $("#fb").innerHTML = `<div class="okbox"><b>Yes! ${sgn(b.amt)}.</b> ${b.why}</div>`; setTimeout(() => { BSTEP = { i, s: 1 }; VIEW = ""; bonus(ctx, L.P.state) }, 2200) }
+      else { L.beep(220, .2); LOCKT = Date.now() + 1500; $("#fb").innerHTML = `<div class="nobox"><b>Not quite.</b> ${HINT}</div>` }
+    });
+    return;
+  }
+  if (!show("b" + i + "b", `${top}${headB}<div class="card12"><div class="fact">${b.fact}</div><p class="muted">${sgn(b.amt)} to cash</p>
+    <p class="lbl" style="font-size:1.15em">What kind of cash flow is this?</p>
+    <div class="choice c3"><button class="b-o" data-s="o">Running the business<small>day-to-day</small></button><button class="b-i" data-s="i">Long-term assets<small>buying or selling them</small></button><button class="b-f" data-s="f">Owners and lenders<small>stock, loans, dividends</small></button></div><div id="fb"></div></div>`)) return;
+  L.app().querySelectorAll("[data-s]").forEach(x => x.onclick = () => {
+    if (Date.now() < LOCKT) return;
+    if (x.dataset.s === b.sec) {
+      L.beep(990, .12); L.app().querySelectorAll("[data-s]").forEach(y => y.disabled = true);
+      $("#fb").innerHTML = `<div class="okbox"><b>Right: ${SECS[b.sec][0]}</b> (${SECS[b.sec][1]}). Bonus card solved!</div>`;
+      setTimeout(() => { rec.bi = i + 1; rec.bonus = got + 1; ctx.save({ bi: i + 1, bonus: got + 1 }); BSTEP = {}; VIEW = ""; bonus(ctx, L.P.state) }, 1600);
+    } else { L.beep(220, .2); LOCKT = Date.now() + 1500; $("#fb").innerHTML = `<div class="nobox"><b>Not that one.</b> Everyday business, a long-term asset, or money to or from owners and lenders?</div>` }
+  });
 }
 function stage1(ctx, id, run, n) {
   const c = BYID[id];
@@ -77,7 +121,7 @@ function stage1(ctx, id, run, n) {
       setTimeout(() => { const s1 = { ...(ctx.rec.s1 || {}), [id]: 1 }; ctx.save({ ["s1/" + id]: 1 }); ctx.rec.s1 = s1; VIEW = ""; playerRender(L.P.state, ctx) }, 2200);
     } else {
       L.beep(220, .2); LOCKT = Date.now() + 1500; ctx.save({ miss: (ctx.rec.miss || 0) + 1 });
-      $("#fb").innerHTML = `<div class="nobox"><b>Not quite.</b> Ask yourselves: did real cash come in or go out here, and did profit already count it? Try again.</div>`;
+      $("#fb").innerHTML = `<div class="nobox"><b>Not quite.</b> ${HINT} Try again.</div>`;
     }
   });
 }
@@ -123,11 +167,11 @@ function hostPlay() {
   L.app().innerHTML = `<div class="hostgrid"><div>${story}
      <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between"><div class="hnow"><small>CASE TIMER</small><span id="tm" class="osw">0:00</span></div>
      <div class="row"><button class="btn" id="rev">Reveal the answer ▶</button></div></div>
-     <p style="font-size:1.1em;margin:10px 0 0"><b>Stage 1:</b> does each clue make cash higher or lower than profit? <b>Stage 2:</b> sort each clue by what kind of cash flow it is.</p></div></div>
+     <p style="font-size:1.1em;margin:10px 0 0">Teams that finish get <b>10 bonus cards</b> while they wait. Bonus cards do not change the standings. <b>Stage 1:</b> does each clue make cash higher or lower than profit? <b>Stage 2:</b> sort each clue by what kind of cash flow it is.</p></div></div>
     <div><div class="panel"><h3 style="font-size:1.4em">Cases closed: ${fin.length} of ${r.length}</h3>
      ${fin.map((x, i) => `<div class="lead"><span class="r">${i + 1}</span><span class="n">${esc(x.name)}</span><span class="rec">${x.line}</span></div>`).join("") || `<p class="muted">Nobody yet.</p>`}</div>
      <div class="row"><button class="btn sec" id="qrb">Join QR</button><button class="btn sec" id="end">End game now</button></div></div></div>
-   <div class="panel"><div class="tiles">${L.active().map(p => { const n = solved(p), d = !!p.doneAt; return `<div class="tile ${d ? "done" : ""}"><div class="tn">${esc(p.name)}</div><div class="ts">${d ? "✓ Case closed" : n < CLUES.length ? `Stage 1: ${n} of ${CLUES.length} clues` : `Stage 2: sorted ${n - CLUES.length} of ${CLUES.length}`}</div><div class="prog"><i style="width:${n / TOTAL * 100}%"></i></div></div>` }).join("") || `<p class="muted">No teams yet.</p>`}</div></div>`;
+   <div class="panel"><div class="tiles">${L.active().map(p => { const n = solved(p), d = !!p.doneAt; return `<div class="tile ${d ? "done" : ""}"><div class="tn">${esc(p.name)}</div><div class="ts">${d ? `✓ Case closed${p.bonus ? " · Bonus " + p.bonus : ""}` : n < CLUES.length ? `Stage 1: ${n} of ${CLUES.length} clues` : `Stage 2: sorted ${n - CLUES.length} of ${CLUES.length}`}</div><div class="prog"><i style="width:${n / TOTAL * 100}%"></i></div></div>` }).join("") || `<p class="muted">No teams yet.</p>`}</div></div>`;
   $("#rev").onclick = () => { if (fin.length < r.length && !confirm("Not every team is done. Reveal the answer now?")) return; L.setState({ phase: "reveal", shown: 0 }) };
   $("#qrb").onclick = L.showJoinQR; $("#end").onclick = () => L.endNow();
   const paint = () => { const el = $("#tm"); if (el) el.textContent = L.mmss((L.SNOW() - st.startAt) / 1000) }; paint(); TICK = setInterval(paint, 500);
@@ -169,7 +213,7 @@ function hostReveal() {
 if (L.ROLE === "teacher") L.host({
   game: GAME, name: "Where'd the <span>Cash</span> Go?", plain: "Where'd the Cash Go?", studentPath: "/chapter-12/cash-gap", unitCap: "Team",
   setupHTML: () => `<p style="font-size:1.1em">A 10 to 15 minute opener, before you teach the indirect method. Husky Hoodie Co. made <b>$50,000</b> of profit but its cash only went up <b>$8,000</b>. Teams (one iPad each) work 7 clue cards.</p>
-    <p style="font-size:1.1em"><b>Stage 1:</b> does each clue make cash higher or lower than profit? A live meter closes the gap from $50,000 to $8,000. <b>Stage 2:</b> sort each clue as running the business, long-term assets, or owners and lenders. Fastest team to close the case wins. Wrong answers cost a few seconds, never points.</p>
+    <p style="font-size:1.1em"><b>Stage 1:</b> does each clue make cash higher or lower than profit? A live meter closes the gap from $50,000 to $8,000. <b>Stage 2:</b> sort each clue as running the business, long-term assets, or owners and lenders. Fastest team to close the case wins. Wrong answers cost a few seconds, never points. Teams that finish early get 10 bonus cards while they wait.</p>
     <p style="font-size:1.1em">Then <b>Reveal the answer</b> builds the statement line by line on the board, and the last line tells them they just did the indirect method.</p>`,
   newState: () => ({}),
   render: hostRender,
