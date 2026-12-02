@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accounting Equation Simulation | District 214 Accounting</title>
+<meta name="description" content="Chapter 1 guided simulation: users of accounting, GAAP, and eight transactions at Scott's Consulting Co. with a live accounting equation, statements and ROA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: logo bar, deck title, numbered problem strip, one problem card with click-to-reveal steps */
+:root{
+  --bg:#F4F3F3; --paper:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:rgba(17,17,17,.14);
+  --red:#C1102F; --redtext:#B00E2A; --redsoft:#FBE7EA; --black:#111111; --onblack:#FFFFFF;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --scale:1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:calc(18px * var(--scale))/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+/* App shell: fixed dark sidebar on the left with every game and practice, main content on the right */
+:root{--side:#111111; --sidehover:#202020; --sidetext:#E9E9E9; --sidemuted:#8E8E8E; --sidechip:#2A2A2A}
+html,body{height:100%}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidetext);padding:24px 16px 20px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.side .brandlink img{height:50px;width:auto;display:block;border-radius:3px}
+.side .sitename{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 10px 2px;color:#fff}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side .ng{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sidemuted);margin:18px 0 6px 10px}
+.side .nch{font-size:12px;font-weight:600;color:var(--sidemuted);margin:8px 0 2px 10px}
+.side nav a{display:flex;gap:10px;align-items:center;color:var(--sidetext);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.25}
+.side nav a:hover{background:var(--sidehover)}
+.side nav a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.side nav a[aria-current="page"]{background:var(--red);color:#fff}
+.side .ch{flex:0 0 auto;width:24px;height:24px;border-radius:4px;background:var(--sidechip);font-family:var(--display);font-weight:600;font-size:13px;display:grid;place-items:center}
+.side nav a[aria-current="page"] .ch{background:rgba(0,0,0,.28)}
+.side .home .ch{background:transparent;font-size:16px}
+.side .sidefoot{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--sidemuted)}
+.mbar{display:none}
+.scrim{display:none}
+.main{min-width:0;padding-block:30px 60px;padding-inline:clamp(20px,4vw,52px)}
+.inner{max-width:1120px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--side);padding:10px 16px}
+  .mbar img{height:36px;width:auto;display:block;border-radius:3px}
+  .mbar button{background:transparent;color:#fff;border:2px solid #444;border-radius:8px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .main{padding-block:22px 48px}
+}
+@media (prefers-reduced-motion: reduce){.side{transition:none}}
+
+.inner{max-width:1080px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;font-weight:600;color:var(--muted)}
+.top a{color:inherit}
+.top .sp{flex:1}
+.size{display:flex;gap:6px}
+.size button{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:20px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;font-size:calc(17px * var(--scale))}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip button{flex:0 0 auto;min-width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--paper);font-family:var(--display);font-weight:600;font-size:17px}
+.strip button.seen{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.strip button[aria-current="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+.head{background:var(--black);color:var(--onblack);padding:16px 24px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.head .label{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale));line-height:1.1}
+.head .tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.head .date{margin-left:auto;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.head .section{width:100%;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FF8A99}
+.body{padding:20px 24px 24px;display:grid;gap:16px}
+.body h2{font-family:var(--display);font-weight:600;font-size:calc(24px * var(--scale));margin:0;line-height:1.15}
+.body p{margin:0;max-width:72ch}
+.body ul{margin:0;padding-left:1.2em}
+.q{font-weight:700;font-size:calc(20px * var(--scale))}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:calc(17px * var(--scale));min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+th{background:var(--black);color:var(--onblack);font-family:var(--display);font-weight:500;letter-spacing:.02em}
+td.s{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.tnote{font-size:15px;color:var(--muted);margin-top:4px}
+.reveals{display:grid;gap:12px}
+.rv{border-left:6px solid var(--red);background:color-mix(in srgb,var(--redsoft) 55%,var(--paper));border-radius:0 10px 10px 0;padding:12px 18px 14px;display:grid;gap:10px;animation:in .25s ease-out}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rv .rl{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--redtext)}
+.lines{display:grid;gap:2px;font-variant-numeric:tabular-nums;font-size:calc(19px * var(--scale));font-weight:500}
+.answer{justify-self:start;background:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));line-height:1.15;padding:6px 18px;border-radius:8px}
+.jt{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table.journal{min-width:min(100%,560px);background:var(--paper)}
+table.journal td.acct{min-width:16em}
+table.journal td.cr{padding-left:3em}
+table.journal td.n{text-align:right;width:8em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 24px 22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:600;font-size:20px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 18px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.left{color:var(--muted);font-size:15px;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px;margin-top:14px}
+kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;background:var(--paper)}
+@media (max-width:600px){.head,.body{padding-inline:16px}.controls{padding-inline:16px}.head .date{margin-left:0}table.journal td.acct{min-width:10em}}
+@media (prefers-reduced-motion: reduce){.rv{animation:none}}
+</style>
+<style>
+/* ---- simulation layout: problem card on the left, live ledger on the right ---- */
+.inner{max-width:1500px}
+:root{--good:#1E7A3C;--goodsoft:#E7F4EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good:#3FB86A;--goodsoft:#123020}}
+:root[data-theme="dark"]{--good:#3FB86A;--goodsoft:#123020}
+.sim{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:18px;align-items:start}
+.body{font-size:20px}
+.body p{max-width:none}
+.q{font-size:22px}
+.lines{font-size:21px}
+table{font-size:19px}
+table.journal td.acct{min-width:12em}
+.why{border-left:6px solid var(--good);background:var(--goodsoft);border-radius:0 10px 10px 0;padding:10px 16px;font-size:19px}
+.why b{font-family:var(--display);font-weight:600}
+.ledger{position:sticky;top:12px;display:grid;gap:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lh b{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.lh span{font-size:14px;color:var(--muted);font-weight:600}
+.tacct{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.tacct .tn{font-family:var(--display);font-weight:600;font-size:20px;text-align:center;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:4px 8px;display:grid;gap:1px;align-content:start;min-height:30px}
+.tcols>div:first-child{border-right:3px solid var(--ink)}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:16px;line-height:1.3;padding:1px 4px;border-radius:4px}
+.tl span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl b{font-weight:700;white-space:nowrap}
+.tl.new{background:var(--redsoft);animation:in .3s ease-out}
+.tl.new span{color:var(--ink)}
+.tbal{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:4px;padding:4px 8px 0;font-weight:700;font-size:18px}
+.tbal.zero{color:var(--muted)}
+.tacct.off{opacity:.45}
+.nrv{background:var(--black);color:#fff;border-radius:12px;padding:10px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.nrv .r{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.nrv .r.big{font-family:var(--display);font-weight:600;font-size:26px;border-top:2px solid rgba(255,255,255,.4);padding-top:4px;margin-top:2px}
+.nrv .r.big b{color:#FF8A99}
+.bde{display:flex;gap:8px;flex-wrap:wrap}
+.bde span{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.bde span.new{border-color:var(--red);background:var(--redsoft)}
+table.aging td.n,table.aging th.n{text-align:right}
+table.aging tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper)}
+.cmp>div.bad{border-color:var(--red)}
+.cmp .ct{font-family:var(--display);font-weight:600;font-size:19px;margin-bottom:4px}
+.cmp .ct small{font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:auto auto;gap:2px 28px;justify-content:start;font-variant-numeric:tabular-nums;font-size:20px}
+.cal .u{border-bottom:2px solid var(--ink)}
+.cal .t{font-weight:700}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--display);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.formula span{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:2px 12px}
+.formula span.eq{background:var(--red);border-color:var(--red);color:#fff}
+.sim>*{min-width:0}
+.cmp>div{min-width:0}
+.cmp table.journal{min-width:0;width:100%}
+.cmp table.journal td.acct{min-width:0}
+.cmp table.journal td.cr{padding-left:1.4em}
+.cmp table.journal td.n{width:auto}
+.cmp table,.cmp th,.cmp td{font-size:16px}
+@media (max-width:1280px){.sim{grid-template-columns:1fr}.ledger{position:static}}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+
+/* ---- extra ledger pieces for chapters 1, 2 and 12 ---- */
+tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+td.n,th.n{text-align:right}
+.eqbox{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.eqbox .tn{font-family:var(--display);font-weight:600;font-size:20px;border-bottom:3px solid var(--ink);padding-bottom:4px;margin-bottom:4px}
+.eqbox .tl{font-size:18px}
+.tl.dim span,.tl.dim b{color:var(--muted);font-weight:500}
+.eqsign{font-family:var(--display);font-weight:700;font-size:30px;text-align:center;line-height:1;color:var(--redtext)}
+.tbw{background:var(--paper);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+table.tb{width:100%;min-width:0;font-size:17px}
+table.tb th,table.tb td{padding:4px 10px;border-width:0 0 1px}
+table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
+.ttot{border-top:1px solid var(--line);font-size:15px;color:var(--muted);font-weight:700}
+.ttot>div{text-align:right;min-height:0}
+.scf{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-variant-numeric:tabular-nums;display:grid;gap:10px}
+.scft{text-align:center;display:grid;line-height:1.25;border-bottom:3px solid var(--ink);padding-bottom:6px}
+.scft b{font-family:var(--display);font-weight:600;font-size:20px}
+.scft span{font-size:14px;color:var(--muted);font-weight:600}
+.sch{font-weight:700;font-size:16px;margin-bottom:2px}
+.scs.off{opacity:.45}
+.scl{display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:1px 6px 1px 14px;border-radius:4px}
+.scl b{white-space:nowrap}
+.scl.new{background:var(--redsoft);animation:in .3s ease-out}
+.scl.sub{border-top:1px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:700;padding-left:6px}
+.nrv .r b{white-space:nowrap}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="shell">
+  <div class="mbar"><a href="/"><img src="logo-214.png" alt="High School District 214"></a><button id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button></div>
+  <aside class="side" id="side">
+    <a class="brandlink" href="/"><img src="logo-214.png" alt="High School District 214"></a>
+    <div class="sitename">Accounting</div>
+    <nav aria-label="Site">
+      <a class="home" href="/"><span class="ch">⌂</span>Home</a>
+      <div class="ng">Live Class Games</div>
+      <a href="/chapter-12/cash-gap"><span class="ch">12</span>Where'd the Cash Go?</a>
+      <a href="/chapter-12/auction"><span class="ch">12</span>Adjustment Auction</a>
+      <a href="/chapter-12/sort-it-out"><span class="ch">12</span>Sort It Out</a>
+      <a href="/chapter-12/showdown"><span class="ch">12</span>Operating Showdown</a>
+      <a href="ratio-duel.html"><span class="ch">11</span>Ratio Duel</a>
+      <a href="ipo-to-payday.html"><span class="ch">11</span>IPO to Payday</a>
+      <a href="/chapter-10/join"><span class="ch">10</span>The Bond Desk</a>
+      <a href="/chapter-10/bonds-live"><span class="ch">10</span>Bonds Live</a>
+      <a href="/chapter-10/bond-underwriter"><span class="ch">10</span>The Underwriting Desk</a>
+      <a href="/chapter-10/teach-it-back"><span class="ch">10</span>Teach It Back</a>
+      <a href="paper-airplane.html"><span class="ch">9</span>Paper Airplane Inc.</a>
+      <a href="credit-desk.html"><span class="ch">7</span>The Credit Desk</a>
+      <a href="receivables-live.html"><span class="ch">7</span>Receivables Live</a>
+      <a href="note-desk.html"><span class="ch">7</span>The Note Desk</a>
+      <a href="notes-live.html"><span class="ch">7</span>Notes Live</a>
+      <a href="review-live.html"><span class="ch">6</span>Review Live</a>
+      <a href="bank-rec-live.html"><span class="ch">6</span>Bank Rec Live</a>
+      <a href="controls-live.html"><span class="ch">6</span>Controls Live</a>
+      <a href="inside-job.html"><span class="ch">6</span>Inside Job</a>
+      <a href="two-books-live.html"><span class="ch">4</span>Two Books Live</a>
+      <div class="ng">Review Games</div>
+      <a href="/chapter-10/rating-room"><span class="ch">10</span>The Rating Room</a>
+      <a href="chapter-9.html"><span class="ch">9</span>Repair or Replace</a>
+      <a href="chapter-7.html"><span class="ch">7</span>Collect or Write Off</a>
+      <a href="chapter-7-notes.html"><span class="ch">7</span>Principal Plus Interest</a>
+      <a href="chapter-6.html"><span class="ch">6</span>Make It Match</a>
+      <a href="chapter-5.html"><span class="ch">5</span>Same Goods, Three Costs</a>
+      <a href="chapter-4.html"><span class="ch">4</span>Same Deal, Two Books</a>
+      <div class="ng">Interactive Practices</div>
+      <div class="nch">Chapter 12</div>
+      <a href="practice-ch12-cash-flows.html"><span class="ch">12</span>Cash Flows Simulation</a>
+      <a href="practice-ch12-cash-flows-round-2.html"><span class="ch">12</span>Cash Flows Simulation Round 2</a>
+      <div class="nch">Chapter 11</div>
+      <a href="practice-ch11-stock.html"><span class="ch">11</span>Issuing Stock &amp; Ratios</a>
+      <a href="practice-ch11-stock-round-2.html"><span class="ch">11</span>Issuing Stock &amp; Ratios Round 2</a>
+      <a href="practice-ch11-formula-sprint.html"><span class="ch">11</span>Formula Sprint</a>
+      <div class="nch">Chapter 10</div>
+      <a href="/chapter-10/practice-bond-pricing"><span class="ch">10</span>Bond Pricing Practice</a>
+      <a href="/chapter-10/practice-bond-desk"><span class="ch">10</span>Bond Desk Solo</a>
+      <a href="/chapter-10/bonds-live?solo=1"><span class="ch">10</span>Bonds Live Solo</a>
+      <div class="nch">Chapter 9</div>
+      <a href="practice-ch9-warranty-sim.html"><span class="ch">9</span>Warranty Simulation</a>
+      <a href="practice-ch9-warranties.html"><span class="ch">9</span>Warranty Practice</a>
+      <div class="nch">Chapter 7</div>
+      <a href="practice-ch7-sim.html"><span class="ch">7</span>Receivables Simulation</a>
+      <a href="practice-ch7-bad-debts.html"><span class="ch">7</span>Bad Debts Practice</a>
+      <a href="practice-ch7-notes.html"><span class="ch">7</span>Notes Receivable Practice</a>
+      <div class="nch">Chapter 6</div>
+      <a href="practice-ch6-bank-rec.html"><span class="ch">6</span>Bank Rec Practice</a>
+      <a href="practice-ch6-side-by-side.html"><span class="ch">6</span>Side-by-Side Recs</a>
+      <div class="nch">Chapter 5</div>
+      <a href="practice-ch5-set-1.html"><span class="ch">5</span>Practice Problem Set 1</a>
+      <a href="practice-ch5-weighted-average.html"><span class="ch">5</span>Weighted Average</a>
+      <div class="nch">Chapter 4</div>
+      <a href="practice-ch4-round-1.html"><span class="ch">4</span>Problem Set Round 1</a>
+      <a href="practice-ch4-round-2.html"><span class="ch">4</span>Problem Set Round 2</a>
+      <div class="nch">Chapter 3</div>
+      <a href="practice-ch3-adjusting.html"><span class="ch">3</span>Adjusting Entries</a>
+      <a href="practice-ch3-depr-closing.html"><span class="ch">3</span>Depreciation and Closing Entries</a>
+      <div class="nch">Chapter 2</div>
+      <a href="practice-ch2-sim.html"><span class="ch">2</span>Recording Transactions Simulation</a>
+      <div class="nch">Chapter 1</div>
+      <a href="practice-ch1-sim.html" aria-current="page"><span class="ch">1</span>Accounting Equation Simulation</a>
+    </nav>
+    <div class="sidefoot">High School District 214 | Accounting</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main"><div class="inner">
+  <div class="top">
+    <span><a href="/#practices">Interactive Practices</a> / Chapter 1</span>
+  </div>
+  <h1>Accounting Equation Simulation</h1>
+  <p class="sub">Scott opens a consulting business. Sort the users, name the GAAP principles, then analyze eight transactions and watch the accounting equation on the right stay in balance. Finish with the statements and return on assets.</p>
+  <nav class="strip" id="strip" aria-label="Steps"></nav>
+  <div class="sim">
+    <article class="card">
+      <header class="head" id="head"></header>
+      <div class="body"><div id="given" style="display:grid;gap:14px"></div><div class="reveals" id="reveals"></div></div>
+      <div class="controls">
+        <button class="btn" id="revealBtn">Reveal next</button>
+        <button class="btn ghost" id="allBtn">Show all</button>
+        <button class="btn ghost" id="resetBtn">Hide answers</button>
+        <span class="left" id="left"></span>
+      </div>
+    </article>
+    <aside class="ledger" id="ledger" aria-label="Scott's accounting equation"></aside>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="prevBtn">Back</button>
+    <span class="left" id="pos" style="align-self:center"></span>
+    <button class="btn ghost" id="nextBtn">Next step</button>
+  </div>
+  <p class="hint">Keys: <kbd>Space</kbd> or <kbd>→</kbd> reveals the next part, then moves on. <kbd>←</kbd> goes back a step. <kbd>H</kbd> hides answers. The equation on the right updates with every transaction.</p>
+  </div></main>
+</div>
+<script>
+(function(){const s=document.getElementById("side"),b=document.getElementById("menuBtn"),c=document.getElementById("scrim");
+function set(o){s.classList.toggle("open",o);c.classList.toggle("on",o);b.setAttribute("aria-expanded",o);b.textContent=o?"Close":"Menu"}
+b.addEventListener("click",()=>set(!s.classList.contains("open")));c.addEventListener("click",()=>set(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
+const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});})();
+</script>
+<script>
+"use strict";
+/* post:[[key, change]]  keys: Cash Sup Eq AP NP CS Rev Exp Div  (Exp and Div are stored as positive amounts that reduce equity) */
+const STEPS=[
+ {label:"Step 1",tag:"Users",date:"Before we open",heading:"Who uses accounting information?",
+  given:[{p:"Accounting is a system that identifies, records and communicates information that is relevant, reliable and comparable about an organization's business activities."},
+   {p:"Scott is about to open Scott's Consulting Co. Lots of people will want to see his numbers:"},
+   {list:["Lenders","Managers","Shareholders","Internal auditors","Governments","Sales staff","External auditors","Budget officers","Customers","Officers"]},
+   {q:"Sort each user: external or internal? Which branch of accounting serves each group?"}],
+  reveals:[
+   {label:"External users",lines:["Lenders, shareholders, governments, external auditors, customers"],answer:"Financial accounting"},
+   {label:"Internal users",lines:["Managers, officers, internal auditors, sales staff, budget officers"],answer:"Managerial accounting"},
+   {why:"<b>Why:</b> external users are outside the company and do not run it, so they rely on the published financial statements. Internal users run the business day to day and need detailed reports to make decisions."}]},
+ {label:"Step 2",tag:"GAAP",date:"Before we open",heading:"Name that principle",
+  given:[{p:"Each situation follows one GAAP principle or assumption."},
+   {list:["(a) Scott buys a used laptop listed at $1,500, talks the seller down to $1,200, and records it at $1,200.",
+     "(b) Scott finishes a project in March. The client pays in April. Scott records the revenue in March.",
+     "(c) An assistant's pay for helping on March projects is recorded as a March expense.",
+     "(d) The notes to the statements explain that a client is suing the company.",
+     "(e) Equipment is reported at cost, not at what it would sell for at a garage sale tomorrow, because the business is expected to keep running.",
+     "(f) Scott prepares financial statements every month.",
+     "(g) Scott pays his personal car loan from his own checking account. It is not recorded in the business's books."]},
+   {q:"Match each one."}],
+  reveals:[
+   {label:"(a)",answer:"Measurement (cost) principle"},
+   {label:"(b)",answer:"Revenue recognition principle"},
+   {label:"(c)",answer:"Matching principle"},
+   {label:"(d)",answer:"Full disclosure principle"},
+   {label:"(e)",answer:"Going concern assumption"},
+   {label:"(f)",answer:"Time period assumption"},
+   {label:"(g)",answer:"Business entity assumption"},
+   {why:"<b>Why:</b> revenue is recorded when it is EARNED, not when the cash shows up. Expenses are matched to the revenue they helped earn. And the business is its own entity, separate from Scott."}]},
+ {label:"Step 3",tag:"The equation",date:"Before we open",heading:"Assets = Liabilities + Equity",
+  given:[{p:"Every account fits somewhere in the accounting equation."},
+   {list:["Cash","Accounts Payable","Land","Wages Payable","Supplies","Common Stock","Notes Receivable","Taxes Payable","Retained Earnings","Accounts Receivable"]},
+   {q:"Is each one an asset, a liability, or equity? Then break equity down into its four parts."}],
+  reveals:[
+   {label:"Classify",table:{head:["Assets: resources owned","Liabilities: creditors' claims","Equity: owners' claims"],rows:[["Cash","Accounts Payable","Common Stock"],["Land","Wages Payable","Retained Earnings"],["Supplies","Taxes Payable",""],["Notes Receivable","",""],["Accounts Receivable","",""]]}},
+   {label:"Equity breakdown",formula:["Equity","=","Contributed capital","−","Dividends","+","Revenues","−","Expenses"]},
+   {why:"<b>Why:</b> Payable means the company owes someone, so it is a liability. Receivable means someone owes the company, so it is an asset. Revenues raise equity; expenses and dividends lower it."}]},
+ {label:"Step 4",tag:"Transaction 1",date:"Day 1",heading:"Scott invests in the business",
+  given:[{p:"Scott invests $20,000 cash to start the business in return for stock."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Cash (asset) + 20,000","Common Stock (equity) + 20,000"],post:[["Cash",20000],["CS",20000]]},
+   {answer:"Assets +20,000 = Equity +20,000"},
+   {why:"<b>Why:</b> the business got cash and gave the owner stock. Money put in by the owner is contributed capital. It is not revenue, because nothing was earned."}]},
+ {label:"Step 5",tag:"Transaction 2",date:"Day 2",heading:"Buy supplies with cash",
+  given:[{p:"Purchased supplies with $1,000 cash."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Supplies (asset) + 1,000","Cash (asset) − 1,000"],post:[["Sup",1000],["Cash",-1000]]},
+   {answer:"Total assets do not change"},
+   {why:"<b>Why:</b> one asset was swapped for another. Supplies are not an expense yet because they have not been used up."}]},
+ {label:"Step 6",tag:"Transaction 3",date:"Day 3",heading:"Buy equipment with cash",
+  given:[{p:"Purchased equipment with $15,000 cash."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Equipment (asset) + 15,000","Cash (asset) − 15,000"],post:[["Eq",15000],["Cash",-15000]]},
+   {answer:"Total assets do not change"},
+   {why:"<b>Why:</b> another asset swap. Check the ledger: total assets are still $20,000."}]},
+ {label:"Step 7",tag:"Transaction 4",date:"Day 5",heading:"Buy on account",
+  given:[{p:"Purchased supplies of $200 and equipment of $1,000 on account."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Supplies (asset) + 200","Equipment (asset) + 1,000","Accounts Payable (liability) + 1,200"],post:[["Sup",200],["Eq",1000],["AP",1200]]},
+   {answer:"Assets +1,200 = Liabilities +1,200"},
+   {why:"<b>Why:</b> on account means Scott will pay later. The company now owes $1,200, so a liability goes up by the same amount as the assets."}]},
+ {label:"Step 8",tag:"Transaction 5",date:"Day 8",heading:"Borrow from the bank",
+  given:[{p:"Borrowed $4,000 from 1st American Bank."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Cash (asset) + 4,000","Notes Payable (liability) + 4,000"],post:[["Cash",4000],["NP",4000]]},
+   {answer:"Assets +4,000 = Liabilities +4,000"},
+   {why:"<b>Why:</b> a loan from a bank is a Note Payable. Borrowing money is not revenue: Scott has to pay it back."}]},
+ {label:"Step 9",tag:"Transaction 6",date:"Day 15",heading:"Earn revenue",
+  given:[{p:"Provided $3,000 of consulting services and received payment immediately."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Cash (asset) + 3,000","Revenues (equity) + 3,000"],post:[["Cash",3000],["Rev",3000]]},
+   {answer:"Assets +3,000 = Equity +3,000"},
+   {why:"<b>Why:</b> the work is done, so the revenue is earned. Revenue increases equity because it belongs to the owners."}]},
+ {label:"Step 10",tag:"Transaction 7",date:"Day 30",heading:"Pay the employees",
+  given:[{p:"Paid salaries of $800 to employees."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Cash (asset) − 800","Expenses (equity) − 800"],post:[["Cash",-800],["Exp",800]]},
+   {answer:"Assets −800 = Equity −800"},
+   {why:"<b>Why:</b> an expense is a cost of earning revenue. It lowers equity, not liabilities."}]},
+ {label:"Step 11",tag:"Transaction 8",date:"Day 31",heading:"Pay a dividend",
+  given:[{p:"Dividends of $500 are paid to shareholders."},{q:"What is the effect on the accounting equation?"}],
+  reveals:[
+   {label:"Effect",lines:["Cash (asset) − 500","Dividends (equity) − 500"],post:[["Cash",-500],["Div",500]]},
+   {answer:"Assets −500 = Equity −500"},
+   {why:"<b>Why:</b> dividends lower equity but are NOT an expense. They are a payout to the owners, not a cost of earning revenue."}]},
+ {label:"Step 12",tag:"Income statement",date:"End of month",heading:"Did Scott make money?",
+  given:[{p:"All eight transactions are recorded. Look at the ledger."},{q:"Prepare the income statement. What is net income?"}],
+  reveals:[
+   {label:"Income statement",table:{num:true,head:["Scott's Consulting Co.","Amount"],rows:[["Consulting revenue","$3,000"],["Salaries expense","800"],["Net income","$2,200"]],tot:[2]}},
+   {answer:"Net income: $2,200"},
+   {why:"<b>Why:</b> only revenues and expenses go on the income statement. The $500 dividend is not an expense, and the $20,000 investment and $4,000 loan are not revenue."}]},
+ {label:"Step 13",tag:"Balance sheet",date:"End of month",heading:"Retained earnings and the balance sheet",
+  given:[{q:"What is ending retained earnings? Then prepare the balance sheet. Does it balance?"}],
+  reveals:[
+   {label:"Statement of retained earnings",lines:["Beginning $0 + net income $2,200 − dividends $500"],answer:"$1,700"},
+   {label:"Balance sheet",table:{num:true,head:["Assets","","Liabilities and equity",""],rows:[["Cash","$9,700","Accounts payable","$1,200"],["Supplies","1,200","Notes payable","4,000"],["Equipment","16,000","Common stock","20,000"],["","","Retained earnings","1,700"],["Total assets","$26,900","Total liabilities and equity","$26,900"]],tot:[4]}},
+   {answer:"$26,900 = $5,200 + $21,700"},
+   {why:"<b>Why:</b> the statements link. Net income flows into retained earnings, and retained earnings flows into the balance sheet. If the balance sheet does not balance, something was recorded wrong."}]},
+ {label:"Step 14",tag:"ROA",date:"End of month",heading:"Return on assets",
+  given:[{p:"Return on assets (ROA) shows how profitable a company is relative to the size of its total assets."},
+   {p:"Scott's business started the month with $0 of assets and ended with $26,900."},
+   {q:"What is Scott's ROA? A competitor earned $9,000 of net income with average total assets of $120,000. Who used its assets better?"}],
+  reveals:[
+   {label:"Average total assets",lines:["($0 + $26,900) ÷ 2"],answer:"$13,450"},
+   {label:"Scott's ROA",formula:["2,200","÷","13,450","=","16.4%"]},
+   {label:"Competitor's ROA",formula:["9,000","÷","120,000","=","7.5%"]},
+   {answer:"Scott: he earned more per dollar of assets"},
+   {why:"<b>Why:</b> the competitor earned more total dollars, but it needed far more assets to do it. ROA lets you compare companies of different sizes."}]}
+];
+const ACCTS={A:[["Cash","Cash"],["Sup","Supplies"],["Eq","Equipment"]],L:[["AP","Accounts Payable"],["NP","Notes Payable"]],E:[["CS","Common Stock"],["Rev","Revenues"],["Exp","Expenses"],["Div","Dividends"]]};
+function LEDGER(L,ps,{el,fmt,plain}){
+  const bal={},nw=new Set();ps.forEach(({p,isNew})=>{bal[p[0]]=(bal[p[0]]||0)+p[1];if(isNew)nw.add(p[0])});
+  const h=el("div","lh");h.appendChild(el("b",null,"The accounting equation"));h.appendChild(el("span",null,"Updates as you reveal"));L.appendChild(h);
+  const tot={};
+  [["A","Assets"],["L","Liabilities"],["E","Equity"]].forEach(([k,name],gi)=>{
+    if(gi)L.appendChild(el("div","eqsign",gi===1?"=":"+"));
+    const box=el("div","eqbox");box.appendChild(el("div","tn",name));let t=0;
+    ACCTS[k].forEach(([key,label])=>{const v=bal[key]||0;const neg=key==="Exp"||key==="Div";t+=neg?-v:v;
+      const r=el("div","tl"+(nw.has(key)?" new":"")+(v?"":" dim"));r.appendChild(el("span",null,label+(neg?" (−)":"")));r.appendChild(el("b",null,v?(neg?"("+plain(v)+")":plain(v)):"0"));box.appendChild(r)});
+    const b=el("div","tbal");b.appendChild(el("span",null,"Total"));b.appendChild(el("span",null,fmt(t)));box.appendChild(b);tot[k]=t;L.appendChild(box)});
+  const n=el("div","nrv");const ok=tot.A===tot.L+tot.E;
+  const r1=el("div","r big");r1.appendChild(el("span",null,fmt(tot.A)+" = "+fmt(tot.L)+" + "+fmt(tot.E)));r1.appendChild(el("b",null,ok?"✓":"✗"));n.appendChild(r1);
+  const r2=el("div","r");r2.appendChild(el("span",null,ok?"Balanced":"Out of balance"));n.appendChild(r2);L.appendChild(n);
+}
+
+(function(){
+const $=id=>document.getElementById(id);
+let i=0,shown=0;const seen=new Set();
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const fmt=n=>(n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const plain=n=>Math.abs(Math.round(n)).toLocaleString("en-US");
+const paren=n=>n<0?"("+plain(n)+")":plain(n);
+function table(t){
+  const w=el("div","tw"),tb=el("table",t.cls||null);
+  if(t.head){const tr=el("tr");t.head.forEach((h,k)=>tr.appendChild(el("th",k&&t.num?"n":null,h)));const th=el("thead");th.appendChild(tr);tb.appendChild(th)}
+  const body=el("tbody");
+  (t.rows||[]).forEach((r,ri)=>{const tr=el("tr",(t.tot||[]).includes(ri)?"tot":null);r.forEach((c,ci)=>tr.appendChild(el("td",ci&&t.num?"n":null,c)));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);return w;
+}
+function entry(e){
+  const box=el("div");if(e.title)box.appendChild(el("div","jt",e.title));
+  const w=el("div","tw"),tb=el("table","journal");
+  const hr=el("tr");["Account","Debit","Credit"].forEach(h=>hr.appendChild(el("th",null,h)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
+  const body=el("tbody");
+  e.rows.forEach(r=>{const cr=r.credit!=null;const tr=el("tr");tr.appendChild(el("td","acct"+(cr?" cr":""),r.account));tr.appendChild(el("td","n",r.debit||""));tr.appendChild(el("td","n",r.credit||""));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);box.appendChild(w);return box;
+}
+function block(b){
+  if(b.p!=null)return el("p",null,b.p);
+  if(b.q!=null)return el("p","q",b.q);
+  if(b.list){const u=el("ul");b.list.forEach(x=>u.appendChild(el("li",null,x)));return u}
+  if(b.table)return table(b.table);
+  return el("div");
+}
+function reveal(r){
+  if(r.why){const d=el("div","why");d.innerHTML=r.why;return d}
+  const d=el("div","rv");if(r.label)d.appendChild(el("div","rl",r.label));
+  if(r.lines){const l=el("div","lines");r.lines.forEach(x=>l.appendChild(el("div",null,x)));d.appendChild(l)}
+  if(r.formula){const f=el("div","formula");r.formula.forEach((x,k)=>{const sp=el("span",k===r.formula.length-1&&r.formula.includes("=")&&r.formula[k-1]==="="?"eq":null,x);if(["×","÷","+","−","="].includes(x)){sp.style.border="0";sp.style.background="none"}f.appendChild(sp)});d.appendChild(f)}
+  if(r.table)d.appendChild(table(r.table));
+  if(r.entry)d.appendChild(entry(r.entry));
+  if(r.entries){const g=el("div");g.style.cssText="display:grid;gap:10px";r.entries.forEach(e=>g.appendChild(entry(e)));d.appendChild(g)}
+  if(r.answer)d.appendChild(el("div","answer",r.answer));
+  return d;
+}
+function posts(){
+  const out=[];
+  STEPS.forEach((s,k)=>{if(k>i)return;s.reveals.forEach((r,ri)=>{if(k===i&&ri>=shown)return;(r.post||[]).forEach(p=>out.push({p,isNew:k===i}))})});
+  return out;
+}
+function strip(){
+  const s=$("strip");s.innerHTML="";
+  STEPS.forEach((p,k)=>{const b=el("button",seen.has(k)?"seen":null,String(k+1));b.title=p.label+": "+p.heading;b.setAttribute("aria-label",b.title);if(k===i)b.setAttribute("aria-current","true");b.onclick=()=>go(k);s.appendChild(b)});
+}
+function render(){
+  const p=STEPS[i],h=$("head");h.innerHTML="";
+  h.appendChild(el("span","label",p.label));h.appendChild(el("span","tag",p.tag));h.appendChild(el("span","date",p.date));
+  const g=$("given");g.innerHTML="";g.appendChild(el("h2",null,p.heading));p.given.forEach(b=>g.appendChild(block(b)));
+  const rv=$("reveals");rv.innerHTML="";p.reveals.slice(0,shown).forEach(r=>rv.appendChild(reveal(r)));
+  const n=p.reveals.length,left=n-shown;
+  $("revealBtn").disabled=left===0&&i===STEPS.length-1;$("allBtn").disabled=left===0;$("resetBtn").disabled=shown===0;
+  $("revealBtn").textContent=left===0?(i===STEPS.length-1?"Done":"Next step →"):(shown===0?"Reveal":"Reveal next");
+  $("left").textContent=left?`${left} part${left===1?"":"s"} left`:"";
+  $("pos").textContent=`Step ${i+1} of ${STEPS.length}`;
+  $("prevBtn").disabled=i===0;$("nextBtn").disabled=i===STEPS.length-1;
+  strip();const L=$("ledger");L.innerHTML="";LEDGER(L,posts(),{el,fmt,plain,paren});
+}
+function go(k){i=Math.max(0,Math.min(STEPS.length-1,k));shown=0;seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
+function advance(){if(shown<STEPS[i].reveals.length){shown++;render();const r=$("reveals").lastElementChild;if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(i<STEPS.length-1)go(i+1)}
+$("revealBtn").onclick=advance;
+$("allBtn").onclick=()=>{shown=STEPS[i].reveals.length;render()};
+$("resetBtn").onclick=()=>{shown=0;render()};
+$("prevBtn").onclick=()=>go(i-1);
+$("nextBtn").onclick=()=>go(i+1);
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();advance()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
+  else if(e.key==="h"||e.key==="H"){shown=0;render()}
+});
+const m=/^#s(\d+)$/.exec(location.hash);go(m?(+m[1]-1):0);
+})();
+</script>
+
+<!-- Text size controls: scale the page content, remembered across pages -->
+<style id="tsz-css">
+#tsz{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;background:#111;color:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.3);font:600 15px "Barlow",system-ui,sans-serif}
+#tsz button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:999px;min-width:40px;height:36px;padding:0 10px}
+#tsz button:hover{background:rgba(255,255,255,.15)}
+#tsz button:focus-visible{outline:3px solid #C1102F;outline-offset:1px}
+#tsz button:disabled{opacity:.35;cursor:default}
+#tsz .big{font-size:20px}
+#tsz .pct{min-width:58px;font-variant-numeric:tabular-nums}
+@media print{#tsz{display:none}}
+</style>
+<div id="tsz" role="group" aria-label="Text size">
+  <button type="button" data-d="-1" aria-label="Smaller text" title="Smaller text (-)">A−</button>
+  <button type="button" data-d="0" class="pct" aria-label="Reset text size" title="Reset text size (0)">100%</button>
+  <button type="button" data-d="1" class="big" aria-label="Bigger text" title="Bigger text (+)">A+</button>
+</div>
+<script>
+(function(){
+  var STEPS=[0.8,0.9,1,1.1,1.25,1.4,1.6,1.8,2],KEY="d214-text-size",box=document.getElementById("tsz");
+  var target=document.querySelector("main")||document.body;
+  var i=2;try{var v=parseFloat(localStorage.getItem(KEY));var j=STEPS.indexOf(v);if(j>=0)i=j}catch(e){}
+  function apply(){
+    var z=STEPS[i];target.style.zoom=z;
+    box.style.zoom=target===document.body?1/z:1;
+    box.children[1].textContent=Math.round(z*100)+"%";
+    box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
+    try{localStorage.setItem(KEY,z)}catch(e){}
+  }
+  function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+    if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
+  });
+  apply();
+})();
+</script>
+
+
+</body>
+</html>

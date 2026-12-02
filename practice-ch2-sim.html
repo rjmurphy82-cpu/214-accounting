@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recording Transactions Simulation | District 214 Accounting</title>
+<meta name="description" content="Chapter 2 guided simulation: a month of journal entries at Lakeshore Photo Co. with a live trial balance, account balances, trial balance errors and working backward through T-accounts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: logo bar, deck title, numbered problem strip, one problem card with click-to-reveal steps */
+:root{
+  --bg:#F4F3F3; --paper:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --line:rgba(17,17,17,.14);
+  --red:#C1102F; --redtext:#B00E2A; --redsoft:#FBE7EA; --black:#111111; --onblack:#FFFFFF;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --scale:1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#121212; --paper:#1E1E1E; --ink:#F2F2F2; --muted:#A8A8A8; --line:rgba(242,242,242,.14); --redtext:#FF5C70; --redsoft:#3A1219; --black:#2B2B2B; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:calc(18px * var(--scale))/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+/* App shell: fixed dark sidebar on the left with every game and practice, main content on the right */
+:root{--side:#111111; --sidehover:#202020; --sidetext:#E9E9E9; --sidemuted:#8E8E8E; --sidechip:#2A2A2A}
+html,body{height:100%}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);color:var(--sidetext);padding:24px 16px 20px;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.side .brandlink img{height:50px;width:auto;display:block;border-radius:3px}
+.side .sitename{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 10px 2px;color:#fff}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side .ng{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sidemuted);margin:18px 0 6px 10px}
+.side .nch{font-size:12px;font-weight:600;color:var(--sidemuted);margin:8px 0 2px 10px}
+.side nav a{display:flex;gap:10px;align-items:center;color:var(--sidetext);text-decoration:none;padding:7px 10px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.25}
+.side nav a:hover{background:var(--sidehover)}
+.side nav a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.side nav a[aria-current="page"]{background:var(--red);color:#fff}
+.side .ch{flex:0 0 auto;width:24px;height:24px;border-radius:4px;background:var(--sidechip);font-family:var(--display);font-weight:600;font-size:13px;display:grid;place-items:center}
+.side nav a[aria-current="page"] .ch{background:rgba(0,0,0,.28)}
+.side .home .ch{background:transparent;font-size:16px}
+.side .sidefoot{margin-top:auto;padding:18px 10px 0;font-size:12px;color:var(--sidemuted)}
+.mbar{display:none}
+.scrim{display:none}
+.main{min-width:0;padding-block:30px 60px;padding-inline:clamp(20px,4vw,52px)}
+.inner{max-width:1120px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(300px,86vw);z-index:30;transform:translateX(-102%);transition:transform .22s ease;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .scrim.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--side);padding:10px 16px}
+  .mbar img{height:36px;width:auto;display:block;border-radius:3px}
+  .mbar button{background:transparent;color:#fff;border:2px solid #444;border-radius:8px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .main{padding-block:22px 48px}
+}
+@media (prefers-reduced-motion: reduce){.side{transition:none}}
+
+.inner{max-width:1080px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;font-weight:600;color:var(--muted)}
+.top a{color:inherit}
+.top .sp{flex:1}
+.size{display:flex;gap:6px}
+.size button{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:20px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;font-size:calc(17px * var(--scale))}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip button{flex:0 0 auto;min-width:40px;height:40px;border-radius:8px;border:2px solid var(--line);background:var(--paper);font-family:var(--display);font-weight:600;font-size:17px}
+.strip button.seen{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.strip button[aria-current="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+.head{background:var(--black);color:var(--onblack);padding:16px 24px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.head .label{font-family:var(--display);font-weight:600;font-size:calc(26px * var(--scale));line-height:1.1}
+.head .tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.head .date{margin-left:auto;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.head .section{width:100%;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FF8A99}
+.body{padding:20px 24px 24px;display:grid;gap:16px}
+.body h2{font-family:var(--display);font-weight:600;font-size:calc(24px * var(--scale));margin:0;line-height:1.15}
+.body p{margin:0;max-width:72ch}
+.body ul{margin:0;padding-left:1.2em}
+.q{font-weight:700;font-size:calc(20px * var(--scale))}
+.tw{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:calc(17px * var(--scale));min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+th{background:var(--black);color:var(--onblack);font-family:var(--display);font-weight:500;letter-spacing:.02em}
+td.s{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--muted)}
+.tnote{font-size:15px;color:var(--muted);margin-top:4px}
+.reveals{display:grid;gap:12px}
+.rv{border-left:6px solid var(--red);background:color-mix(in srgb,var(--redsoft) 55%,var(--paper));border-radius:0 10px 10px 0;padding:12px 18px 14px;display:grid;gap:10px;animation:in .25s ease-out}
+@keyframes in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rv .rl{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--redtext)}
+.lines{display:grid;gap:2px;font-variant-numeric:tabular-nums;font-size:calc(19px * var(--scale));font-weight:500}
+.answer{justify-self:start;background:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:calc(28px * var(--scale));line-height:1.15;padding:6px 18px;border-radius:8px}
+.jt{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+table.journal{min-width:min(100%,560px);background:var(--paper)}
+table.journal td.acct{min-width:16em}
+table.journal td.cr{padding-left:3em}
+table.journal td.n{text-align:right;width:8em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 24px 22px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:600;font-size:20px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);padding:10px 18px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.left{color:var(--muted);font-size:15px;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px;margin-top:14px}
+kbd{font-family:var(--display);font-size:13px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 6px;background:var(--paper)}
+@media (max-width:600px){.head,.body{padding-inline:16px}.controls{padding-inline:16px}.head .date{margin-left:0}table.journal td.acct{min-width:10em}}
+@media (prefers-reduced-motion: reduce){.rv{animation:none}}
+</style>
+<style>
+/* ---- simulation layout: problem card on the left, live ledger on the right ---- */
+.inner{max-width:1500px}
+:root{--good:#1E7A3C;--goodsoft:#E7F4EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good:#3FB86A;--goodsoft:#123020}}
+:root[data-theme="dark"]{--good:#3FB86A;--goodsoft:#123020}
+.sim{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:18px;align-items:start}
+.body{font-size:20px}
+.body p{max-width:none}
+.q{font-size:22px}
+.lines{font-size:21px}
+table{font-size:19px}
+table.journal td.acct{min-width:12em}
+.why{border-left:6px solid var(--good);background:var(--goodsoft);border-radius:0 10px 10px 0;padding:10px 16px;font-size:19px}
+.why b{font-family:var(--display);font-weight:600}
+.ledger{position:sticky;top:12px;display:grid;gap:12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lh b{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.lh span{font-size:14px;color:var(--muted);font-weight:600}
+.tacct{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.tacct .tn{font-family:var(--display);font-weight:600;font-size:20px;text-align:center;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr}
+.tcols>div{padding:4px 8px;display:grid;gap:1px;align-content:start;min-height:30px}
+.tcols>div:first-child{border-right:3px solid var(--ink)}
+.tl{display:flex;justify-content:space-between;gap:8px;font-size:16px;line-height:1.3;padding:1px 4px;border-radius:4px}
+.tl span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl b{font-weight:700;white-space:nowrap}
+.tl.new{background:var(--redsoft);animation:in .3s ease-out}
+.tl.new span{color:var(--ink)}
+.tbal{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:4px;padding:4px 8px 0;font-weight:700;font-size:18px}
+.tbal.zero{color:var(--muted)}
+.tacct.off{opacity:.45}
+.nrv{background:var(--black);color:#fff;border-radius:12px;padding:10px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.nrv .r{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.nrv .r.big{font-family:var(--display);font-weight:600;font-size:26px;border-top:2px solid rgba(255,255,255,.4);padding-top:4px;margin-top:2px}
+.nrv .r.big b{color:#FF8A99}
+.bde{display:flex;gap:8px;flex-wrap:wrap}
+.bde span{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.bde span.new{border-color:var(--red);background:var(--redsoft)}
+table.aging td.n,table.aging th.n{text-align:right}
+table.aging tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper)}
+.cmp>div.bad{border-color:var(--red)}
+.cmp .ct{font-family:var(--display);font-weight:600;font-size:19px;margin-bottom:4px}
+.cmp .ct small{font-family:var(--body);font-weight:600;font-size:14px;color:var(--muted);display:block}
+.cal{display:grid;grid-template-columns:auto auto;gap:2px 28px;justify-content:start;font-variant-numeric:tabular-nums;font-size:20px}
+.cal .u{border-bottom:2px solid var(--ink)}
+.cal .t{font-weight:700}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--display);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.formula span{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:2px 12px}
+.formula span.eq{background:var(--red);border-color:var(--red);color:#fff}
+.sim>*{min-width:0}
+.cmp>div{min-width:0}
+.cmp table.journal{min-width:0;width:100%}
+.cmp table.journal td.acct{min-width:0}
+.cmp table.journal td.cr{padding-left:1.4em}
+.cmp table.journal td.n{width:auto}
+.cmp table,.cmp th,.cmp td{font-size:16px}
+@media (max-width:1280px){.sim{grid-template-columns:1fr}.ledger{position:static}}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+
+/* ---- extra ledger pieces for chapters 1, 2 and 12 ---- */
+tr.tot td{font-weight:700;border-top:3px double var(--ink)}
+td.n,th.n{text-align:right}
+.eqbox{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px 10px;font-variant-numeric:tabular-nums}
+.eqbox .tn{font-family:var(--display);font-weight:600;font-size:20px;border-bottom:3px solid var(--ink);padding-bottom:4px;margin-bottom:4px}
+.eqbox .tl{font-size:18px}
+.tl.dim span,.tl.dim b{color:var(--muted);font-weight:500}
+.eqsign{font-family:var(--display);font-weight:700;font-size:30px;text-align:center;line-height:1;color:var(--redtext)}
+.tbw{background:var(--paper);border:2px solid var(--line);border-radius:12px;overflow:hidden}
+table.tb{width:100%;min-width:0;font-size:17px}
+table.tb th,table.tb td{padding:4px 10px;border-width:0 0 1px}
+table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
+.ttot{border-top:1px solid var(--line);font-size:15px;color:var(--muted);font-weight:700}
+.ttot>div{text-align:right;min-height:0}
+.scf{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-variant-numeric:tabular-nums;display:grid;gap:10px}
+.scft{text-align:center;display:grid;line-height:1.25;border-bottom:3px solid var(--ink);padding-bottom:6px}
+.scft b{font-family:var(--display);font-weight:600;font-size:20px}
+.scft span{font-size:14px;color:var(--muted);font-weight:600}
+.sch{font-weight:700;font-size:16px;margin-bottom:2px}
+.scs.off{opacity:.45}
+.scl{display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:1px 6px 1px 14px;border-radius:4px}
+.scl b{white-space:nowrap}
+.scl.new{background:var(--redsoft);animation:in .3s ease-out}
+.scl.sub{border-top:1px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:700;padding-left:6px}
+.nrv .r b{white-space:nowrap}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="shell">
+  <div class="mbar"><a href="/"><img src="logo-214.png" alt="High School District 214"></a><button id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button></div>
+  <aside class="side" id="side">
+    <a class="brandlink" href="/"><img src="logo-214.png" alt="High School District 214"></a>
+    <div class="sitename">Accounting</div>
+    <nav aria-label="Site">
+      <a class="home" href="/"><span class="ch">⌂</span>Home</a>
+      <div class="ng">Live Class Games</div>
+      <a href="/chapter-12/cash-gap"><span class="ch">12</span>Where'd the Cash Go?</a>
+      <a href="/chapter-12/auction"><span class="ch">12</span>Adjustment Auction</a>
+      <a href="/chapter-12/sort-it-out"><span class="ch">12</span>Sort It Out</a>
+      <a href="/chapter-12/showdown"><span class="ch">12</span>Operating Showdown</a>
+      <a href="ratio-duel.html"><span class="ch">11</span>Ratio Duel</a>
+      <a href="ipo-to-payday.html"><span class="ch">11</span>IPO to Payday</a>
+      <a href="/chapter-10/join"><span class="ch">10</span>The Bond Desk</a>
+      <a href="/chapter-10/bonds-live"><span class="ch">10</span>Bonds Live</a>
+      <a href="/chapter-10/bond-underwriter"><span class="ch">10</span>The Underwriting Desk</a>
+      <a href="/chapter-10/teach-it-back"><span class="ch">10</span>Teach It Back</a>
+      <a href="paper-airplane.html"><span class="ch">9</span>Paper Airplane Inc.</a>
+      <a href="credit-desk.html"><span class="ch">7</span>The Credit Desk</a>
+      <a href="receivables-live.html"><span class="ch">7</span>Receivables Live</a>
+      <a href="note-desk.html"><span class="ch">7</span>The Note Desk</a>
+      <a href="notes-live.html"><span class="ch">7</span>Notes Live</a>
+      <a href="review-live.html"><span class="ch">6</span>Review Live</a>
+      <a href="bank-rec-live.html"><span class="ch">6</span>Bank Rec Live</a>
+      <a href="controls-live.html"><span class="ch">6</span>Controls Live</a>
+      <a href="inside-job.html"><span class="ch">6</span>Inside Job</a>
+      <a href="two-books-live.html"><span class="ch">4</span>Two Books Live</a>
+      <div class="ng">Review Games</div>
+      <a href="/chapter-10/rating-room"><span class="ch">10</span>The Rating Room</a>
+      <a href="chapter-9.html"><span class="ch">9</span>Repair or Replace</a>
+      <a href="chapter-7.html"><span class="ch">7</span>Collect or Write Off</a>
+      <a href="chapter-7-notes.html"><span class="ch">7</span>Principal Plus Interest</a>
+      <a href="chapter-6.html"><span class="ch">6</span>Make It Match</a>
+      <a href="chapter-5.html"><span class="ch">5</span>Same Goods, Three Costs</a>
+      <a href="chapter-4.html"><span class="ch">4</span>Same Deal, Two Books</a>
+      <div class="ng">Interactive Practices</div>
+      <div class="nch">Chapter 12</div>
+      <a href="practice-ch12-cash-flows.html"><span class="ch">12</span>Cash Flows Simulation</a>
+      <a href="practice-ch12-cash-flows-round-2.html"><span class="ch">12</span>Cash Flows Simulation Round 2</a>
+      <div class="nch">Chapter 11</div>
+      <a href="practice-ch11-stock.html"><span class="ch">11</span>Issuing Stock &amp; Ratios</a>
+      <a href="practice-ch11-stock-round-2.html"><span class="ch">11</span>Issuing Stock &amp; Ratios Round 2</a>
+      <a href="practice-ch11-formula-sprint.html"><span class="ch">11</span>Formula Sprint</a>
+      <div class="nch">Chapter 10</div>
+      <a href="/chapter-10/practice-bond-pricing"><span class="ch">10</span>Bond Pricing Practice</a>
+      <a href="/chapter-10/practice-bond-desk"><span class="ch">10</span>Bond Desk Solo</a>
+      <a href="/chapter-10/bonds-live?solo=1"><span class="ch">10</span>Bonds Live Solo</a>
+      <div class="nch">Chapter 9</div>
+      <a href="practice-ch9-warranty-sim.html"><span class="ch">9</span>Warranty Simulation</a>
+      <a href="practice-ch9-warranties.html"><span class="ch">9</span>Warranty Practice</a>
+      <div class="nch">Chapter 7</div>
+      <a href="practice-ch7-sim.html"><span class="ch">7</span>Receivables Simulation</a>
+      <a href="practice-ch7-bad-debts.html"><span class="ch">7</span>Bad Debts Practice</a>
+      <a href="practice-ch7-notes.html"><span class="ch">7</span>Notes Receivable Practice</a>
+      <div class="nch">Chapter 6</div>
+      <a href="practice-ch6-bank-rec.html"><span class="ch">6</span>Bank Rec Practice</a>
+      <a href="practice-ch6-side-by-side.html"><span class="ch">6</span>Side-by-Side Recs</a>
+      <div class="nch">Chapter 5</div>
+      <a href="practice-ch5-set-1.html"><span class="ch">5</span>Practice Problem Set 1</a>
+      <a href="practice-ch5-weighted-average.html"><span class="ch">5</span>Weighted Average</a>
+      <div class="nch">Chapter 4</div>
+      <a href="practice-ch4-round-1.html"><span class="ch">4</span>Problem Set Round 1</a>
+      <a href="practice-ch4-round-2.html"><span class="ch">4</span>Problem Set Round 2</a>
+      <div class="nch">Chapter 3</div>
+      <a href="practice-ch3-adjusting.html"><span class="ch">3</span>Adjusting Entries</a>
+      <a href="practice-ch3-depr-closing.html"><span class="ch">3</span>Depreciation and Closing Entries</a>
+      <div class="nch">Chapter 2</div>
+      <a href="practice-ch2-sim.html" aria-current="page"><span class="ch">2</span>Recording Transactions Simulation</a>
+      <div class="nch">Chapter 1</div>
+      <a href="practice-ch1-sim.html"><span class="ch">1</span>Accounting Equation Simulation</a>
+    </nav>
+    <div class="sidefoot">High School District 214 | Accounting</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main"><div class="inner">
+  <div class="top">
+    <span><a href="/#practices">Interactive Practices</a> / Chapter 2</span>
+  </div>
+  <h1>Recording Transactions Simulation</h1>
+  <p class="sub">Lakeshore Photo Co. opens in March. Record every transaction, watch the trial balance build on the right, then find balances, fix trial balance errors, and work backward through T-accounts.</p>
+  <nav class="strip" id="strip" aria-label="Steps"></nav>
+  <div class="sim">
+    <article class="card">
+      <header class="head" id="head"></header>
+      <div class="body"><div id="given" style="display:grid;gap:14px"></div><div class="reveals" id="reveals"></div></div>
+      <div class="controls">
+        <button class="btn" id="revealBtn">Reveal next</button>
+        <button class="btn ghost" id="allBtn">Show all</button>
+        <button class="btn ghost" id="resetBtn">Hide answers</button>
+        <span class="left" id="left"></span>
+      </div>
+    </article>
+    <aside class="ledger" id="ledger" aria-label="Lakeshore's trial balance"></aside>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="prevBtn">Back</button>
+    <span class="left" id="pos" style="align-self:center"></span>
+    <button class="btn ghost" id="nextBtn">Next step</button>
+  </div>
+  <p class="hint">Keys: <kbd>Space</kbd> or <kbd>→</kbd> reveals the next part, then moves on. <kbd>←</kbd> goes back a step. <kbd>H</kbd> hides answers. The trial balance on the right updates with every entry.</p>
+  </div></main>
+</div>
+<script>
+(function(){const s=document.getElementById("side"),b=document.getElementById("menuBtn"),c=document.getElementById("scrim");
+function set(o){s.classList.toggle("open",o);c.classList.toggle("on",o);b.setAttribute("aria-expanded",o);b.textContent=o?"Close":"Menu"}
+b.addEventListener("click",()=>set(!s.classList.contains("open")));c.addEventListener("click",()=>set(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
+const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});})();
+</script>
+<script>
+"use strict";
+/* post:[[account, "dr"|"cr", amount]] */
+const J=(rows,title)=>({title,rows:rows.map(r=>r[1]!=null?{account:r[0],debit:r[1]}:{account:r[0],credit:r[2]})});
+const STEPS=[
+ {label:"Step 1",tag:"Warm-up",date:"Before March",heading:"Debit and credit rules",
+  given:[{p:"Lakeshore Photo Co. is a NEW photography studio opening in March. Before recording anything, know your accounts."},
+   {list:["Unearned Service Revenue","Dividends","Prepaid Rent","Supplies","Common Stock","Salaries Expense","Notes Payable","Accounts Receivable","Retained Earnings","Service Revenue"]},
+   {q:"Name each account's element (asset, liability, stockholders' equity, revenue, expense) and its normal balance."}],
+  reveals:[
+   {label:"Elements and normal balances",table:{head:["Account","Element","Normal"],rows:[["Unearned Service Revenue","Liability","CR"],["Dividends","Stockholders' equity","DR"],["Prepaid Rent","Asset","DR"],["Supplies","Asset","DR"],["Common Stock","Stockholders' equity","CR"],["Salaries Expense","Expense","DR"],["Notes Payable","Liability","CR"],["Accounts Receivable","Asset","DR"],["Retained Earnings","Stockholders' equity","CR"],["Service Revenue","Revenue","CR"]]}},
+   {why:"<b>The two that trip people up:</b> Dividends is equity, but it REDUCES equity, so it carries a debit balance. Unearned Revenue has the word revenue in it, but it is a LIABILITY: you owe the customer work."}]},
+ {label:"Step 2",tag:"Entry (a)",date:"Mar 1",heading:"The owner invests",
+  given:[{p:"Received $60,000 cash and camera equipment valued at $14,000 from the owner in exchange for common stock."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","60,000"],["Equipment","14,000"],["Common Stock",null,"74,000"]]),post:[["Cash","dr",60000],["Equipment","dr",14000],["Common Stock","cr",74000]]},
+   {why:"<b>Why:</b> two things came in, so two debits. One stock issuance, so one credit for the combined $74,000."}]},
+ {label:"Step 3",tag:"Entry (b)",date:"Mar 3",heading:"Buy a studio",
+  given:[{p:"Purchased a studio building valued at $150,000 with a $30,000 cash down payment and a note payable for the balance."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Building","150,000"],["Cash",null,"30,000"],["Notes Payable",null,"120,000"]]),post:[["Building","dr",150000],["Cash","cr",30000],["Notes Payable","cr",120000]]},
+   {why:"<b>Why:</b> the building goes on the books at its FULL cost, no matter how it was paid for. The price splits across the two credits: 150,000 − 30,000 = 120,000 financed."}]},
+ {label:"Step 4",tag:"Entry (c)",date:"Mar 5",heading:"Supplies on credit",
+  given:[{p:"Purchased $4,800 of studio supplies on credit."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Supplies","4,800"],["Accounts Payable",null,"4,800"]]),post:[["Supplies","dr",4800],["Accounts Payable","cr",4800]]},
+   {why:"<b>Why:</b> on credit means Accounts Payable. Supplies are an asset until they are used up, so there is no expense yet."}]},
+ {label:"Step 5",tag:"Entry (d)",date:"Mar 9",heading:"First photo shoots",
+  given:[{p:"Completed $9,400 of photo shoots for clients. Clients paid $3,000 in cash, with the rest due in 30 days."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","3,000"],["Accounts Receivable","6,400"],["Service Revenue",null,"9,400"]]),post:[["Cash","dr",3000],["Accounts Receivable","dr",6400],["Service Revenue","cr",9400]]},
+   {why:"<b>Why:</b> all $9,400 was earned, so all $9,400 is revenue. How the client paid only changes which assets you debit."}]},
+ {label:"Step 6",tag:"Entry (e)",date:"Mar 12",heading:"Paid in advance",
+  given:[{p:"Received $7,200 cash from a couple for a wedding package that will be shot in August."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","7,200"],["Unearned Service Revenue",null,"7,200"]]),post:[["Cash","dr",7200],["Unearned Service Revenue","cr",7200]]},
+   {why:"<b>Why:</b> nothing has been earned yet. Cash received in advance creates a LIABILITY, not revenue. Lakeshore owes the couple a wedding shoot."}]},
+ {label:"Step 7",tag:"Entry (f)",date:"Mar 15",heading:"Pay part of the bill",
+  given:[{p:"Paid $2,500 cash toward the account payable from the March 5 supplies purchase."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Accounts Payable","2,500"],["Cash",null,"2,500"]]),post:[["Accounts Payable","dr",2500],["Cash","cr",2500]]},
+   {why:"<b>Why:</b> paying a bill is not an expense. The supplies were already recorded on March 5. This entry just shrinks the liability."}]},
+ {label:"Step 8",tag:"Entry (g)",date:"Mar 20",heading:"Collect from a client",
+  given:[{p:"Collected $4,000 from a client on account (from the March 9 shoots)."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Cash","4,000"],["Accounts Receivable",null,"4,000"]]),post:[["Cash","dr",4000],["Accounts Receivable","cr",4000]]},
+   {why:"<b>Why:</b> the revenue was recorded on March 9 when it was earned. Collecting it is just a swap: Cash up, Accounts Receivable down. Recording revenue again would count it twice."}]},
+ {label:"Step 9",tag:"Entry (h)",date:"Mar 22",heading:"Services on credit",
+  given:[{p:"Completed $5,100 of event photography on credit."},{q:"Record the journal entry."}],
+  reveals:[
+   {label:"Journal entry",entry:J([["Accounts Receivable","5,100"],["Service Revenue",null,"5,100"]]),post:[["Accounts Receivable","dr",5100],["Service Revenue","cr",5100]]},
+   {why:"<b>Why:</b> earned now, paid later. Revenue is recorded when the work is done."}]},
+ {label:"Step 10",tag:"Entries (i) to (k)",date:"Mar 29 to 31",heading:"Month-end payments",
+  given:[{list:["(i) Mar 29: Paid $3,100 of salaries to assistants.","(j) Mar 30: Paid the $650 utility bill.","(k) Mar 31: Paid $1,200 of dividends to shareholders."]},{q:"Record all three journal entries."}],
+  reveals:[
+   {label:"(i) Salaries",entry:J([["Salaries Expense","3,100"],["Cash",null,"3,100"]]),post:[["Salaries Expense","dr",3100],["Cash","cr",3100]]},
+   {label:"(j) Utilities",entry:J([["Utilities Expense","650"],["Cash",null,"650"]]),post:[["Utilities Expense","dr",650],["Cash","cr",650]]},
+   {label:"(k) Dividends",entry:J([["Dividends","1,200"],["Cash",null,"1,200"]]),post:[["Dividends","dr",1200],["Cash","cr",1200]]},
+   {why:"<b>Why:</b> dividends are debited like an expense, but they are NOT an expense. They never touch the income statement."}]},
+ {label:"Step 11",tag:"Revenue",date:"Mar 31",heading:"What was revenue for March?",
+  given:[{p:"Look back over the month: $3,000 cash for shoots, $6,400 billed for shoots, $7,200 for an August wedding, $4,000 collected on account, $5,100 of event work on credit, $120,000 borrowed on a note."},{q:"What was March revenue? (A) $14,500  (B) $25,700  (C) $7,000  (D) $21,700"}],
+  reveals:[
+   {label:"Earned in March",lines:["9,400 (Mar 9) + 5,100 (Mar 22)"],answer:"(A) $14,500"},
+   {why:"<b>Why:</b> revenue is what was EARNED this month, cash or credit. The $4,000 collection was already counted on March 9, the $7,200 is Unearned Revenue, and the note is a liability."}]},
+ {label:"Step 12",tag:"Account balance",date:"Mar 31",heading:"Find the Cash balance",
+  given:[{p:"After posting, the Cash account has total debits of $74,200 and total credits of $37,450."},{q:"What is the balance, and which side is it on?"}],
+  reveals:[
+   {label:"Subtract the smaller side from the larger",lines:["74,200 − 37,450"],answer:"$36,750 debit balance"},
+   {why:"<b>Why:</b> the balance stays on the side that was larger. Cash is an asset, so a debit balance is normal. Check the Cash T-account in the ledger."}]},
+ {label:"Step 13",tag:"Trial balance",date:"Mar 31",heading:"Prepare the trial balance",
+  given:[{q:"List every account at its balance. Do debits equal credits?"}],
+  reveals:[
+   {label:"Lakeshore Photo Co. trial balance, March 31",table:{num:true,head:["Account","Debit","Credit"],rows:[["Cash","36,750",""],["Accounts Receivable","7,500",""],["Supplies","4,800",""],["Equipment","14,000",""],["Building","150,000",""],["Accounts Payable","","2,300"],["Notes Payable","","120,000"],["Unearned Service Revenue","","7,200"],["Common Stock","","74,000"],["Dividends","1,200",""],["Service Revenue","","14,500"],["Salaries Expense","3,100",""],["Utilities Expense","650",""],["Totals","218,000","218,000"]],tot:[13]}},
+   {answer:"Debits = Credits = $218,000"},
+   {why:"<b>Remember:</b> a trial balance proves the columns match. It does NOT prove every entry is right."}]},
+ {label:"Step 14",tag:"Statements",date:"Mar 31",heading:"From trial balance to statements",
+  given:[{q:"Compute net income, ending retained earnings (it is a new company), and total assets."}],
+  reveals:[
+   {label:"Net income",lines:["14,500 − (3,100 + 650)"],answer:"$10,750"},
+   {label:"Ending retained earnings",lines:["0 + 10,750 − 1,200"],answer:"$9,550"},
+   {label:"Total assets",lines:["36,750 + 7,500 + 4,800 + 14,000 + 150,000"],answer:"$213,050"},
+   {label:"Check the equation",lines:["Liabilities: 2,300 + 120,000 + 7,200 = 129,500","Equity: 74,000 + 9,550 = 83,550"],answer:"$213,050 = $129,500 + $83,550"},
+   {why:"<b>Why:</b> dividends come out of retained earnings, not net income. Unearned Service Revenue is a liability on the balance sheet, not revenue."}]},
+ {label:"Step 15",tag:"Error",date:"Mar 31",heading:"Repair the trial balance",
+  given:[{p:"The bookkeeper's first trial balance showed $217,350 of debits and $218,650 of credits. The cause: the $650 debit to Utilities Expense was posted as a CREDIT."},{q:"How far off was it, and what are the corrected totals?"}],
+  reveals:[
+   {label:"How far off",lines:["218,650 − 217,350 = 1,300","1,300 = 2 × 650"],answer:"Off by double the amount"},
+   {label:"Corrected totals",lines:["Debits: 217,350 + 650 = 218,000","Credits: 218,650 − 650 = 218,000"],answer:"$218,000 each"},
+   {why:"<b>Why:</b> a wrong-side posting is short on one side AND over on the other, so the gap is double. If the difference divides evenly by 2, look for an amount on the wrong side."}]},
+ {label:"Step 16",tag:"Errors",date:"Mar 31",heading:"Which errors does a trial balance catch?",
+  given:[{list:["(1) The Mar 30 utility entry was never posted at all.","(2) Cash's $36,750 balance was copied onto the trial balance as $36,570.","(3) The $5,100 debit to Accounts Receivable was posted, but the credit to Service Revenue was not.","(4) The $1,200 dividend was debited to Salaries Expense instead of Dividends."]},{q:"Will each error throw the trial balance out of balance? If so, by how much?"}],
+  reveals:[
+   {label:"(1) Entry never posted",answer:"Still balances"},
+   {label:"(2) Transposed digits",lines:["36,750 − 36,570 = 180, and 180 ÷ 9 = 20"],answer:"Debits short by $180"},
+   {label:"(3) Half an entry posted",answer:"Debits exceed credits by $5,100"},
+   {label:"(4) Wrong account, right side",answer:"Still balances"},
+   {why:"<b>Why:</b> if nothing was posted, or the right amount landed on the right side of the wrong account, the columns still agree. Off by a multiple of 9? Look for transposed digits."}]},
+ {label:"Step 17",tag:"Work backward",date:"April",heading:"Solve for the missing number",
+  given:[{p:"April activity for Lakeshore:"},
+   {list:["Accounts Payable started April at $2,300. Lakeshore bought $9,800 of supplies on credit. April 30 Accounts Payable was $3,400.","Accounts Receivable started April at $7,500. Credit sales were $12,600. April 30 Accounts Receivable was $6,900."]},
+   {q:"How much did Lakeshore pay suppliers in April? How much did it collect from customers?"}],
+  reveals:[
+   {label:"Accounts Payable",lines:["Beginning + Purchases − Payments = Ending","2,300 + 9,800 − X = 3,400"],answer:"Paid $8,700"},
+   {label:"Accounts Receivable",lines:["Beginning + Credit sales − Collections = Ending","7,500 + 12,600 − X = 6,900"],answer:"Collected $13,200"},
+   {why:"<b>Why:</b> every dollar that entered an account either left it or is still sitting there. Set up the T-account, fill in the three amounts you know, and solve for the one you don't."}]}
+];
+const CHART=[["Cash","dr"],["Accounts Receivable","dr"],["Supplies","dr"],["Equipment","dr"],["Building","dr"],["Accounts Payable","cr"],["Notes Payable","cr"],["Unearned Service Revenue","cr"],["Common Stock","cr"],["Dividends","dr"],["Service Revenue","cr"],["Salaries Expense","dr"],["Utilities Expense","dr"]];
+function LEDGER(L,ps,{el,plain}){
+  const h=el("div","lh");h.appendChild(el("b",null,"Lakeshore's ledger"));h.appendChild(el("span",null,"Updates as you reveal"));L.appendChild(h);
+  const bal={},nw=new Set();ps.forEach(({p,isNew})=>{const norm=(CHART.find(c=>c[0]===p[0])||[0,"dr"])[1];bal[p[0]]=(bal[p[0]]||0)+(p[1]===norm?p[2]:-p[2]);if(isNew)nw.add(p[0])});
+  const w=el("div","tbw"),tb=el("table","tb");const hr=el("tr");["Account","Debit","Credit"].forEach((x,k)=>hr.appendChild(el("th",k?"n":null,x)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
+  const body=el("tbody");let dr=0,cr=0,any=false;
+  CHART.forEach(([a,norm])=>{if(!(a in bal))return;any=true;const v=bal[a];const onDr=(norm==="dr")===(v>=0);if(onDr)dr+=Math.abs(v);else cr+=Math.abs(v);
+    const tr=el("tr",nw.has(a)?"new":null);tr.appendChild(el("td",null,a));tr.appendChild(el("td","n",onDr?plain(v):""));tr.appendChild(el("td","n",onDr?"":plain(v)));body.appendChild(tr)});
+  if(!any){const tr=el("tr");const td=el("td",null,"No entries yet");td.colSpan=3;tr.appendChild(td);body.appendChild(tr)}
+  const tr=el("tr","tot");tr.appendChild(el("td",null,"Totals"));tr.appendChild(el("td","n",plain(dr)));tr.appendChild(el("td","n",plain(cr)));body.appendChild(tr);
+  tb.appendChild(body);w.appendChild(tb);L.appendChild(w);
+  const n=el("div","nrv");const r=el("div","r big");r.appendChild(el("span",null,dr===cr?"Debits = Credits":"Out of balance"));r.appendChild(el("b",null,dr===cr?"✓":"✗"));n.appendChild(r);L.appendChild(n);
+  /* Cash T-account */
+  const cash=ps.filter(x=>x.p[0]==="Cash");
+  const box=el("div","tacct"+(cash.length?"":" off"));box.appendChild(el("div","tn","Cash"));const cols=el("div","tcols"),d=el("div"),c=el("div");
+  cash.forEach(({p,isNew})=>{const l=el("div","tl"+(isNew?" new":""));l.appendChild(el("span",null,""));l.appendChild(el("b",null,plain(p[2])));(p[1]==="dr"?d:c).appendChild(l)});
+  cols.appendChild(d);cols.appendChild(c);box.appendChild(cols);
+  const sd=cash.filter(x=>x.p[1]==="dr").reduce((t,x)=>t+x.p[2],0),sc=cash.filter(x=>x.p[1]==="cr").reduce((t,x)=>t+x.p[2],0);
+  const tt=el("div","tcols ttot");const a1=el("div");a1.appendChild(el("span",null,plain(sd)));const a2=el("div");a2.appendChild(el("span",null,plain(sc)));tt.appendChild(a1);tt.appendChild(a2);if(cash.length)box.appendChild(tt);
+  const b=el("div","tbal");b.appendChild(el("span",null,"Balance"));b.appendChild(el("span",null,"$"+plain(sd-sc)+(sd-sc?" debit":"")));box.appendChild(b);L.appendChild(box);
+}
+
+(function(){
+const $=id=>document.getElementById(id);
+let i=0,shown=0;const seen=new Set();
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const fmt=n=>(n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
+const plain=n=>Math.abs(Math.round(n)).toLocaleString("en-US");
+const paren=n=>n<0?"("+plain(n)+")":plain(n);
+function table(t){
+  const w=el("div","tw"),tb=el("table",t.cls||null);
+  if(t.head){const tr=el("tr");t.head.forEach((h,k)=>tr.appendChild(el("th",k&&t.num?"n":null,h)));const th=el("thead");th.appendChild(tr);tb.appendChild(th)}
+  const body=el("tbody");
+  (t.rows||[]).forEach((r,ri)=>{const tr=el("tr",(t.tot||[]).includes(ri)?"tot":null);r.forEach((c,ci)=>tr.appendChild(el("td",ci&&t.num?"n":null,c)));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);return w;
+}
+function entry(e){
+  const box=el("div");if(e.title)box.appendChild(el("div","jt",e.title));
+  const w=el("div","tw"),tb=el("table","journal");
+  const hr=el("tr");["Account","Debit","Credit"].forEach(h=>hr.appendChild(el("th",null,h)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
+  const body=el("tbody");
+  e.rows.forEach(r=>{const cr=r.credit!=null;const tr=el("tr");tr.appendChild(el("td","acct"+(cr?" cr":""),r.account));tr.appendChild(el("td","n",r.debit||""));tr.appendChild(el("td","n",r.credit||""));body.appendChild(tr)});
+  tb.appendChild(body);w.appendChild(tb);box.appendChild(w);return box;
+}
+function block(b){
+  if(b.p!=null)return el("p",null,b.p);
+  if(b.q!=null)return el("p","q",b.q);
+  if(b.list){const u=el("ul");b.list.forEach(x=>u.appendChild(el("li",null,x)));return u}
+  if(b.table)return table(b.table);
+  return el("div");
+}
+function reveal(r){
+  if(r.why){const d=el("div","why");d.innerHTML=r.why;return d}
+  const d=el("div","rv");if(r.label)d.appendChild(el("div","rl",r.label));
+  if(r.lines){const l=el("div","lines");r.lines.forEach(x=>l.appendChild(el("div",null,x)));d.appendChild(l)}
+  if(r.formula){const f=el("div","formula");r.formula.forEach((x,k)=>{const sp=el("span",k===r.formula.length-1&&r.formula.includes("=")&&r.formula[k-1]==="="?"eq":null,x);if(["×","÷","+","−","="].includes(x)){sp.style.border="0";sp.style.background="none"}f.appendChild(sp)});d.appendChild(f)}
+  if(r.table)d.appendChild(table(r.table));
+  if(r.entry)d.appendChild(entry(r.entry));
+  if(r.entries){const g=el("div");g.style.cssText="display:grid;gap:10px";r.entries.forEach(e=>g.appendChild(entry(e)));d.appendChild(g)}
+  if(r.answer)d.appendChild(el("div","answer",r.answer));
+  return d;
+}
+function posts(){
+  const out=[];
+  STEPS.forEach((s,k)=>{if(k>i)return;s.reveals.forEach((r,ri)=>{if(k===i&&ri>=shown)return;(r.post||[]).forEach(p=>out.push({p,isNew:k===i}))})});
+  return out;
+}
+function strip(){
+  const s=$("strip");s.innerHTML="";
+  STEPS.forEach((p,k)=>{const b=el("button",seen.has(k)?"seen":null,String(k+1));b.title=p.label+": "+p.heading;b.setAttribute("aria-label",b.title);if(k===i)b.setAttribute("aria-current","true");b.onclick=()=>go(k);s.appendChild(b)});
+}
+function render(){
+  const p=STEPS[i],h=$("head");h.innerHTML="";
+  h.appendChild(el("span","label",p.label));h.appendChild(el("span","tag",p.tag));h.appendChild(el("span","date",p.date));
+  const g=$("given");g.innerHTML="";g.appendChild(el("h2",null,p.heading));p.given.forEach(b=>g.appendChild(block(b)));
+  const rv=$("reveals");rv.innerHTML="";p.reveals.slice(0,shown).forEach(r=>rv.appendChild(reveal(r)));
+  const n=p.reveals.length,left=n-shown;
+  $("revealBtn").disabled=left===0&&i===STEPS.length-1;$("allBtn").disabled=left===0;$("resetBtn").disabled=shown===0;
+  $("revealBtn").textContent=left===0?(i===STEPS.length-1?"Done":"Next step →"):(shown===0?"Reveal":"Reveal next");
+  $("left").textContent=left?`${left} part${left===1?"":"s"} left`:"";
+  $("pos").textContent=`Step ${i+1} of ${STEPS.length}`;
+  $("prevBtn").disabled=i===0;$("nextBtn").disabled=i===STEPS.length-1;
+  strip();const L=$("ledger");L.innerHTML="";LEDGER(L,posts(),{el,fmt,plain,paren});
+}
+function go(k){i=Math.max(0,Math.min(STEPS.length-1,k));shown=0;seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
+function advance(){if(shown<STEPS[i].reveals.length){shown++;render();const r=$("reveals").lastElementChild;if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(i<STEPS.length-1)go(i+1)}
+$("revealBtn").onclick=advance;
+$("allBtn").onclick=()=>{shown=STEPS[i].reveals.length;render()};
+$("resetBtn").onclick=()=>{shown=0;render()};
+$("prevBtn").onclick=()=>go(i-1);
+$("nextBtn").onclick=()=>go(i+1);
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();advance()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
+  else if(e.key==="h"||e.key==="H"){shown=0;render()}
+});
+const m=/^#s(\d+)$/.exec(location.hash);go(m?(+m[1]-1):0);
+})();
+</script>
+
+<!-- Text size controls: scale the page content, remembered across pages -->
+<style id="tsz-css">
+#tsz{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;background:#111;color:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.3);font:600 15px "Barlow",system-ui,sans-serif}
+#tsz button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:999px;min-width:40px;height:36px;padding:0 10px}
+#tsz button:hover{background:rgba(255,255,255,.15)}
+#tsz button:focus-visible{outline:3px solid #C1102F;outline-offset:1px}
+#tsz button:disabled{opacity:.35;cursor:default}
+#tsz .big{font-size:20px}
+#tsz .pct{min-width:58px;font-variant-numeric:tabular-nums}
+@media print{#tsz{display:none}}
+</style>
+<div id="tsz" role="group" aria-label="Text size">
+  <button type="button" data-d="-1" aria-label="Smaller text" title="Smaller text (-)">A−</button>
+  <button type="button" data-d="0" class="pct" aria-label="Reset text size" title="Reset text size (0)">100%</button>
+  <button type="button" data-d="1" class="big" aria-label="Bigger text" title="Bigger text (+)">A+</button>
+</div>
+<script>
+(function(){
+  var STEPS=[0.8,0.9,1,1.1,1.25,1.4,1.6,1.8,2],KEY="d214-text-size",box=document.getElementById("tsz");
+  var target=document.querySelector("main")||document.body;
+  var i=2;try{var v=parseFloat(localStorage.getItem(KEY));var j=STEPS.indexOf(v);if(j>=0)i=j}catch(e){}
+  function apply(){
+    var z=STEPS[i];target.style.zoom=z;
+    box.style.zoom=target===document.body?1/z:1;
+    box.children[1].textContent=Math.round(z*100)+"%";
+    box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
+    try{localStorage.setItem(KEY,z)}catch(e){}
+  }
+  function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+    if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
+  });
+  apply();
+})();
+</script>
+
+
+</body>
+</html>
