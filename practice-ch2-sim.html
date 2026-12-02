@@ -271,8 +271,10 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
       <a href="practice-ch3-depr-closing.html"><span class="ch">3</span>Depreciation and Closing Entries</a>
       <div class="nch">Chapter 2</div>
       <a href="practice-ch2-sim.html" aria-current="page"><span class="ch">2</span>Recording Transactions Simulation</a>
+      <a href="practice-ch2-sim-round-2.html"><span class="ch">2</span>Recording Transactions Round 2</a>
       <div class="nch">Chapter 1</div>
       <a href="practice-ch1-sim.html"><span class="ch">1</span>Accounting Equation Simulation</a>
+      <a href="practice-ch1-sim-round-2.html"><span class="ch">1</span>Accounting Equation Round 2</a>
     </nav>
     <div class="sidefoot">High School District 214 | Accounting</div>
   </aside>
@@ -419,8 +421,10 @@ const STEPS=[
    {why:"<b>Why:</b> every dollar that entered an account either left it or is still sitting there. Set up the T-account, fill in the three amounts you know, and solve for the one you don't."}]}
 ];
 const CHART=[["Cash","dr"],["Accounts Receivable","dr"],["Supplies","dr"],["Equipment","dr"],["Building","dr"],["Accounts Payable","cr"],["Notes Payable","cr"],["Unearned Service Revenue","cr"],["Common Stock","cr"],["Dividends","dr"],["Service Revenue","cr"],["Salaries Expense","dr"],["Utilities Expense","dr"]];
+const LNAME="Lakeshore's ledger";
+
 function LEDGER(L,ps,{el,plain}){
-  const h=el("div","lh");h.appendChild(el("b",null,"Lakeshore's ledger"));h.appendChild(el("span",null,"Updates as you reveal"));L.appendChild(h);
+  const h=el("div","lh");h.appendChild(el("b",null,LNAME));h.appendChild(el("span",null,"Updates as you reveal"));L.appendChild(h);
   const bal={},nw=new Set();ps.forEach(({p,isNew})=>{const norm=(CHART.find(c=>c[0]===p[0])||[0,"dr"])[1];bal[p[0]]=(bal[p[0]]||0)+(p[1]===norm?p[2]:-p[2]);if(isNew)nw.add(p[0])});
   const w=el("div","tbw"),tb=el("table","tb");const hr=el("tr");["Account","Debit","Credit"].forEach((x,k)=>hr.appendChild(el("th",k?"n":null,x)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
   const body=el("tbody");let dr=0,cr=0,any=false;
