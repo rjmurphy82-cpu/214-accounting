@@ -79,6 +79,28 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
   <div class="layout">
   <div class="games">
 
+  <h2 class="chhead" id="ch12">Chapter 12<span>Statement of cash flows: the indirect method</span></h2>
+  <div class="grid">
+    <a class="card" href="/chapter-12/cash-gap-host">
+      <span class="chip">Chapter 12</span>
+      <h2>Where'd the Cash Go?</h2>
+      <p>The opener, before you teach anything. Husky Hoodie Co. made $50,000 of profit, but its cash only went up $8,000. One iPad per team works 7 clue cards. Stage 1: does each clue make cash higher or lower than profit? A live meter closes the gap from $50,000 to $8,000. Stage 2: sort each clue as running the business, long-term assets, or owners and lenders. Fastest team wins; wrong answers cost a few seconds, never points. <b>Reveal the answer</b> then builds the statement line by line on the board. About 10 to 15 minutes.</p>
+      <div class="stu">Teams go to <b>Where'd the Cash Go?</b> on the site <span class="go">Host →</span></div>
+    </a>
+    <a class="card" href="/chapter-12/auction-host">
+      <span class="chip">Chapter 12</span>
+      <h2>Adjustment Auction</h2>
+      <p>Whole class on the board, one iPad per team, every team starts with $10,000. Each round one line from Lakeshore Coffee Co.'s statements lights up and teams lock in add, subtract or no adjustment, the amount, and a wager. Right wins the wager, wrong loses only the wager, no bid changes nothing. 3 right in a row earns a $1,000 streak bonus, and a team at $0 gets a $1,000 bailout. 8 rounds (including a Cash trap and a gain on sale), then Double Down: build the whole operating section ($83,300) and wager up to everything. Slow Top 5 reveal by bank. About 20 to 25 minutes.</p>
+      <div class="stu">Teams go to <b>Adjustment Auction</b> on the site <span class="go">Host →</span></div>
+    </a>
+    <a class="card" href="/chapter-12/sort-it-out-host">
+      <span class="chip">Chapter 12</span>
+      <h2>Sort It Out</h2>
+      <p>A warmup or review race on iPads (one student each, or pairs). Everyone gets the same 32 cards in their own order. Round 1 (20 cards): Operating, Investing, Financing or Non-cash, traps included. Round 2 (12 cards): add or subtract from net income. 100 points a card, doubled at a 3-card streak and tripled at 6; wrong answers score nothing and show why. When time runs out the board shows the 5 most-missed cards for a quick reteach, then the Top 5 reveal. 5, 7 or 10 minutes.</p>
+      <div class="stu">Students go to <b>Sort It Out</b> on the site <span class="go">Host →</span></div>
+    </a>
+  </div>
+
   <h2 class="chhead" id="ch11">Chapter 11<span>Corporations: issuing stock and ratios</span></h2>
   <div class="grid">
     <a class="card" href="/teacher/ratio-duel">
@@ -241,6 +263,89 @@ const KAHOOT_STEPS = (name, url) => [
 ];
 const KAHOOT_NEED = ["Calculators.", "Questions per round: more = longer game. Extra time (+50%) helps on calculation-heavy days."];
 const HOW = [
+ { id:"cashgap", name:"Where'd the Cash Go?", unit:"Chapter 12", href:"/chapter-12/cash-gap-host",
+   who:"1 iPad per team (2 to 4 students).", go:"/chapter-12/cash-gap",
+   learn:[
+    "Profit and cash are not the same thing: a company can earn $50,000 and see cash go up only $8,000.",
+    "Some items make cash higher than profit (depreciation, prepaid customer orders) and some make it lower (uncollected sales, extra inventory, paying down bills).",
+    "Every cash flow is running the business (operating), long-term assets (investing), or owners and lenders (financing)."
+   ],
+   tell:[
+    "Husky Hoodie Co. made $50,000 of profit, but the bank says cash went up only $8,000. Your job: explain every dollar of the gap.",
+    "Stage 1: for each clue, decide if it makes cash higher or lower than profit. Your meter should land exactly on $8,000.",
+    "Stage 2: sort each clue by what kind of cash flow it is.",
+    "Wrong answers just cost a few seconds. Fastest team to close the case wins."
+   ],
+   strat:[
+    "For every clue ask two things: did real cash move, and did profit already count it?",
+    "Talk it out as a team before you tap. Guessing costs time.",
+    "Watch the meter. If you're heading away from $8,000, rethink the last clue."
+   ],
+   steps:[
+    "Open Where'd the Cash Go? and click <b>Create game</b>.",
+    "Teams go to <code>/chapter-12/cash-gap</code> (or scan the QR) and type the code and a team name.",
+    "Click <b>Start the case</b>. The board shows the story, a timer, and each team's progress.",
+    "When teams finish (or you're out of time), click <b>Reveal the answer</b>. Click <b>Next line</b> one line at a time and ask the class: higher or lower? The last line tells them they just did the indirect method.",
+    "Click <b>Final standings</b> for the 5th to 1st reveal, then teach with the deck."
+   ],
+   need:["Nothing to print. Teach nothing first: this is the hook before the indirect method lesson."],
+   tip:"Suggested 70-minute day: this opener (12 min), teach with deck slides 9 to 13 (18 min), Loland handout in pairs (12 min), Adjustment Auction (23 min), exit ticket on deck slide 15 (5 min)."},
+ { id:"auction", name:"Adjustment Auction", unit:"Chapter 12", href:"/chapter-12/auction-host",
+   who:"1 iPad per team (2 to 4 students).", go:"/chapter-12/auction",
+   learn:[
+    "Start with net income, add back depreciation, and adjust for each change in current assets and liabilities.",
+    "Current assets move opposite (up = subtract). Current liabilities move the same (up = add).",
+    "Never adjust for Cash itself, and take gains on sales out of operating.",
+    "Putting it all together: Lakeshore Coffee Co.'s operating cash flow is $83,300."
+   ],
+   tell:[
+    "Every team starts with $10,000.",
+    "Each round, lock in three things: add, subtract or no adjustment, the amount, and your wager.",
+    "Right (direction AND amount) wins your wager. Wrong loses only your wager. No bid changes nothing.",
+    "3 right in a row earns a $1,000 streak bonus. Hit $0 and you get a $1,000 bailout, so you're never out.",
+    "The last round is Double Down: build the whole operating section and bet up to everything."
+   ],
+   strat:[
+    "Use the change, not the full balance: this year minus last year.",
+    "Assets opposite, liabilities same. Say it out loud before you lock in.",
+    "Not sure? Bet small. Sure? Go big. You can change your bid until time runs out.",
+    "Watch for traps: one line doesn't need any adjustment at all."
+   ],
+   steps:[
+    "Open Adjustment Auction. Pick the time per round (60 seconds is about 2.5 minutes a round) and the Double Down time, then <b>Create game</b>.",
+    "Teams go to <code>/chapter-12/auction</code> (or scan the QR) and type the code and a team name.",
+    "Click <b>Open Round 1</b>. The board shows Lakeshore Coffee Co.'s statements with the line highlighted, a timer and who has locked in.",
+    "The answer reveals itself when time runs out, or click <b>Reveal now</b>. The board shows every team's call, wager and new bank. Talk through the why, then click the next round.",
+    "After round 8 click <b>Double Down</b>, then <b>Final standings</b> for the 5th to 1st reveal."
+   ],
+   need:["Calculators.","Watch the reveal table: if most teams miss a line, reteach it for 30 seconds before moving on (usually a liability)."],
+   tip:"The rounds in order: depreciation (add $14,000), A/R up (subtract $9,000), inventory down (add $6,500), A/P up (add $5,500), Cash (no adjustment), prepaid insurance up (subtract $1,200), wages payable down (subtract $1,500), gain on sale (subtract $3,000). Double Down: $83,300."},
+ { id:"sortitout", name:"Sort It Out", unit:"Chapter 12", href:"/chapter-12/sort-it-out-host",
+   who:"Every student on their own iPad, or pairs sharing one.", go:"/chapter-12/sort-it-out",
+   learn:[
+    "Classifying cash flows as operating, investing, financing or non-cash.",
+    "The traps: interest paid, interest received and dividends received are operating; dividends paid are financing.",
+    "Which direction each indirect-method adjustment goes, including gains and losses on sales."
+   ],
+   tell:[
+    "32 cards, everyone in a different order. Round 1: which section? Round 2: add or subtract from net income?",
+    "Each right answer is 100 points. 3 in a row doubles it, 6 in a row triples it.",
+    "A wrong answer scores nothing and shows you why for a couple of seconds. Nothing is ever taken away."
+   ],
+   strat:[
+    "Streaks matter more than speed. A careful 6-card streak is worth 300 a card.",
+    "Investing = long-term assets. Financing = owners and lenders. Everything else that uses cash is usually operating.",
+    "Read the why on every miss. The same idea comes back."
+   ],
+   steps:[
+    "Open Sort It Out, pick the race length (7 minutes is a good default), and click <b>Create game</b>.",
+    "Students go to <code>/chapter-12/sort-it-out</code> (or scan the QR) and type the code and their name.",
+    "Click <b>Start the race</b>. Every iPad counts down 5 seconds together. The board shows a live leaderboard.",
+    "When time runs out (or everyone finishes) the board shows the 5 most-missed cards. Reteach them.",
+    "Click <b>Final standings</b> for the 5th to 1st reveal."
+   ],
+   need:["Nothing to print."],
+   tip:"Works as a 12-minute warmup on Day 2, before the Adjustment Auction. <b>+1 min</b> adds time; <b>Stop the race</b> ends it early."},
  { id:"ratioduel", name:"Ratio Duel", unit:"Chapter 11", href:"/teacher/ratio-duel",
    who:"Every student on their own iPad, one on one. Odd number? One student duels The House each round.", go:"/ratio-duel",
    learn:[
