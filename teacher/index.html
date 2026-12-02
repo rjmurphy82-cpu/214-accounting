@@ -90,8 +90,8 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
     <a class="card" href="/chapter-12/auction-host">
       <span class="chip">Chapter 12</span>
       <h2>Adjustment Auction</h2>
-      <p>Whole class on the board, one iPad per team, every team starts with $10,000. Each round one line from Lakeshore Coffee Co.'s statements lights up and teams lock in add, subtract or no adjustment, the amount, and a wager. Right wins the wager, wrong loses only the wager, no bid changes nothing. 3 right in a row earns a $1,000 streak bonus, and a team at $0 gets a $1,000 bailout. 8 rounds (including a Cash trap and a gain on sale), then Double Down: build the whole operating section ($83,300) and wager up to everything. Slow Top 5 reveal by bank. About 20 to 25 minutes.</p>
-      <div class="stu">Teams go to <b>Adjustment Auction</b> on the site <span class="go">Host →</span></div>
+      <p>Whole class on the board. Everyone joins on their own iPad with their name, then one click makes random teams of 2 (or 3) that share one bank and one bid. Every team starts with $10,000. Each round one line from Lakeshore Coffee Co.'s statements lights up and teams lock in add, subtract or no adjustment, the amount, and a wager. Right wins the wager, wrong loses only the wager, no bid changes nothing. 3 right in a row earns a $1,000 streak bonus, and a team at $0 gets a $1,000 bailout. 8 rounds (including a Cash trap and a gain on sale). Three are <b>Why Rounds</b>: teams also write one sentence explaining why, then everyone votes Balderdash style on the best sentence, with the textbook's hidden among them (+$1,000 per vote received, +$500 for picking the textbook's). Then Double Down: build the whole operating section ($83,300) and wager up to everything. Slow Top 5 reveal by bank. About 20 to 25 minutes.</p>
+      <div class="stu">Students go to <b>Adjustment Auction</b> on the site <span class="go">Host →</span></div>
     </a>
     <a class="card" href="/chapter-12/sort-it-out-host">
       <span class="chip">Chapter 12</span>
@@ -292,7 +292,7 @@ const HOW = [
    need:["Nothing to print. Teach nothing first: this is the hook before the indirect method lesson."],
    tip:"Suggested 70-minute day: this opener (12 min), teach with deck slides 9 to 13 (18 min), Loland handout in pairs (12 min), Adjustment Auction (23 min), exit ticket on deck slide 15 (5 min)."},
  { id:"auction", name:"Adjustment Auction", unit:"Chapter 12", href:"/chapter-12/auction-host",
-   who:"1 iPad per team (2 to 4 students).", go:"/chapter-12/auction",
+   who:"Every student on their own iPad, then random teams of 2 (one team of 3 if odd) or teams of 3.", go:"/chapter-12/auction",
    learn:[
     "Start with net income, add back depreciation, and adjust for each change in current assets and liabilities.",
     "Current assets move opposite (up = subtract). Current liabilities move the same (up = add).",
@@ -300,10 +300,12 @@ const HOW = [
     "Putting it all together: Lakeshore Coffee Co.'s operating cash flow is $83,300."
    ],
    tell:[
+    "Join with your own name. You'll be put on a random team. Teammates share one bank and one bid, and either iPad can lock in.",
     "Every team starts with $10,000.",
     "Each round, lock in three things: add, subtract or no adjustment, the amount, and your wager.",
     "Right (direction AND amount) wins your wager. Wrong loses only your wager. No bid changes nothing.",
     "3 right in a row earns a $1,000 streak bonus. Hit $0 and you get a $1,000 bailout, so you're never out.",
+    "Rounds 2, 4 and 7 are Why Rounds: also write ONE sentence explaining your answer. Then everyone votes on the best sentence, with the textbook's hidden among them. Every vote your sentence gets is +$1,000, and picking the textbook's is +$500.",
     "The last round is Double Down: build the whole operating section and bet up to everything."
    ],
    strat:[
@@ -313,10 +315,12 @@ const HOW = [
     "Watch for traps: one line doesn't need any adjustment at all."
    ],
    steps:[
-    "Open Adjustment Auction. Pick the time per round (60 seconds is about 2.5 minutes a round) and the Double Down time, then <b>Create game</b>.",
-    "Teams go to <code>/chapter-12/auction</code> (or scan the QR) and type the code and a team name.",
+    "Open Adjustment Auction. Pick pairs or teams of 3, the time per round (60 seconds is about 2.5 minutes a round) and the Double Down time, then <b>Create game</b>.",
+    "Students go to <code>/chapter-12/auction</code> (or scan the QR) and type the code and their name. Tap × on any duplicate.",
+    "Click <b>Make teams</b>. The board shows every team so students can sit together. <b>Reshuffle teams</b> if you don't like the mix; late arrivals join the smallest team on their own.",
     "Click <b>Open Round 1</b>. The board shows Lakeshore Coffee Co.'s statements with the line highlighted, a timer and who has locked in.",
     "The answer reveals itself as soon as every team locks in (or when time runs out), or click <b>Reveal now</b>. The board shows every team's call, wager and new bank. Talk through the why, then click the next round.",
+    "After the answer in a Why Round (2, 4 and 7), click <b>Why Vote</b>. Every team's sentence goes up anonymously with the textbook's hidden among them. Votes reveal on their own when every team has voted (or click <b>Show the votes</b>).",
     "After round 8 click <b>Double Down</b>, then <b>Final standings</b> for the 5th to 1st reveal."
    ],
    need:["Calculators.","Watch the reveal table: if most teams miss a line, reteach it for 30 seconds before moving on (usually a liability)."],
