@@ -259,7 +259,7 @@ function startFireworks(on) {
   if (!on) { [0, 1, 2].forEach(launch); rockets.forEach(r => { r.y = r.ty; burst(r) }); rockets.length = 0; parts.forEach(p => { p.x += p.vx * 25; p.y += p.vy * 25 }); cx.globalCompositeOperation = "lighter"; parts.forEach(p => { cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill() }); return }
   FW.raf = requestAnimationFrame(frame);
 }
-function finale(kicker, onBack) {
+function finale(kicker, onBack, backLabel) {
   H.view = "finale";
   const rows = H.cfg.standings();
   const slot = (r, i, cls) => r ? `<div class="pod ${cls}" data-i="${i}"><div class="who"><div class="medal">${r.rank || i + 1}</div><div class="nm">${esc(r.name)}</div><div class="pts">${r.line}</div></div><div class="block"><span>${["1st", "2nd", "3rd"][i]}</span></div></div>` : `<div class="pod ${cls} empty"></div>`;
@@ -268,9 +268,9 @@ function finale(kicker, onBack) {
   app().innerHTML = `<div class="finale"><canvas id="fw"></canvas><div class="rays"></div>
     <div class="fhead"><img class="lg" src="/logo-214.png" alt="District 214"><div class="kick">${esc(kicker)}</div><h2>Final standings</h2></div>
     <div class="podium">${slot(rows[1], 1, "p2")}${slot(rows[0], 0, "p1")}${slot(rows[2], 2, "p3")}</div><div class="rest">${rest}</div>
-    <div class="fbar"><button class="btn" id="cr">All standings</button><button class="btn" id="again">Replay</button>${onBack ? `<button class="btn" id="resumeG">Back to the game</button>` : ""}<button class="btn" id="erase">Erase game</button></div></div>`;
-  $("#cr").onclick = () => { stopFireworks(); standingsView(() => finale(kicker, onBack)) };
-  $("#again").onclick = () => { stopFireworks(); finale(kicker, onBack) };
+    <div class="fbar"><button class="btn" id="cr">All standings</button><button class="btn" id="again">Replay</button>${onBack ? `<button class="btn" id="resumeG">${backLabel || "Back to the game"}</button>` : ""}<button class="btn" id="erase">Erase game</button></div></div>`;
+  $("#cr").onclick = () => { stopFireworks(); standingsView(() => finale(kicker, onBack, backLabel)) };
+  $("#again").onclick = () => { stopFireworks(); finale(kicker, onBack, backLabel) };
   $("#erase").onclick = () => { stopFireworks(); hostErase() };
   if (onBack) $("#resumeG").onclick = () => { stopFireworks(); H.view = ""; onBack() };
   const ord5 = [4, 3, 2, 1, 0].filter(i => rows[i]), at = [2000, 7000, 12500, 18000, 24500];
