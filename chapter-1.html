@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keep It Balanced</title>
+<meta name="description" content="Chapter 1 review game for District 214 Accounting: GAAP principles and assumptions, the accounting equation, and the three financial statements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F3F3; --paper:#FFFFFF; --ink:#111111; --muted:#5C5C5C; --dark:#111111;
+  --red:#C1102F; --red2:#D9203F; --accent:#C1102F; --line:rgba(17,17,17,.16);
+  --good:#1E7A3C; --bad:#C1102F; --soft:#F7F6F6;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#121212;--paper:#1E1E1E;--ink:#F2F2F2;--muted:#A8A8A8;--dark:#2B2B2B;--accent:#FF4D63;--line:rgba(242,242,242,.16);--good:#3FB86A;--bad:#FF4D63;--soft:#262626;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#121212;--paper:#1E1E1E;--ink:#F2F2F2;--muted:#A8A8A8;--dark:#2B2B2B;--accent:#FF4D63;--line:rgba(242,242,242,.16);--good:#3FB86A;--bad:#FF4D63;--soft:#262626;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 var(--body);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;font-weight:600}
+.brand a{color:inherit;text-decoration:none}
+.brand a:hover{text-decoration:underline}
+.d214{height:40px;width:auto;background:#fff;padding:3px 6px;border-radius:4px;display:block}
+.tools{margin-left:auto;display:flex;gap:8px}
+.icon{background:var(--paper);border:2px solid var(--line);border-radius:8px;padding:4px 12px;font-size:15px;font-weight:600}
+[hidden]{display:none!important}
+
+/* Setup */
+.title{font-family:var(--display);font-weight:700;font-size:clamp(40px,6.5vw,72px);line-height:.98;margin:22px 0 8px}
+.title span{color:var(--accent)}
+.lede{max-width:64ch;color:var(--muted);margin:0 0 22px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.mode{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.mode b{display:block;font-family:var(--display);font-weight:600;font-size:24px}
+.mode span{color:var(--muted);font-size:15px}
+.mode[aria-pressed="true"]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:18px}
+.row{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.row>label,.row>.lab{font-family:var(--display);font-weight:600;font-size:20px;padding-top:6px}
+.lab small{display:block;font-family:var(--body);font-weight:500;font-size:14px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:var(--soft);border:2px solid var(--line);border-radius:8px;padding:6px 14px;font-weight:600;min-width:52px}
+.seg button[aria-pressed="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.rec{font-size:15px;color:var(--muted);margin-top:8px}
+.rec table{border-collapse:collapse;margin-top:6px}
+.rec td{padding:2px 14px 2px 0}
+.rec td:last-child{font-weight:700;color:var(--ink)}
+.rec .star{color:var(--accent);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.go{justify-self:start;background:var(--red);color:#fff;border:0;border-radius:10px;font-family:var(--display);font-weight:600;font-size:26px;padding:10px 34px}
+.go:hover{background:var(--red2)}
+.note{font-size:15px;color:var(--muted)}
+
+/* Board */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:14px 0}
+.team{position:relative;border-radius:10px;padding:6px 10px 8px;color:#fff;background:var(--c);transition:transform .15s,opacity .2s,box-shadow .15s}
+.team .n{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+.team .s{font-family:var(--display);font-weight:600;font-size:clamp(26px,3vw,38px);line-height:1}
+.team.on{transform:translateY(-3px);box-shadow:0 0 0 4px var(--paper),0 0 0 7px var(--c)}
+.team.out{opacity:.35}
+.team .adj{position:absolute;top:4px;right:4px;display:none;gap:4px}
+.editing .team .adj{display:flex}
+.adj button{background:rgba(255,255,255,.25);border:0;border-radius:6px;color:#fff;font-weight:700;padding:0 8px;font-size:15px}
+.turn{display:flex;align-items:center;gap:12px;min-height:64px;border-radius:12px;padding:8px 16px;background:var(--c,var(--dark));color:#fff;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.8vw,32px)}
+.turn .msg{flex:1}
+.clock{min-width:2.4em;text-align:center;background:rgba(0,0,0,.25);border-radius:10px;padding:2px 14px;font-size:clamp(30px,4.4vw,46px);line-height:1.15;font-variant-numeric:tabular-nums}
+.clock.steal{background:#fff;color:var(--c)}
+.clock.urgent{background:#fff;color:var(--bad);animation:pulse .5s ease-in-out infinite alternate}
+.clock.paused{opacity:.5}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 8px;color:var(--muted);font-weight:600;font-size:16px;flex-wrap:wrap}
+.tag{background:var(--dark);color:#fff;border-radius:6px;padding:2px 10px;font-family:var(--display);letter-spacing:.04em;font-size:17px}
+.tag.pts{background:var(--red)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+.prompt{font-size:clamp(22px,2.6vw,32px);font-weight:600;line-height:1.3;margin:0}
+.data{margin:16px 0 0;border-collapse:collapse;font-size:clamp(18px,2vw,24px);min-width:min(520px,100%)}
+.data td{padding:5px 0;border-bottom:1px solid var(--line)}
+.data td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;padding-left:30px}
+.data tr.k td{color:var(--muted)}
+.data td:first-child{padding-right:28px}
+.data td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;padding-left:30px}
+.data td.sp{width:56px;border-bottom:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:clamp(18px,2vw,24px);font-weight:600;min-height:72px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{flex:none;width:38px;height:38px;border-radius:8px;background:var(--dark);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:20px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--good);border-color:var(--good);color:#fff}
+.opt.right .k{background:rgba(0,0,0,.25)}
+.opt.wrong{background:transparent;border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:.75}
+.opt.dim{opacity:.4}
+.opts.three .opt:last-child{grid-column:1/-1}
+.je{display:grid;grid-template-columns:1fr auto;column-gap:18px;width:100%;font-size:.92em}
+.je .cr{padding-left:1.6em}
+.je .amt{text-align:right;font-variant-numeric:tabular-nums}
+.explain{margin-top:16px;border-left:6px solid var(--good);background:var(--soft);border-radius:8px;padding:12px 16px;font-size:clamp(17px,1.8vw,21px)}
+.explain.miss{border-color:var(--bad)}
+.explain b{font-family:var(--display);font-weight:600;font-size:1.1em;display:block}
+.bar2{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:8px 18px;font-weight:700}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-family:var(--display);font-weight:600;font-size:22px;padding:8px 28px}
+.hint{color:var(--muted);font-size:14px;text-align:right;margin-top:8px}
+
+/* Round intro and end */
+.intro{text-align:center;padding:clamp(30px,6vw,70px) 20px}
+.intro .r{font-family:var(--display);color:var(--accent);font-size:24px;letter-spacing:.1em;text-transform:uppercase}
+.intro h2{font-family:var(--display);font-weight:700;font-size:clamp(48px,8vw,96px);line-height:1;margin:6px 0 10px}
+.intro p{color:var(--muted);font-size:clamp(18px,2vw,24px);max-width:46ch;margin:0 auto 10px}
+.intro .facts{display:flex;justify-content:center;gap:10px;margin:18px 0 26px;flex-wrap:wrap}
+.stand{list-style:none;padding:0;margin:20px auto;max-width:640px;display:grid;gap:10px}
+.stand li{display:flex;align-items:center;gap:14px;background:var(--c);color:#fff;border-radius:12px;padding:10px 18px;font-family:var(--display);font-size:26px}
+.stand li .p{width:2em;opacity:.8}
+.stand li .v{margin-left:auto}
+.stand li:first-child{font-size:34px;padding:16px 20px}
+.stand li.hide{visibility:hidden}
+.stand li.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.stand li.pop{animation:none}}
+.solo{display:flex;gap:16px;align-items:center;margin:14px 0;font-family:var(--display);font-weight:600;font-size:24px}
+.solo .clock{background:var(--dark);color:#fff}
+@media (max-width:760px){.modes{grid-template-columns:1fr}.row{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+#qBox.big .prompt{font-size:clamp(30px,3.9vw,48px);line-height:1.25}
+#qBox.big .opt{font-size:clamp(20px,2.2vw,27px)}
+
+/* ---- Classroom fit: during play, text grows to fill the screen (no scrolling) ---- */
+body.playing{zoom:1!important}
+body.playing #tsz{display:none!important}
+body.playing .wrap{max-width:min(98vw,2200px);padding:calc(8px * var(--k,1)) clamp(12px,1.6vw,28px) calc(6px * var(--k,1))}
+body.playing .d214{height:calc(30px * var(--k,1))}
+body.playing .brand,body.playing .icon{font-size:calc(13px * var(--k,1))}
+body.playing .board{grid-template-columns:repeat(auto-fit,minmax(calc(104px * var(--k,1)),1fr));gap:calc(7px * var(--k,1));margin:calc(8px * var(--k,1)) 0}
+body.playing .team{padding:calc(5px * var(--k,1)) calc(10px * var(--k,1)) calc(6px * var(--k,1))}
+body.playing .team .n{font-size:calc(14px * var(--k,1))}
+body.playing .team .s{font-size:calc(36px * var(--k,1))}
+body.playing .turn{min-height:calc(54px * var(--k,1));padding:calc(5px * var(--k,1)) calc(16px * var(--k,1));font-size:calc(30px * var(--k,1))}
+body.playing .clock{font-size:calc(42px * var(--k,1))}
+body.playing .meta{margin:calc(8px * var(--k,1)) 0 calc(6px * var(--k,1));font-size:calc(16px * var(--k,1))}
+body.playing .tag{font-size:calc(17px * var(--k,1))}
+body.playing .card{padding:calc(18px * var(--k,1)) calc(22px * var(--k,1))}
+body.playing .prompt{font-size:calc(32px * var(--k,1))}
+body.playing #qBox.big .prompt{font-size:calc(42px * var(--k,1))}
+body.playing .data{font-size:calc(24px * var(--k,1));margin-top:calc(10px * var(--k,1))}
+body.playing .data td{padding:calc(3px * var(--k,1)) 0}
+body.playing .opts{gap:calc(10px * var(--k,1));margin-top:calc(14px * var(--k,1))}
+body.playing .opt{font-size:calc(24px * var(--k,1));min-height:calc(60px * var(--k,1));padding:calc(8px * var(--k,1)) calc(16px * var(--k,1));gap:calc(14px * var(--k,1))}
+body.playing #qBox.big .opt{font-size:calc(28px * var(--k,1))}
+body.playing .opt .k{width:calc(38px * var(--k,1));height:calc(38px * var(--k,1));font-size:calc(20px * var(--k,1))}
+body.playing .explain{font-size:calc(21px * var(--k,1));margin-top:calc(12px * var(--k,1));padding:calc(10px * var(--k,1)) calc(16px * var(--k,1))}
+body.playing .bar2{margin-top:calc(12px * var(--k,1))}
+body.playing .btn{font-size:calc(17px * var(--k,1));padding:calc(6px * var(--k,1)) calc(16px * var(--k,1))}
+body.playing .btn.main{font-size:calc(22px * var(--k,1))}
+body.playing .hint{font-size:calc(13px * var(--k,1));margin-top:calc(6px * var(--k,1))}
+body.playing .solo{font-size:calc(24px * var(--k,1));margin:calc(8px * var(--k,1)) 0}
+</style>
+<style id="egCss">
+#egBtn{position:fixed;right:14px;bottom:14px;z-index:900;font:600 15px Oswald,"Arial Narrow",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#fff;color:#B00E2A;border:2px solid #C1102F;border-radius:8px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#egBtn:hover,#egBtn:focus-visible{background:#C1102F;color:#fff}
+#egBtn[hidden],#egOv[hidden]{display:none!important}
+#egOv{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:grid;place-items:center}
+#egOv .egb{background:#fff;color:#111;border-radius:12px;padding:26px 28px 22px;max-width:620px;width:calc(100% - 40px);box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:6px solid #C1102F}
+#egOv h2{font:700 30px Oswald,"Arial Narrow",Arial,sans-serif;text-transform:uppercase;margin:0 0 10px;color:#111}
+#egOv p{font:500 21px/1.4 Barlow,Arial,sans-serif;margin:0 0 22px;color:#111}
+#egOv .egr{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+#egOv .egr button{font:600 19px Oswald,"Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;border-radius:8px;padding:10px 22px;cursor:pointer}
+#egNo{background:#fff;border:2px solid #111;color:#111}
+#egYes{background:#C1102F;border:2px solid #C1102F;color:#fff}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="logo-214.png" alt="District 214" class="d214"><a href="/">District 214 Accounting</a> | Chapter 1: Accounting in Business</div>
+    <div class="tools">
+      <button class="icon" id="sound" aria-pressed="true">Sound on</button>
+      <button class="icon" id="home" hidden>Setup</button>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <h1 class="title">Keep It <span>Balanced.</span></h1>
+    <p class="lede">Chapter 1 review. Track what each transaction does to the accounting equation, name the GAAP principle, solve for the missing number, and build the statements.</p>
+    <div class="modes" role="group" aria-label="Game mode">
+      <button class="mode" data-mode="teams" aria-pressed="true"><b>Class Teams</b><span>A random team gets each question. Miss it and another team has 5 seconds to steal.</span></button>
+      <button class="mode" data-mode="practice" aria-pressed="false"><b>Practice</b><span>Solo, no clock. Every question with a full explanation.</span></button>
+      <button class="mode" data-mode="blitz" aria-pressed="false"><b>Blitz</b><span>Solo, 3 minutes. Answer as many as you can.</span></button>
+    </div>
+    <div class="panel" id="teamOpts">
+      <div class="row"><div class="lab">Number of teams</div>
+        <div><div class="seg" id="segTeams"></div><div class="chips" id="teamChips" style="margin-top:10px"></div></div></div>
+      <div class="row"><div class="lab">Team pick<small>Who answers each question</small></div>
+        <div><div class="seg" id="segPick">
+          <button data-v="random" aria-pressed="true">Random (spin)</button>
+          <button data-v="order" aria-pressed="false">In order</button></div>
+          <div class="note" style="margin-top:6px">Random still gives every team exactly one question per round, just in a shuffled order. Steals rotate evenly: the steal goes to a team that has had the fewest steal chances so far.</div></div></div>
+      <div class="row"><div class="lab">Seconds to answer<small>Steals are always 5 seconds</small></div>
+        <div><div class="seg" id="segTime">
+          <button data-v="auto" aria-pressed="true">Auto (recommended)</button>
+          <button data-v="15" aria-pressed="false">15</button>
+          <button data-v="20" aria-pressed="false">20</button>
+          <button data-v="30" aria-pressed="false">30</button>
+          <button data-v="45" aria-pressed="false">45</button>
+          <button data-v="60" aria-pressed="false">60</button>
+          <button data-v="90" aria-pressed="false">90</button>
+          <button data-v="0" aria-pressed="false">No clock</button></div>
+          <div class="rec">Recommended times by round (Auto uses these):
+            <table>
+              <tr><td>Round 1: Ripple Effect (increase or decrease)</td><td>15 sec</td></tr>
+              <tr><td>Round 2: Name That Principle (GAAP and concepts)</td><td>20 sec</td></tr>
+              <tr><td>Round 3: Balance It (the accounting equation)</td><td>30 sec</td></tr>
+              <tr><td>Round 4: Build the Statements (statements and ROA)</td><td>45 sec</td></tr>
+            </table>
+            <div style="margin-top:6px">Pick one number to use the same clock for every question. <span class="star">60 or 90</span> works for a class's first time through the equation and the statements.</div>
+          </div></div></div>
+      <div class="row"><div class="lab">Game length</div>
+        <div><div class="seg" id="segLen">
+          <button data-v="4" aria-pressed="true">Full: 4 rounds</button>
+          <button data-v="2" aria-pressed="false">Quick: Rounds 1 and 4</button></div>
+          <div class="seg" id="segPer" style="margin-top:10px">
+            <button data-v="1" aria-pressed="true">1 question per team per round</button>
+            <button data-v="2" aria-pressed="false">2 per team per round</button></div>
+          <div class="note" style="margin-top:6px" id="lenNote"></div></div></div>
+      <div class="row"><div class="lab">Scoring</div>
+        <div class="note" style="padding-top:6px">Rounds 1 and 2: 100 points. Rounds 3 and 4: 200 points. A miss by the first team (wrong answer, pass, or time runs out) costs 100. Steals are worth double: a correct steal earns 200 in rounds 1 and 2 and 400 in rounds 3 and 4. A missed steal costs 200.</div></div>
+      <button class="go" id="start">Start game</button>
+    </div>
+    <div class="panel" id="soloOpts" hidden>
+      <div class="note" id="soloNote"></div>
+      <button class="go" id="startSolo">Start</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" hidden>
+    <div class="board" id="board"></div>
+    <div class="solo" id="soloBar" hidden><span id="soloScore">0 pts</span><span id="soloProg" style="color:var(--muted);font-size:20px"></span><span class="clock" id="blitzClock" hidden style="margin-left:auto">3:00</span></div>
+    <div id="introBox" class="card intro" hidden></div>
+    <div id="qBox" hidden>
+      <div class="turn" id="turn"><span class="msg" id="turnMsg"></span><span class="clock" id="clock" hidden></span></div>
+      <div class="meta"><span><span class="tag" id="qTag"></span> <span class="tag pts" id="qPts"></span></span><span id="qCount"></span></div>
+      <div class="card">
+        <p class="prompt" id="prompt"></p>
+        <table class="data" id="data" hidden></table>
+        <div class="opts" id="opts"></div>
+        <div class="explain" id="explain" hidden></div>
+        <div class="bar2">
+          <button class="btn" id="pauseBtn" hidden>Pause (P)</button>
+          <button class="btn" id="passBtn" hidden>No answer</button>
+          <button class="btn" id="editBtn" hidden>Adjust scores</button>
+          <button class="btn main" id="nextBtn" hidden>Next</button>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
+    </div>
+    <div id="endBox" class="card intro" hidden></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ---------- Question bank (generated, every number checked) ---------- */
+const BANK=[{"t": "effect", "p": "Prairie Pet Grooming issues $25,000 of common stock to its owner for cash. Effect on total assets?", "x": "Cash goes up $25,000. Common Stock (equity) goes up the same amount, so the equation stays balanced.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming issues $25,000 of common stock to its owner for cash. Effect on net income?", "x": "Money the owner puts in is contributed capital, not revenue. Nothing was earned.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming buys $2,000 of grooming supplies, paying cash. Effect on total assets?", "x": "Supplies up $2,000, Cash down $2,000. One asset swapped for another.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming buys $8,000 of equipment on account. Effect on total liabilities?", "x": "On account means the business owes the seller. Accounts Payable goes up $8,000.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming buys $8,000 of equipment on account. Effect on total equity?", "x": "Assets and liabilities both go up $8,000. Buying an asset is not an expense, so equity does not move.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming grooms dogs and collects $3,500 cash. Effect on total equity?", "x": "Revenue raises equity (through retained earnings). Cash, an asset, goes up by the same $3,500.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming grooms dogs for $1,800 on account. Effect on total assets?", "x": "Accounts Receivable goes up $1,800. The revenue is recorded now because it was earned now.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming collects the $1,800 a customer owed. Effect on total assets?", "x": "Cash up $1,800, Accounts Receivable down $1,800. Another asset swap.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming collects the $1,800 a customer owed. Effect on net income?", "x": "The revenue was recorded when the grooming was done. Collecting the cash later is not new revenue.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays $1,200 of rent for this month. Effect on total equity?", "x": "Rent Expense lowers net income, which lowers equity. Cash goes down $1,200 too.", "a": 1, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays $1,200 of rent for this month. Effect on total liabilities?", "x": "Paid in cash, so nothing is owed. Assets go down and equity goes down.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays $3,000 on its accounts payable. Effect on total liabilities?", "x": "Paying a bill lowers what the business owes. Cash goes down by the same $3,000.", "a": 1, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays $3,000 on its accounts payable. Effect on total equity?", "x": "Cash down, Accounts Payable down. The expense (if any) was recorded when the bill came in, not when it was paid.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays a $1,000 cash dividend. Effect on net income?", "x": "Dividends are not an expense. They lower equity directly but never touch the income statement.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays a $1,000 cash dividend. Effect on total equity?", "x": "Dividends are a distribution to the owners, so equity (retained earnings) goes down $1,000.", "a": 1, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming borrows $10,000 from the bank and signs a note. Effect on total equity?", "x": "Cash up $10,000, Notes Payable up $10,000. Borrowing is not revenue.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming receives a $600 utility bill for this month and will pay it next month. Effect on total liabilities?", "x": "Unpaid bill: Accounts Payable goes up $600.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming receives a $600 utility bill for this month and will pay it next month. Effect on net income?", "x": "The utilities were used this month, so the expense belongs to this month even though no cash has gone out.", "a": 1, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming pays $2,400 of employee salaries for the month. Effect on total assets?", "x": "Cash goes down $2,400. Salaries Expense lowers equity by the same amount.", "a": 1, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "The owner of Prairie Pet Grooming pays her personal car payment from her own checking account. Effect on the business's total assets?", "x": "Business entity assumption. The owner's personal transactions are kept out of the business's books.", "a": 2, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming buys $5,000 of equipment, paying $2,000 cash and owing the rest. Effect on total assets?", "x": "Equipment +$5,000, Cash −$2,000. Total assets go up $3,000, matched by the $3,000 owed.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "effect", "p": "Prairie Pet Grooming buys $5,000 of equipment, paying $2,000 cash and owing the rest. Effect on total liabilities?", "x": "The unpaid $3,000 goes to Accounts Payable.", "a": 0, "f": ["Increases", "Decreases", "No effect"]}, {"t": "concept", "p": "Ridge Climbing Gym buys a used climbing wall listed at $6,000, talks the seller down to $5,200, and records it at $5,200. Which principle?", "x": "Assets are recorded at what they actually cost, not the asking price or what they might sell for.", "a": 0, "o": ["Measurement (cost) principle", "Revenue recognition principle", "Going concern assumption", "Full disclosure principle"]}, {"t": "concept", "p": "Ridge Climbing Gym teaches a climbing course in May. The members pay in June. The gym records the revenue in May. Which principle?", "x": "Revenue is recorded when it is earned, not when the cash shows up.", "a": 0, "o": ["Revenue recognition principle", "Matching principle", "Time period assumption", "Measurement (cost) principle"]}, {"t": "concept", "p": "The wages of the instructors who taught May's courses are recorded as May expenses. Which principle?", "x": "Expenses go in the same period as the revenue they helped earn.", "a": 0, "o": ["Matching principle", "Revenue recognition principle", "Time period assumption", "Business entity assumption"]}, {"t": "concept", "p": "The notes to Ridge Climbing Gym's statements explain that a member is suing the gym. Which principle?", "x": "Anything a reader needs to know to understand the numbers must be disclosed, even if it is not in an account.", "a": 0, "o": ["Full disclosure principle", "Going concern assumption", "Measurement (cost) principle", "Matching principle"]}, {"t": "concept", "p": "Ridge Climbing Gym reports its equipment at cost, not at what it would bring at a going-out-of-business sale, because the gym is expected to keep operating. Which one?", "x": "Going concern: assume the business keeps running, so liquidation values are not used.", "a": 0, "o": ["Going concern assumption", "Measurement (cost) principle", "Time period assumption", "Full disclosure principle"]}, {"t": "concept", "p": "Ridge Climbing Gym prepares financial statements every month. Which one?", "x": "Time period assumption: the life of the business is split into equal periods (months, quarters, years) for reporting.", "a": 0, "o": ["Time period assumption", "Going concern assumption", "Revenue recognition principle", "Business entity assumption"]}, {"t": "concept", "p": "The owner of Ridge Climbing Gym pays for her family vacation from her personal account. It is not recorded on the gym's books. Which one?", "x": "Business entity assumption: the business is separate from its owner.", "a": 0, "o": ["Business entity assumption", "Full disclosure principle", "Going concern assumption", "Measurement (cost) principle"]}, {"t": "concept", "p": "Lakeview Lawn Care finishes a job on December 28 and bills the customer on January 5. The revenue goes on December's statements. Which principle?", "x": "The work was done in December, so the revenue was earned in December. When the bill goes out does not matter.", "a": 0, "o": ["Revenue recognition principle", "Matching principle", "Time period assumption", "Going concern assumption"]}, {"t": "concept", "p": "Lakeview Lawn Care records the fuel used on March jobs as a March expense, next to the March revenue. Which principle?", "x": "The fuel helped earn March's revenue, so its cost belongs in March.", "a": 0, "o": ["Matching principle", "Revenue recognition principle", "Measurement (cost) principle", "Full disclosure principle"]}, {"t": "concept", "p": "Lakeview Lawn Care paid $14,000 for a mower three years ago. A dealer says it is worth $9,500 today. It stays on the books at cost. Which principle?", "x": "Measurement (cost) principle: record and keep assets at their original cost.", "a": 0, "o": ["Measurement (cost) principle", "Going concern assumption", "Full disclosure principle", "Time period assumption"]}, {"t": "concept", "p": "The owner of Lakeview Lawn Care buys a TV for his home with his own money. Nothing is recorded by the business. Which one?", "x": "Business entity: only the business's own transactions go on its books.", "a": 0, "o": ["Business entity assumption", "Matching principle", "Full disclosure principle", "Going concern assumption"]}, {"t": "concept", "p": "Which user of accounting information is an INTERNAL user?", "x": "Internal users run the business. Lenders, shareholders and governments are outside it.", "a": 0, "o": ["The company's managers", "A bank deciding on a loan", "Shareholders", "The government (IRS)"]}, {"t": "concept", "p": "Lenders and shareholders mainly rely on which branch of accounting?", "x": "External users depend on the published financial statements. That is financial accounting.", "a": 0, "o": ["Financial accounting", "Managerial accounting", "Tax accounting only", "Internal auditing"]}, {"t": "concept", "p": "Managers and budget officers mainly rely on which branch of accounting?", "x": "Internal users need detailed reports to run the business day to day. That is managerial accounting.", "a": 0, "o": ["Managerial accounting", "Financial accounting", "External auditing", "Government accounting"]}, {"t": "concept", "p": "Accounts Payable is a(n):", "x": "Payable means the business owes someone. That is a creditor's claim, a liability.", "a": 0, "o": ["Liability", "Asset", "Equity account", "Revenue"]}, {"t": "concept", "p": "Accounts Receivable is a(n):", "x": "Receivable means someone owes the business. It is a resource the business will collect.", "a": 0, "o": ["Asset", "Liability", "Revenue", "Equity account"]}, {"t": "concept", "p": "How do dividends fit into the accounting equation?", "x": "Dividends are paid to the owners. They reduce equity directly and never appear on the income statement.", "a": 0, "o": ["They lower equity, but they are not an expense", "They are an expense that lowers net income", "They are a liability", "They raise equity"]}, {"t": "concept", "p": "Which list has ONLY things that raise equity?", "x": "Equity = Contributed capital − Dividends + Revenues − Expenses.", "a": 0, "o": ["Owner investments (common stock) and revenues", "Revenues and dividends", "Owner investments and expenses", "Revenues and liabilities"]}, {"t": "concept", "p": "Which statement do you prepare FIRST?", "x": "You need net income from the income statement before you can finish the statement of retained earnings.", "a": 0, "o": ["Income statement", "Statement of retained earnings", "Balance sheet", "It doesn't matter"]}, {"t": "concept", "p": "Net income from the income statement goes next to which statement?", "x": "Beginning retained earnings + net income − dividends = ending retained earnings.", "a": 0, "o": ["Statement of retained earnings", "Balance sheet", "It is not used again", "Back to the income statement"]}, {"t": "concept", "p": "Ending retained earnings from the statement of retained earnings goes next to which statement?", "x": "Retained earnings is part of equity on the balance sheet. That link is what ties the statements together.", "a": 0, "o": ["Balance sheet", "Income statement", "Statement of retained earnings for the next month only", "It is not used again"]}, {"t": "concept", "p": "Which item appears on the balance sheet?", "x": "Supplies are an asset. Revenues and expenses go on the income statement; dividends go on the statement of retained earnings.", "a": 0, "o": ["Supplies", "Service Revenue", "Salaries Expense", "Dividends"]}, {"t": "concept", "p": "Which statement shows what a company owns and owes on one specific date?", "x": "The balance sheet is a snapshot: assets, liabilities and equity at a point in time.", "a": 0, "o": ["Balance sheet", "Income statement", "Statement of retained earnings", "None of them"]}, {"t": "concept", "p": "What does return on assets (ROA) tell you?", "x": "ROA = Net income ÷ Average total assets. A higher ROA means the assets were used more profitably.", "a": 0, "o": ["How much profit a company earns for the assets it has", "How much cash a company has", "How much a company owes", "How fast a company pays its bills"]}, {"t": "equation", "p": "What is total equity?", "x": "Equity = Assets − Liabilities = $90,000 − $35,000 = $55,000.", "a": 0, "o": [55000, 125000, 35000, 65000], "d": [["Total assets", 90000], ["Total liabilities", 35000]]}, {"t": "equation", "p": "What are total assets?", "x": "Assets = Liabilities + Equity = $42,000 + $78,000 = $120,000.", "a": 0, "o": [120000, 36000, 78000, 110000], "d": [["Total liabilities", 42000], ["Total equity", 78000]]}, {"t": "equation", "p": "What are total liabilities?", "x": "Liabilities = Assets − Equity = $150,000 − $96,500 = $53,500.", "a": 0, "o": [53500, 246500, 63500, 96500], "d": [["Total assets", 150000], ["Total equity", 96500]]}, {"t": "equation", "p": "During the year, assets went up $15,000 and liabilities went down $5,000. What is equity at the END of the year?", "x": "Ending assets $75,000 − ending liabilities $15,000 = $60,000.", "a": 0, "o": [60000, 50000, 40000, 70000], "d": [["Assets at the start of the year", 60000], ["Liabilities at the start of the year", 20000]]}, {"t": "equation", "p": "What is total equity?", "x": "Equity = Common stock − Dividends + Revenues − Expenses = $30,000 − $4,000 + $52,000 − $37,000 = $41,000.", "a": 0, "o": [41000, 49000, 45000, 11000], "d": [["Common stock", 30000], ["Dividends", 4000], ["Revenues", 52000], ["Expenses", 37000]]}, {"t": "equation", "p": "Liabilities are exactly one-third of total assets. Equity is $48,000. What are total assets?", "x": "If liabilities are 1/3 of assets, equity is the other 2/3. $48,000 ÷ 2/3 = $72,000. Check: liabilities $24,000 is 1/3 of $72,000.", "a": 0, "o": [72000, 64000, 144000, 96000]}, {"t": "equation", "p": "A new business issues $20,000 of stock for cash, buys $8,000 of equipment on account, then pays $3,000 of that account. What are total assets now?", "x": "Cash $20,000 − $3,000 = $17,000, plus equipment $8,000 = $25,000.", "a": 0, "o": [25000, 28000, 17000, 20000]}, {"t": "equation", "p": "Same business: $20,000 of stock for cash, $8,000 of equipment on account, then $3,000 paid on the account. What are total liabilities now?", "x": "Accounts Payable started at $8,000 and $3,000 was paid, leaving $5,000.", "a": 0, "o": [5000, 8000, 11000, 3000]}, {"t": "equation", "p": "What is ending equity?", "x": "$40,000 + $10,000 new stock + $12,000 net income − $5,000 dividends = $57,000.", "a": 0, "o": [57000, 67000, 47000, 62000], "d": [["Equity at the start of the year", 40000], ["Stock issued during the year", 10000], ["Net income", 12000], ["Dividends", 5000]]}, {"t": "equation", "p": "During the year a company's assets went up $25,000 and its liabilities went up $9,000. What happened to equity?", "x": "Change in assets = change in liabilities + change in equity. $25,000 = $9,000 + $16,000.", "a": 0, "o": ["Increased $16,000", "Increased $34,000", "Decreased $16,000", "Increased $9,000"]}, {"t": "equation", "p": "During the year, liabilities went up $7,000 and equity went down $2,000. What are total assets at the END of the year?", "x": "Start: liabilities $35,000, equity $50,000. End: $42,000 + $48,000 = $90,000.", "a": 0, "o": [90000, 80000, 94000, 85000], "d": [["Total assets at the start", 85000], ["Total equity at the start", 50000]]}, {"t": "equation", "p": "What is net income?", "x": "Net income = Revenues − Expenses = $64,000 − $47,500 = $16,500.", "a": 0, "o": [16500, 111500, 18500, 64000], "d": [["Revenues", 64000], ["Expenses", 47500]]}, {"t": "equation", "p": "No new stock was issued this year. What was net income?", "x": "Ending = Beginning + Net income − Dividends, so $70,000 = $55,000 + NI − $6,000. NI = $21,000.", "a": 0, "o": [21000, 15000, 9000, 6000], "d": [["Equity at the start of the year", 55000], ["Equity at the end of the year", 70000], ["Dividends paid", 6000]]}, {"t": "equation", "p": "What was net income?", "x": "$70,000 = $55,000 + $8,000 stock + NI − $6,000 dividends, so NI = $13,000.", "a": 0, "o": [13000, 21000, 1000, 15000], "d": [["Equity at the start of the year", 55000], ["Equity at the end of the year", 70000], ["Stock issued during the year", 8000], ["Dividends paid", 6000]]}, {"t": "equation", "p": "The company borrows $12,000 from the bank. What is total equity after the loan?", "x": "Borrowing raises assets and liabilities by $12,000 each. Equity stays at $40,000 − $10,000 = $30,000.", "a": 0, "o": [30000, 42000, 22000, 52000], "d": [["Total assets before the loan", 40000], ["Total liabilities before the loan", 10000]]}, {"t": "equation", "p": "What is the balance in Retained Earnings?", "x": "Total equity = $200,000 − $80,000 = $120,000. Take out common stock $70,000: retained earnings = $50,000.", "a": 0, "o": [50000, 120000, 10000, 150000], "d": [["Total assets", 200000], ["Total liabilities", 80000], ["Common stock", 70000]]}, {"t": "equation", "p": "The company pays $4,000 on its accounts payable, then pays a $1,500 dividend. What is total equity now?", "x": "Paying a bill does not change equity. The dividend does: $32,000 − $1,500 = $30,500.", "a": 0, "o": [30500, 26500, 32000, 28000], "d": [["Total assets", 50000], ["Total liabilities", 18000]]}, {"t": "equation", "p": "The company earns $6,000 of revenue on account, then pays a $2,500 expense in cash. What are total assets now?", "x": "Accounts Receivable +$6,000, Cash −$2,500: $50,000 + $6,000 − $2,500 = $53,500.", "a": 0, "o": [53500, 58500, 56000, 47500], "d": [["Total assets before", 50000]]}, {"t": "stmt", "p": "Lakeview Lawn Care, December. What is net income?", "x": "$41,200 − ($18,600 + $6,000 + $2,100) = $14,500. Dividends are not an expense, so they stay off the income statement.", "a": 0, "o": [14500, 11500, 20500, 22600], "d": [["Service Revenue", 41200], ["Salaries Expense", 18600], ["Rent Expense", 6000], ["Utilities Expense", 2100], ["Dividends", 3000]]}, {"t": "stmt", "p": "Lakeview Lawn Care: net income is $14,500. What is ending retained earnings?", "x": "$6,500 + $14,500 − $3,000 = $18,000.", "a": 0, "o": [18000, 21000, 11500, 24000], "d": [["Retained earnings, January 1", 6500], ["Net income", 14500], ["Dividends", 3000]]}, {"t": "stmt", "p": "Lakeview Lawn Care, December 31. What are total assets?", "x": "$21,400 + $3,100 + $1,200 + $22,000 = $47,700. Dividends and payables are not assets.", "a": 0, "o": [47700, 44600, 50700, 25700], "d": [["Cash", 21400], ["Accounts Receivable", 3100], ["Supplies", 1200], ["Equipment", 22000], ["Accounts Payable", 4700], ["Dividends", 3000]]}, {"t": "stmt", "p": "Lakeview Lawn Care, December 31. Ending retained earnings is $18,000. What is total equity?", "x": "Common stock $15,000 + retained earnings $18,000 = $33,000.", "a": 0, "o": [33000, 18000, 15000, 47700], "d": [["Accounts Payable", 4700], ["Notes Payable", 10000], ["Common Stock", 15000], ["Retained earnings, December 31", 18000]]}, {"t": "stmt", "p": "Lakeview Lawn Care, December 31. Ending retained earnings is $18,000. What are total liabilities and equity?", "x": "$4,700 + $10,000 + $15,000 + $18,000 = $47,700. It matches total assets, so the balance sheet balances.", "a": 0, "o": [47700, 33000, 37700, 50700], "d": [["Accounts Payable", 4700], ["Notes Payable", 10000], ["Common Stock", 15000], ["Retained earnings, December 31", 18000]]}, {"t": "stmt", "p": "Lakeview Lawn Care. What is return on assets?", "x": "Average total assets = ($42,300 + $47,700) ÷ 2 = $45,000. ROA = $14,500 ÷ $45,000 = 32.2%.", "a": 0, "o": ["32.2%", "30.4%", "34.3%", "40.0%"], "d": [["Net income", 14500], ["Total assets, January 1", 42300], ["Total assets, December 31", 47700]]}, {"t": "stmt", "p": "Ridge Climbing Gym, for the year. What is net income?", "x": "$58,000 − $21,500 − $12,000 − $3,400 = $21,100. The $5,000 of dividends does not go on the income statement.", "a": 0, "o": [21100, 16100, 24500, 36500], "d": [["Membership Revenue", 58000], ["Wages Expense", 21500], ["Rent Expense", 12000], ["Utilities Expense", 3400], ["Dividends", 5000]]}, {"t": "stmt", "p": "Ridge Climbing Gym: net income is $21,100. What is ending retained earnings?", "x": "$9,800 + $21,100 − $5,000 = $25,900.", "a": 0, "o": [25900, 30900, 35900, 16100], "d": [["Retained earnings, January 1", 9800], ["Net income", 21100], ["Dividends", 5000]]}, {"t": "stmt", "p": "Ridge Climbing Gym, December 31. Ending retained earnings is $25,900. What are total assets?", "x": "Assets = Liabilities + Equity = $14,300 + $20,000 + $25,900 = $60,200.", "a": 0, "o": [60200, 45900, 40200, 65200], "d": [["Total liabilities", 14300], ["Common Stock", 20000], ["Retained earnings, December 31", 25900]]}, {"t": "stmt", "p": "A new food truck had a slow first year. What is ending retained earnings?", "x": "Net loss = $19,000 − $23,500 = −$4,500. $12,000 − $4,500 − $1,000 = $6,500.", "a": 0, "o": [6500, 15500, 8500, 11000], "d": [["Revenues", 19000], ["Expenses", 23500], ["Retained earnings, January 1", 12000], ["Dividends", 1000]]}, {"t": "stmt", "p": "What is return on assets?", "x": "Average total assets = ($70,000 + $80,000) ÷ 2 = $75,000. ROA = $9,000 ÷ $75,000 = 12.0%.", "a": 0, "o": ["12.0%", "11.2%", "12.9%", "8.9%"], "d": [["Net income", 9000], ["Total assets, beginning of year", 70000], ["Total assets, end of year", 80000]]}, {"t": "stmt", "p": "Company A earned $30,000 on average total assets of $250,000. Company B earned $18,000 on average total assets of $120,000. Which used its assets better?", "x": "ROA: A = $30,000 ÷ $250,000 = 12.0%. B = $18,000 ÷ $120,000 = 15.0%. B earned more for each dollar of assets.", "a": 0, "o": ["Company B (15.0% vs 12.0%)", "Company A (12.0% vs 15.0%)", "Company A, because it earned more", "They are the same"]}, {"t": "stmt", "p": "What is the balance in Retained Earnings on the balance sheet?", "x": "$64,000 − $6,500 − $12,000 − $25,000 = $20,500.", "a": 0, "o": [20500, 45500, 39000, 32500], "d": [["Total assets", 64000], ["Accounts Payable", 6500], ["Notes Payable", 12000], ["Common Stock", 25000]]}, {"t": "stmt", "p": "What was total revenue?", "x": "Revenue − Expenses = Net income, so Revenue = $11,000 + $27,400 = $38,400.", "a": 0, "o": [38400, 16400, 27400, 11000], "d": [["Net income", 11000], ["Total expenses", 27400]]}, {"t": "stmt", "p": "What was net income?", "x": "$22,000 + NI − $4,000 = $30,000, so NI = $12,000.", "a": 0, "o": [12000, 8000, 4000, 34000], "d": [["Retained earnings, January 1", 22000], ["Retained earnings, December 31", 30000], ["Dividends", 4000]]}, {"t": "stmt", "p": "Bright Path Tutoring, for the month. What is net income?", "x": "$26,400 − $9,800 − $1,150 − $640 = $14,810. Dividends stay off the income statement.", "a": 0, "o": [14810, 12810, 16600, 15960], "d": [["Tutoring Revenue", 26400], ["Wages Expense", 9800], ["Advertising Expense", 1150], ["Utilities Expense", 640], ["Dividends", 2000]]}, {"t": "stmt", "p": "No stock was issued this year. What are total assets at the END of the year?", "x": "Equity changed by $7,000 − $2,000 = $5,000. Liabilities changed by $3,000. Assets: $48,000 + $5,000 + $3,000 = $56,000.", "a": 0, "o": [56000, 60000, 53000, 58000], "d": [["Total assets, beginning of year", 48000], ["Net income", 7000], ["Dividends", 2000], ["Increase in liabilities", 3000]]}, {"t": "stmt", "p": "What is return on assets?", "x": "ROA = $14,400 ÷ $160,000 = 9.0%.", "a": 0, "o": ["9.0%", "11.1%", "1.1%", "90.0%"], "d": [["Net income", 14400], ["Average total assets", 160000]]}];
+const ROUNDS={"effect": {"n": 1, "name": "Ripple Effect", "pts": 100, "secs": 15, "desc": "Read the transaction. Does it increase, decrease, or have no effect on the item asked about?", "tag": "Ripple Effect"}, "concept": {"n": 2, "name": "Name That Principle", "pts": 100, "secs": 20, "desc": "GAAP principles and assumptions, users of accounting, classifying accounts, and how the statements connect.", "tag": "Name That Principle"}, "equation": {"n": 3, "name": "Balance It", "pts": 200, "secs": 30, "desc": "Assets = Liabilities + Equity. Solve for the missing piece. Calculators out.", "tag": "Balance It"}, "stmt": {"n": 4, "name": "Build the Statements", "pts": 200, "secs": 45, "desc": "Net income, ending retained earnings, the balance sheet, and return on assets.", "tag": "Build the Statements"}};
+const FULL=["effect", "concept", "equation", "stmt"],QUICK=["effect", "stmt"];
+const TEAMS=[["Team 1","#C1102F"],["Team 2","#1F5FAD"],["Team 3","#23763A"],["Team 4","#9A6B00"],["Team 5","#6A3FA0"],["Team 6","#00737D"],["Team 7","#C2531A"],["Team 8","#46505C"],["Team 9","#8A3B5C"]];
+const STEAL=5,MISS=100,STEAL_MISS=200,BLITZ=180;
+const stealPts=t=>ROUNDS[t].pts*2;
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const money=n=>"$"+(Number.isInteger(n)?n.toLocaleString("en-US"):n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const count=t=>BANK.filter(q=>q.t===t).length;
+
+let soundOn=true,actx=null;
+function beep(f,d,type="sine",v=.08){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(actx.destination);const t=actx.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const sGood=()=>{beep(660,.12);setTimeout(()=>beep(990,.18),110)};
+const sBad=()=>beep(180,.35,"square",.05);
+const sTick=()=>beep(880,.06,"sine",.05);
+const sTick2=()=>beep(520,.05,"sine",.04);
+
+// Build a playable copy of a question with options in display order
+function inst(q){
+  const c={...q};
+  if(q.f){c.opts=q.f.map((o,i)=>({v:o,ok:i===q.a}));}
+  else{c.opts=shuffle(q.o.map((o,i)=>({v:o,ok:i===q.a})));}
+  return c;
+}
+function optHTML(v,raw){
+  if(v&&v.je)return `<span class="je">${v.je.map(([a,n,sd])=>`<span class="${sd==="c"?"cr":""}">${esc(a)}</span><span class="amt">${money(n)}</span>`).join("")}</span>`;
+  if(typeof v==="number")return money(v);
+  return esc(v);
+}
+function optText(v){if(v&&v.je)return v.je.map(([a,n,sd])=>`${sd==="c"?"Cr":"Dr"} ${a} ${money(n)}`).join(", ");if(typeof v==="number")return money(v);return v}
+
+/* ---------- Setup ---------- */
+const cfg={mode:"teams",n:6,pick:"random",time:"auto",len:4,per:1};
+function segInit(id,key,parse){
+  $(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;cfg[key]=parse(b.dataset.v);[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));refreshSetup()});
+}
+(function(){
+  const s=$("segTeams");for(let i=2;i<=9;i++){const b=document.createElement("button");b.dataset.v=i;b.textContent=i;b.setAttribute("aria-pressed",i===cfg.n);s.appendChild(b)}
+  segInit("segTeams","n",Number);segInit("segPick","pick",String);segInit("segTime","time",v=>v==="auto"?"auto":Number(v));
+  segInit("segLen","len",Number);segInit("segPer","per",Number);
+  document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{cfg.mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));refreshSetup()}));
+  refreshSetup();
+})();
+function roundTypes(){return cfg.len===4?FULL:QUICK}
+function maxPer(){const lim=Math.min(...roundTypes().map(count));return Math.floor(lim/cfg.n)}
+function refreshSetup(){
+  const team=cfg.mode==="teams";$("teamOpts").hidden=!team;$("soloOpts").hidden=team;
+  $("teamChips").innerHTML=TEAMS.slice(0,cfg.n).map(([n,c])=>`<span class="chip" style="background:${c}">${n}</span>`).join("");
+  const two=$("segPer").children[1];two.disabled=maxPer()<2;
+  if(two.disabled&&cfg.per===2){cfg.per=1;[...$("segPer").children].forEach((x,i)=>x.setAttribute("aria-pressed",i===0))}
+  const qs=cfg.n*cfg.per*roundTypes().length;
+  $("lenNote").textContent=`${qs} questions total (${cfg.per*roundTypes().length} per team).`+(two.disabled?" 2 per team is available with "+Math.floor(Math.min(...roundTypes().map(count))/2)+" or fewer teams.":"");
+  $("soloNote").textContent=cfg.mode==="practice"?`All ${BANK.length} questions, mixed from every round. No clock. Read the explanation after each one.`:`3 minutes on the clock. Rounds 1 and 2 questions are worth 100, Rounds 3 and 4 are worth 200. Wrong answers cost nothing but time.`;
+}
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").setAttribute("aria-pressed",soundOn);$("sound").textContent=soundOn?"Sound on":"Sound off"});
+
+/* ---------- Clock ---------- */
+const CK={id:null,end:0,left:0,paused:false,el:null,cb:null,last:-1};
+function stopClock(){clearInterval(CK.id);CK.id=null;CK.paused=false;if(CK.el){CK.el.classList.remove("paused")}}
+function startClock(secs,el,cls,cb){
+  stopClock();CK.el=el;CK.cb=cb;CK.end=performance.now()+secs*1000;CK.last=-1;
+  el.hidden=false;el.className="clock"+(cls?" "+cls:"");
+  const draw=()=>{const left=Math.max(0,(CK.end-performance.now())/1000);CK.left=left;const c=Math.ceil(left);
+    el.textContent=c;el.classList.toggle("urgent",left<=3&&left>0);
+    if(c!==CK.last){if(c<=3&&c>0)sTick();CK.last=c}return left};
+  draw();
+  CK.id=setInterval(()=>{if(CK.paused)return;if(draw()<=0){stopClock();cb()}},100);
+}
+function togglePause(){
+  if(!CK.id)return;CK.paused=!CK.paused;
+  if(CK.paused){CK.left=Math.max(0,(CK.end-performance.now())/1000);CK.el.classList.add("paused");$("pauseBtn").textContent="Resume (P)"}
+  else{CK.end=performance.now()+CK.left*1000;CK.el.classList.remove("paused");$("pauseBtn").textContent="Pause (P)"}
+}
+
+
+/* ---------- Classroom fit ---------- */
+const ROOT=document.documentElement;
+function setPlaying(on){document.body.classList.toggle("playing",on);if(!on)ROOT.style.removeProperty("--k")}
+function fits(){return ROOT.scrollHeight<=window.innerHeight+1&&ROOT.scrollWidth<=window.innerWidth+1}
+function fitPlay(){
+  if(!document.body.classList.contains("playing")||$("qBox").hidden||!S.q)return;
+  const e=$("explain"),nb=$("nextBtn"),eH=e.hidden,eHTML=e.innerHTML,eCls=e.className,nbH=nb.hidden;
+  const ans=S.q.opts.find(o=>o.ok);
+  e.hidden=false;e.className="explain miss";e.innerHTML=`<b>Answer: ${esc(optText(ans.v))}</b>${esc(S.q.x)}`;nb.hidden=false;
+  let lo=.55,hi=2.6;
+  for(let i=0;i<12;i++){const m=(lo+hi)/2;ROOT.style.setProperty("--k",m.toFixed(3));if(fits())lo=m;else hi=m}
+  ROOT.style.setProperty("--k",lo.toFixed(3));
+  e.hidden=eH;e.innerHTML=eHTML;e.className=eCls;nb.hidden=nbH;
+}
+let fitT=null;window.addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(fitPlay,120)});
+/* ---------- Game state ---------- */
+let S={};
+function show(which){["introBox","qBox","endBox"].forEach(k=>$(k).hidden=k!==which)}
+$("start").addEventListener("click",startTeams);
+$("startSolo").addEventListener("click",startSolo);
+$("home").addEventListener("click",()=>{if(S.mode&&S.phase!=="end"&&!confirm("Leave this game and go back to setup?"))return;toSetup()});
+function toSetup(){setPlaying(false);stopClock();clearInterval(S.blitzId);S.gen=(S.gen||0)+1;S={};$("play").hidden=true;$("setup").hidden=false;$("home").hidden=true;window.scrollTo(0,0)}
+
+function startTeams(){
+  const types=roundTypes();
+  S={mode:"teams",gen:0,teams:TEAMS.slice(0,cfg.n).map(([name,color])=>({name,color,score:0})),rounds:[],ri:0,qi:0,steals:Array(cfg.n).fill(0)};
+  for(const t of types){
+    const n=cfg.n*cfg.per;
+    const qs=shuffle(BANK.filter(q=>q.t===t)).slice(0,n).map(inst);
+    let order=[];for(let k=0;k<cfg.per;k++){const base=[...Array(cfg.n).keys()];order.push(...(cfg.pick==="random"?shuffle(base):base))}
+    S.rounds.push({type:t,qs,order});
+  }
+  setPlaying(true);
+  $("setup").hidden=true;$("play").hidden=false;$("home").hidden=false;$("board").hidden=false;$("soloBar").hidden=true;
+  $("editBtn").hidden=false;
+  renderBoard();roundIntro();
+}
+function renderBoard(hi){
+  const b=$("board");
+  b.innerHTML=S.teams.map((t,i)=>{let c="team";
+    const lit=hi!==undefined?hi===i:(S.phase==="steal"?S.stealer===i:(S.phase==="turn"&&S.turn===i));
+    if(lit)c+=" on";
+    if(S.phase==="steal"&&i===S.turn)c+=" out";
+    return `<div class="${c}" style="--c:${t.color}"><div class="n">${t.name}</div><div class="s">${t.score}</div><div class="adj"><button data-i="${i}" data-d="-100" aria-label="Minus 100 for ${t.name}">−</button><button data-i="${i}" data-d="100" aria-label="Plus 100 for ${t.name}">+</button></div></div>`}).join("");
+}
+$("board").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;S.teams[+b.dataset.i].score+=+b.dataset.d;renderBoard()});
+$("editBtn").addEventListener("click",()=>{const on=$("board").classList.toggle("editing");$("editBtn").textContent=on?"Done adjusting":"Adjust scores"});
+
+function secsFor(type){return cfg.time==="auto"?ROUNDS[type].secs:cfg.time}
+function roundIntro(){
+  stopClock();S.phase="intro";renderBoard();
+  const r=S.rounds[S.ri],R=ROUNDS[r.type],secs=secsFor(r.type);
+  $("introBox").innerHTML=`<div class="r">Round ${S.ri+1} of ${S.rounds.length}</div><h2>${R.name}</h2><p>${R.desc}</p>
+   <div class="facts"><span class="tag pts">${R.pts} points</span><span class="tag">${secs?secs+" seconds":"No clock"}</span><span class="tag">Miss −100</span><span class="tag">Steal +${R.pts*2} / −200</span><span class="tag">${r.qs.length} questions</span></div>
+   <button class="btn main" id="goRound">Start round</button><div class="hint" style="text-align:center">Space to start</div>`;
+  show("introBox");$("goRound").focus({preventScroll:true});
+  $("goRound").addEventListener("click",()=>{S.qi=0;nextQuestion()});
+}
+function nextQuestion(){
+  const r=S.rounds[S.ri];
+  if(S.qi>=r.qs.length){S.ri++;if(S.ri>=S.rounds.length)return endTeams();return roundIntro()}
+  S.q=r.qs[S.qi];S.turn=r.order[S.qi];S.stealer=-1;S.wrong=-1;
+  renderQuestion();
+  const t=S.teams[S.turn],gen=++S.gen;
+  if(cfg.pick==="random"){
+    S.phase="picking";lockOpts(true);setTurn("Picking a team...",t.color);
+    spin([...Array(S.teams.length).keys()],S.turn,gen,()=>beginTurn());
+  }else beginTurn();
+}
+function beginTurn(){
+  const t=S.teams[S.turn];S.phase="turn";renderBoard();lockOpts(false);sTick2();
+  setTurn(`${t.name}, your question`,t.color);
+  const secs=secsFor(S.q.t);
+  $("passBtn").hidden=false;$("pauseBtn").hidden=!secs;$("pauseBtn").textContent="Pause (P)";
+  if(secs)startClock(secs,$("clock"),"",()=>{if(S.phase==="turn"){sBad();firstMiss(-1,true)}});
+  else $("clock").hidden=true;
+}
+function setTurn(msg,color){$("turn").style.setProperty("--c",color);$("turnMsg").textContent=msg}
+function spin(cands,pick,gen,done){
+  const seq=[];const n=reduce||cands.length<2?0:16;
+  for(let k=0;k<n;k++){let r;do{r=cands[Math.floor(Math.random()*cands.length)]}while(seq.length&&r===seq[seq.length-1]);seq.push(r)}
+  if(seq.length&&seq[seq.length-1]===pick)seq.pop();seq.push(pick);let k=0;
+  (function step(){
+    if(gen!==S.gen)return;
+    renderBoard(seq[k]);sTick2();
+    if(k===seq.length-1){setTimeout(()=>{if(gen===S.gen)done()},reduce?0:420);return}
+    const d=55+Math.pow(k/seq.length,2.2)*280;k++;setTimeout(step,d);
+  })();
+}
+function renderQuestion(){
+  const q=S.q,R=ROUNDS[q.t];
+  show("qBox");
+  $("qTag").textContent=S.mode==="teams"?`Round ${S.ri+1}: ${R.tag}`:R.tag;
+  $("qPts").textContent=R.pts+" pts";
+  $("qCount").textContent=S.mode==="teams"?`Question ${S.qi+1} of ${S.rounds[S.ri].qs.length}`:"";
+  $("prompt").textContent=q.p;
+  $("qBox").classList.toggle("big",!!q.f);
+  const d=$("data");
+  if(q.d){d.hidden=false;const cell=([l,v])=>`<td>${esc(l)}</td><td class="v">${typeof v==="number"?money(v):esc(v)}</td>`;if(q.d.length>8){const h=Math.ceil(q.d.length/2);d.innerHTML=q.d.slice(0,h).map((r,i)=>`<tr>${cell(r)}<td class="sp"></td>${q.d[h+i]?cell(q.d[h+i]):"<td></td><td></td>"}</tr>`).join("")}else d.innerHTML=q.d.map(r=>`<tr>${cell(r)}</tr>`).join("")}else{d.hidden=true;d.innerHTML=""}
+  $("opts").classList.toggle("three",q.opts.length===3);$("opts").innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${optHTML(o.v)}</span></button>`).join("");
+  $("explain").hidden=true;$("nextBtn").hidden=true;$("passBtn").hidden=true;$("pauseBtn").hidden=true;$("clock").hidden=true;
+  $("turn").hidden=S.mode!=="teams";
+  $("hint").textContent=S.mode==="teams"?"Click the answer the team gives (or press A to D). P pauses the clock.":"Press A to D to answer.";
+  fitPlay();
+}
+function optBtns(){return [...$("opts").querySelectorAll(".opt")]}
+function lockOpts(l){optBtns().forEach(b=>{if(!b.classList.contains("wrong"))b.disabled=l})}
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;choose(+b.dataset.i)});
+function choose(i){
+  if(S.mode==="teams"){
+    if(S.phase==="turn"){
+      stopClock();
+      if(S.q.opts[i].ok){award(S.turn,ROUNDS[S.q.t].pts);finishQ(i,true,`${S.teams[S.turn].name} +${ROUNDS[S.q.t].pts}`)}
+      else{sBad();firstMiss(i,false)}
+    }else if(S.phase==="steal"){
+      stopClock();const t=S.teams[S.stealer];
+      if(S.q.opts[i].ok){award(S.stealer,stealPts(S.q.t));finishQ(i,true,`Stolen! ${t.name} +${stealPts(S.q.t)}`)}
+      else{sBad();award(S.stealer,-STEAL_MISS);optBtns()[i].classList.add("wrong");finishQ(-1,false,`No steal. ${t.name} −${STEAL_MISS}`)}
+    }
+  }else soloChoose(i);
+}
+function award(i,pts){S.teams[i].score+=pts;if(pts>0)sGood();renderBoard()}
+function firstMiss(i,timeout){
+  $("passBtn").hidden=true;$("pauseBtn").hidden=true;
+  if(i>=0){optBtns()[i].classList.add("wrong");optBtns()[i].disabled=true;S.wrong=i}
+  lockOpts(true);
+  S.teams[S.turn].score-=MISS;
+  S.phase="rolling";renderBoard();
+  const others=[...Array(S.teams.length).keys()].filter(x=>x!==S.turn);
+  // fair rotation: only teams with the fewest steal chances so far are eligible
+  const fewest=Math.min(...others.map(x=>S.steals[x]||0));
+  const pool=others.filter(x=>(S.steals[x]||0)===fewest);
+  const pick=pool[Math.floor(Math.random()*pool.length)];S.steals[pick]=(S.steals[pick]||0)+1;
+  setTurn(`${timeout?"Time's up":i<0?"No answer":"Missed"}. ${S.teams[S.turn].name} −${MISS}. Picking a team to steal...`,S.teams[S.turn].color);
+  $("clock").hidden=true;const gen=++S.gen;
+  spin(pool.length>1?pool:others,pick,gen,()=>{
+    S.stealer=pick;S.phase="steal";renderBoard();lockOpts(false);
+    const t=S.teams[pick];setTurn(`${t.name}, steal it! +${stealPts(S.q.t)} or −${STEAL_MISS}`,t.color);$("passBtn").hidden=false;
+    startClock(STEAL,$("clock"),"steal",()=>{if(S.phase==="steal"){sBad();award(S.stealer,-STEAL_MISS);finishQ(-1,false,`Time's up, no steal. ${t.name} −${STEAL_MISS}`)}});
+  });
+}
+$("passBtn").addEventListener("click",()=>{
+  if(S.phase==="turn"){stopClock();sBad();firstMiss(-1,false)}
+  else if(S.phase==="steal"){stopClock();sBad();const t=S.teams[S.stealer];award(S.stealer,-STEAL_MISS);finishQ(-1,false,`No steal. ${t.name} −${STEAL_MISS}`)}
+});
+$("pauseBtn").addEventListener("click",togglePause);
+function finishQ(picked,ok,msg){
+  stopClock();S.phase="done";$("passBtn").hidden=true;$("pauseBtn").hidden=true;$("clock").hidden=true;
+  const btns=optBtns();btns.forEach((b,k)=>{b.disabled=true;if(S.q.opts[k].ok)b.classList.add("right");else if(!b.classList.contains("wrong"))b.classList.add("dim")});
+  const who=S.phase==="done"&&S.stealer>=0?S.teams[S.stealer]:S.teams[S.turn];
+  setTurn(msg,ok?who.color:"#5C5C5C");renderBoard();
+  const ans=S.q.opts.find(o=>o.ok).v;
+  const e=$("explain");e.hidden=false;e.className="explain"+(ok?"":" miss");
+  e.innerHTML=`<b>${ok?"Correct":"Answer: "+esc(optText(ans))}</b>${esc(S.q.x)}`;
+  const last=S.qi===S.rounds[S.ri].qs.length-1;
+  $("nextBtn").hidden=false;$("nextBtn").textContent=last?(S.ri===S.rounds.length-1?"Final standings":"Next round"):"Next question";
+  $("nextBtn").focus({preventScroll:true});
+}
+$("nextBtn").addEventListener("click",()=>{
+  if(S.mode==="teams"){if(S.phase!=="done")return;S.qi++;nextQuestion()}
+  else if(S.mode==="practice"){S.idx++;soloNext()}
+});
+function endTeams(){
+  stopClock();S.phase="end";S.gen++;renderBoard();const gen=S.gen;
+  const ranked=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const place=t=>ranked.findIndex(x=>x.score===t.score)+1;
+  const top=ranked.filter(t=>t.score===ranked[0].score);
+  $("endBox").innerHTML=`<div class="r">Final standings</div><h2 id="winHead">And the results...</h2>
+   <ol class="stand">${ranked.map((t,k)=>`<li class="hide" data-k="${k}" style="--c:${t.color}"><span class="p">${place(t)}</span>${t.name}<span class="v">${t.score}</span></li>`).join("")}</ol>
+   <div class="bar2" style="justify-content:center"><button class="btn" id="revealNext">Reveal next (Space)</button><button class="btn main" id="again" hidden>Play again</button><button class="btn" id="toSet" hidden>Back to setup</button></div>`;
+  show("endBox");
+  const lis=[...$("endBox").querySelectorAll(".stand li")];
+  // reveal order: last place up. Places 6 and lower come in quickly; 5th to 1st wait for applause.
+  let k=lis.length-1,timer=null;
+  const done=()=>{$("winHead").textContent=top.length>1?"It's a tie!":top[0].name+" wins!";$("revealNext").hidden=true;$("again").hidden=false;$("toSet").hidden=false;sGood();setTimeout(()=>{if(gen===S.gen)sGood()},300)};
+  function next(){
+    if(gen!==S.gen||k<0)return;clearTimeout(timer);
+    const li=lis[k];li.classList.remove("hide");li.classList.add("pop");
+    if(k<5)beep(440+(5-k)*90,.2);
+    k--;
+    if(k<0){done();return}
+    const wait=k>=5?700:k===0?6500:4500;
+    timer=setTimeout(next,reduce?300:wait);
+  }
+  S.revealNext=next;
+  $("revealNext").addEventListener("click",next);
+  timer=setTimeout(next,reduce?300:1200);
+  $("again").addEventListener("click",startTeams);$("toSet").addEventListener("click",toSetup);
+}
+
+/* ---------- Solo: Practice and Blitz ---------- */
+function startSolo(){
+  S={mode:cfg.mode,gen:0,deck:shuffle(BANK.map(inst)),idx:0,score:0,right:0,seen:0};
+  setPlaying(true);
+  $("setup").hidden=true;$("play").hidden=false;$("home").hidden=false;$("board").hidden=true;$("soloBar").hidden=false;$("editBtn").hidden=true;
+  $("blitzClock").hidden=S.mode!=="blitz";
+  if(S.mode==="blitz"){S.end=performance.now()+BLITZ*1000;S.blitzId=setInterval(blitzTick,200);blitzTick()}
+  soloNext();
+}
+function blitzTick(){const left=Math.max(0,(S.end-performance.now())/1000);const m=Math.floor(Math.ceil(left)/60),s=Math.ceil(left)%60;
+  $("blitzClock").textContent=`${m}:${String(s).padStart(2,"0")}`;$("blitzClock").classList.toggle("urgent",left<=10&&left>0);
+  if(left<=0){clearInterval(S.blitzId);endSolo()}}
+function soloBar(){$("soloScore").textContent=`${S.score} pts`;$("soloProg").textContent=`${S.right} of ${S.seen} correct`+(S.mode==="practice"?` | Question ${Math.min(S.idx+1,S.deck.length)} of ${S.deck.length}`:"")}
+function soloNext(){
+  if(S.idx>=S.deck.length){if(S.mode==="blitz"){S.deck=shuffle(BANK.map(inst));S.idx=0}else return endSolo()}
+  S.q=S.deck[S.idx];S.phase="turn";renderQuestion();soloBar();
+}
+function soloChoose(i){
+  if(S.phase!=="turn")return;S.phase="done";S.seen++;
+  const ok=S.q.opts[i].ok,btns=optBtns();
+  btns.forEach((b,k)=>{b.disabled=true;if(S.q.opts[k].ok)b.classList.add("right");else if(k===i)b.classList.add("wrong");else b.classList.add("dim")});
+  if(ok){S.right++;S.score+=ROUNDS[S.q.t].pts;sGood()}else sBad();
+  soloBar();
+  if(S.mode==="practice"){
+    const ans=S.q.opts.find(o=>o.ok).v;const e=$("explain");e.hidden=false;e.className="explain"+(ok?"":" miss");
+    e.innerHTML=`<b>${ok?"Correct":"Answer: "+esc(optText(ans))}</b>${esc(S.q.x)}`;
+    $("nextBtn").hidden=false;$("nextBtn").textContent=S.idx===S.deck.length-1?"Finish":"Next question";$("nextBtn").focus({preventScroll:true});
+  }else{const gen=++S.gen;setTimeout(()=>{if(gen!==S.gen||S.mode!=="blitz")return;S.idx++;soloNext()},ok?700:1500)}
+}
+function endSolo(){
+  S.phase="end";S.gen++;clearInterval(S.blitzId);
+  const pct=S.seen?Math.round(S.right/S.seen*100):0;
+  $("endBox").innerHTML=`<div class="r">${S.mode==="blitz"?"Time!":"Practice complete"}</div><h2>${S.score} points</h2><p>${S.right} of ${S.seen} correct (${pct}%).</p>
+   <div class="bar2" style="justify-content:center"><button class="btn main" id="again">Play again</button><button class="btn" id="toSet">Back to setup</button></div>`;
+  show("endBox");$("again").addEventListener("click",startSolo);$("toSet").addEventListener("click",toSetup);
+}
+
+/* ---------- Keyboard ---------- */
+document.addEventListener("keydown",e=>{
+  if($("play").hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k===" "||k==="enter"){
+    if(e.target.tagName==="BUTTON"&&k==="enter")return;
+    e.preventDefault();
+    if(!$("introBox").hidden&&S.phase==="intro"){S.qi=0;nextQuestion();return}
+    if(S.phase==="end"&&S.revealNext&&!$("revealNext").hidden){S.revealNext();return}
+    if(!$("nextBtn").hidden)$("nextBtn").click();
+    return;
+  }
+  if(k==="p"){togglePause();return}
+  const idx="abcd".indexOf(k)>=0?"abcd".indexOf(k):"1234".indexOf(k);
+  if(idx>=0&&!$("qBox").hidden){const b=optBtns()[idx];if(b&&!b.disabled){e.preventDefault();choose(idx)}}
+});
+</script>
+<!-- Text size controls: scale the page content, remembered across pages -->
+<style id="tsz-css">
+#tsz{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;background:#111;color:#fff;border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.3);font:600 15px "Barlow",system-ui,sans-serif}
+#tsz button{background:transparent;border:0;color:#fff;font:inherit;cursor:pointer;border-radius:999px;min-width:40px;height:36px;padding:0 10px}
+#tsz button:hover{background:rgba(255,255,255,.15)}
+#tsz button:focus-visible{outline:3px solid #C1102F;outline-offset:1px}
+#tsz button:disabled{opacity:.35;cursor:default}
+#tsz .big{font-size:20px}
+#tsz .pct{min-width:58px;font-variant-numeric:tabular-nums}
+@media print{#tsz{display:none}}
+</style>
+<div id="tsz" role="group" aria-label="Text size">
+  <button type="button" data-d="-1" aria-label="Smaller text" title="Smaller text (-)">A−</button>
+  <button type="button" data-d="0" class="pct" aria-label="Reset text size" title="Reset text size (0)">100%</button>
+  <button type="button" data-d="1" class="big" aria-label="Bigger text" title="Bigger text (+)">A+</button>
+</div>
+<script>
+(function(){
+  var STEPS=[0.8,0.9,1,1.1,1.25,1.4,1.6,1.8,2],KEY="d214-text-size",box=document.getElementById("tsz");
+  var target=document.querySelector("main")||document.body;
+  var i=2;try{var v=parseFloat(localStorage.getItem(KEY));var j=STEPS.indexOf(v);if(j>=0)i=j}catch(e){}
+  function apply(){
+    var z=STEPS[i];target.style.zoom=z;
+    box.style.zoom=target===document.body?1/z:1;
+    box.children[1].textContent=Math.round(z*100)+"%";
+    box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
+    try{localStorage.setItem(KEY,z)}catch(e){}
+  }
+  function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+    if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
+  });
+  apply();
+})();
+</script>
+<button id="egBtn" type="button" hidden title="Skip the rest of the game and go to the final standings">End game now</button>
+<div id="egOv" hidden role="dialog" aria-modal="true" aria-labelledby="egT"><div class="egb"><h2 id="egT">End the game?</h2><p>End the game now and go to the final standings? Remaining questions will be skipped.</p><div class="egr"><button id="egNo" type="button">Cancel</button><button id="egYes" type="button">End game</button></div></div></div>
+<script>
+var EG={
+  active:function(){return !document.getElementById("play").hidden&&S&&S.mode==="teams"&&S.phase!=="end"},
+  end:function(){S.phase="end";try{lockOpts(true)}catch(e){}endTeams()}
+};
+(function(){
+  var b=document.getElementById("egBtn"),ov=document.getElementById("egOv"),yes=document.getElementById("egYes"),no=document.getElementById("egNo");
+  function upd(){var on=false;try{on=EG.active()}catch(e){}b.hidden=!on||!ov.hidden}
+  setInterval(upd,250);upd();
+  b.addEventListener("click",function(){if(!EG.active())return;ov.hidden=false;b.hidden=true;no.focus()});
+  function close(){ov.hidden=true;upd()}
+  no.addEventListener("click",close);
+  ov.addEventListener("click",function(e){if(e.target===ov)close()});
+  yes.addEventListener("click",function(){ov.hidden=true;if(EG.active())EG.end();upd()});
+  window.addEventListener("keydown",function(e){if(ov.hidden)return;e.stopImmediatePropagation();
+    if(e.key==="Escape"){e.preventDefault();close()}
+    else if((e.key===" "||e.key==="Enter")&&!(e.target&&e.target.tagName==="BUTTON"))e.preventDefault();},true);
+})();
+</script>
+</body>
+</html>
