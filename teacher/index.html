@@ -96,7 +96,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);lin
     <a class="card" href="/chapter-12/sort-it-out-host">
       <span class="chip">Chapter 12</span>
       <h2>Sort It Out</h2>
-      <p>A warmup or review race on iPads (one student each, or pairs). Everyone gets the same 32 cards in their own order. Round 1 (20 cards): Operating, Investing, Financing or Non-cash, traps included. Round 2 (12 cards): add or subtract from net income. 100 points a card, doubled at a 3-card streak and tripled at 6; wrong answers score nothing and show why. When time runs out the board shows the 5 most-missed cards for a quick reteach, then the Top 5 reveal. 5, 7 or 10 minutes.</p>
+      <p>Two modes. <b>Competition</b> works like Ratio Duel: everyone on their own iPad, Round 1 pairs are random, then winners play winners and losers play losers. Both students in a duel get the same cards in the same order: Operating, Investing, Financing or Non-cash, or add or subtract for the indirect method (49 cards, traps included). Most right answers wins; a tie goes to whoever got there first. An odd student out duels The House (the class median). 3 to 6 rounds of 45, 60 or 90 seconds, then the Top 5 reveal by record. <b>Solo practice</b> needs no code: students pick a deck, work at their own pace with streak points and the why on every miss, then replay their misses.</p>
       <div class="stu">Students go to <b>Sort It Out</b> on the site <span class="go">Host →</span></div>
     </a>
     <a class="card" href="/chapter-12/showdown-host">
@@ -332,31 +332,33 @@ const HOW = [
    need:["Calculators.","Watch the reveal table: if most teams miss a line, reteach it for 30 seconds before moving on (usually a liability)."],
    tip:"The rounds in order: depreciation (add $14,000), A/R up (subtract $9,000), inventory down (add $6,500), A/P up (add $5,500), Cash (no adjustment), prepaid insurance up (subtract $1,200), wages payable down (subtract $1,500), gain on sale (subtract $3,000). Double Down: $83,300."},
  { id:"sortitout", name:"Sort It Out", unit:"Chapter 12", href:"/chapter-12/sort-it-out-host",
-   who:"Every student on their own iPad, or pairs sharing one.", go:"/chapter-12/sort-it-out",
+   who:"Every student on their own iPad. Solo practice: /chapter-12/sort-it-out-practice (no code).", go:"/chapter-12/sort-it-out",
    learn:[
     "Classifying cash flows as operating, investing, financing or non-cash.",
     "The traps: interest paid, interest received and dividends received are operating; dividends paid are financing.",
     "Which direction each indirect-method adjustment goes, including gains and losses on sales."
    ],
    tell:[
-    "32 cards, everyone in a different order. Round 1: which section? Round 2: add or subtract from net income?",
-    "Each right answer is 100 points. 3 in a row doubles it, 6 in a row triples it.",
-    "A wrong answer scores nothing and shows you why for a couple of seconds. Nothing is ever taken away."
+    "You'll duel one classmate at a time. You both get the same cards in the same order: which section, or add or subtract from net income.",
+    "Most right answers wins. If you tie, whoever got there first wins.",
+    "A miss shows the answer and why for a few seconds, so accuracy beats guessing.",
+    "Round 1 is random. After that, winners play winners and losers play losers.",
+    "Want to warm up first? Open Solo practice on the site. No code needed."
    ],
    strat:[
-    "Streaks matter more than speed. A careful 6-card streak is worth 300 a card.",
+    "A miss costs you a few seconds while the answer shows. Read carefully, then tap.",
     "Investing = long-term assets. Financing = owners and lenders. Everything else that uses cash is usually operating.",
     "Read the why on every miss. The same idea comes back."
    ],
    steps:[
-    "Open Sort It Out, pick the race length (7 minutes is a good default), and click <b>Create game</b>.",
-    "Students go to <code>/chapter-12/sort-it-out</code> (or scan the QR) and type the code and their name.",
-    "Click <b>Start the race</b>. Every iPad counts down 5 seconds together. The board shows a live leaderboard.",
-    "When time runs out (or everyone finishes) the board shows the 5 most-missed cards. Reteach them.",
-    "Click <b>Final standings</b> for the 5th to 1st reveal."
+    "Open Sort It Out, pick the rounds (5 is a good default) and seconds per duel (60), and click <b>Create game</b>.",
+    "Students go to <code>/chapter-12/sort-it-out</code> (or scan the QR) and type the code and their name. Tap × on any duplicate.",
+    "Click <b>Pair Round 1</b>. The board shows every table. Students sit across from their opponent, then click <b>Start the duel</b>. Every iPad counts down 5 seconds together.",
+    "Scores post on their own when time runs out. Click <b>Pair Round 2</b>: winners play winners, losers play losers, with no rematches when it can be avoided. Late arrivals start 0-0 next round.",
+    "After the last round click <b>Final standings</b> for the 5th to 1st reveal by record (then right answers, then strength of schedule). <b>Play one more round</b> adds a round."
    ],
-   need:["Nothing to print."],
-   tip:"Works as a 12-minute warmup on Day 2, before the Adjustment Auction. <b>+1 min</b> adds time; <b>Stop the race</b> ends it early."},
+   need:["Nothing to print. The four-sections one-pager is a good reference for Solo practice."],
+   tip:"<b>Solo practice</b> (<code>/chapter-12/sort-it-out-practice</code>) needs no teacher and no code: three decks (Which section?, Add or subtract?, Mixed), streak points, the why on every miss, a replay of missed cards, and a personal best saved on the iPad. Good for early finishers or homework."},
  { id:"showdown", name:"Operating Showdown", unit:"Chapter 12", href:"/chapter-12/showdown-host",
    who:"Every student on their own iPad.", go:"/chapter-12/showdown",
    learn:[
