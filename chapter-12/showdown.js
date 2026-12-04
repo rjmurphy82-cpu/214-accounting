@@ -4,7 +4,7 @@
    Every student answers on their own iPad. Right answers score up to
    1,000 points (faster = more, never below 500), plus a streak bonus of
    +100 per answer in a row (max +500). Wrong answers score 0.
-   After each question: answer counts and the why, then a leaderboard.
+   After each question: answer counts and the why, with the leaderboard beside it.
    Ends with the Top 5 reveal.
    Indirect method only (no direct method questions).
    ====================================================================== */
@@ -131,9 +131,8 @@ function hostRender(fresh) {
   if (st.phase === "lobby") { clearInterval(HT); return L.lobby({ how: `<b>Everyone on their own iPad.</b> Type your name. ${N} questions: faster right answers score more, and streaks earn a bonus.`, startLabel: "Start", unit: "player", units: "players", onStart: () => openQ(0) }) }
   if (st.phase === "q") return hostQ(fresh);
   clearInterval(HT);
-  if (!fresh && L.app().querySelector("#lb,#nx")) return;
-  if (st.phase === "reveal") return hostReveal();
-  return hostBoard();
+  if (!fresh && L.app().querySelector("#nx")) return;
+  return hostReveal(); // the answer and the leaderboard share one screen
 }
 function bar(k, st) {
   const ps = L.active(), n = answered(k).length;
@@ -162,24 +161,19 @@ function hostQ(fresh) {
   paint(); HT = setInterval(paint, 200);
 }
 function hostReveal() {
-  const st = L.H.state, k = st.k, q = qOf(st, k), ps = L.active();
+  const st = L.H.state, k = st.k, q = qOf(st, k), ps = L.active(), last = k + 1 >= N, rr = rows();
   const cnt = [0, 0, 0, 0]; ps.forEach(p => { const a = (p.a || {})[k]; if (a && a.t <= st.e + 600) cnt[a.c]++ });
   const max = Math.max(1, ...cnt), right = cnt[q.c];
   L.head(`Question ${k + 1} of ${N} · Answer`);
-  L.app().innerHTML = `<div class="kq"><div class="bigq center">${esc(q.q)}</div></div>
-    <div class="kbars">${cnt.map((n, i) => `<div class="kb"><div class="kbn osw">${n}${i === q.c ? " ✓" : ""}</div><div class="kbf k${i + 1}" style="height:${Math.round(n / max * 100)}%"></div><div class="kbs k${i + 1}">${SH[i]}</div></div>`).join("")}</div>
-    <div class="kgrid kbig shown">${q.a.map((t, i) => tile(i, t, i === q.c ? "yes" : "no")).join("")}</div>
-    <div class="okbox" style="font-size:1.3em"><b>${right} of ${ps.length} got it.</b> ${esc(q.w)}</div>
-    <div class="acts" style="justify-content:flex-end"><button class="btn sec" id="end">End game now</button><button class="btn" id="lb">Leaderboard ▶</button></div>`;
-  $("#lb").onclick = () => L.setState({ phase: "board" });
-  $("#end").onclick = () => L.endNow();
-}
-function hostBoard() {
-  const st = L.H.state, k = st.k, last = k + 1 >= N, rr = rows();
-  L.head(`Leaderboard after ${k + 1} of ${N}`);
-  L.app().innerHTML = `<div class="panel" style="max-width:1100px;margin:10px auto"><div class="kick">After question ${k + 1} of ${N}</div><h1 style="font-size:2.6em;margin-bottom:10px">Leaderboard</h1>
-    ${rr.slice(0, 5).map(t => `<div class="klead"><span class="r">${t.rank}</span><span class="n">${esc(t.name)}</span>${t.ok ? `<span class="g">+${comma(t.gain)}${t.streak > 2 ? ` · streak ${t.streak}` : ""}</span>` : `<span class="g"></span>`}<span class="s osw">${comma(t.score)}</span></div>`).join("") || `<p class="muted">No players yet.</p>`}
-    <div class="acts" style="justify-content:flex-end"><button class="btn sec" id="stand">All standings</button><button class="btn sec" id="end">End game now</button><button class="btn" id="nx">${last ? "Final standings ▶" : `Question ${k + 2} ▶`}</button></div></div>`;
+  L.app().innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start">
+    <div><div class="kq"><div class="bigq center">${esc(q.q)}</div></div>
+     <div class="kbars">${cnt.map((n, i) => `<div class="kb"><div class="kbn osw">${n}${i === q.c ? " ✓" : ""}</div><div class="kbf k${i + 1}" style="height:${Math.round(n / max * 100)}%"></div><div class="kbs k${i + 1}">${SH[i]}</div></div>`).join("")}</div>
+     <div class="kgrid kbig shown">${q.a.map((t, i) => tile(i, t, i === q.c ? "yes" : "no")).join("")}</div>
+     <div class="okbox" style="font-size:1.3em"><b>${right} of ${ps.length} got it.</b> ${esc(q.w)}</div></div>
+    <div class="panel" style="position:sticky;top:70px"><div class="kick">After question ${k + 1} of ${N}</div><h2 style="font-size:2em;margin:2px 0 8px">Leaderboard</h2>
+     ${rr.slice(0, 8).map(t => `<div class="klead"><span class="r">${t.rank}</span><span class="n">${esc(t.name)}</span>${t.ok ? `<span class="g">+${comma(t.gain)}${t.streak > 2 ? ` · streak ${t.streak}` : ""}</span>` : `<span class="g"></span>`}<span class="s osw">${comma(t.score)}</span></div>`).join("") || `<p class="muted">No players yet.</p>`}
+     <div class="acts"><button class="btn" id="nx" style="flex:1;font-size:1.25em">${last ? "Final standings ▶" : `Question ${k + 2} ▶`}</button></div>
+     <div class="row" style="margin-top:8px"><button class="btn sec" id="stand">All standings</button><button class="btn sec" id="end">End game now</button></div></div></div>`;
   $("#nx").onclick = () => last ? L.setState({ phase: "end" }) : openQ(k + 1);
   $("#stand").onclick = () => L.standingsView();
   $("#end").onclick = () => L.endNow();
@@ -188,7 +182,7 @@ function hostBoard() {
 let SET = L.store.get("showSet", { secs: 20, mix: false });
 if (L.ROLE === "teacher") L.host({
   game: GAME, name: "Operating <span>Showdown</span>", plain: "Operating Showdown", studentPath: "/chapter-12/showdown", unitCap: "Player",
-  setupHTML: () => `<p style="font-size:1.1em">Kahoot-style review of the operating activities section (indirect method). ${N} questions go up on the board one at a time with four colored answers, and every student answers on their own iPad. Right answers score up to 1,000 points (faster scores more, never below 500), plus +100 for each answer in a row (up to +500). Wrong answers score 0. After each question the board shows how the class answered and why, then the top 5.</p>
+  setupHTML: () => `<p style="font-size:1.1em">Kahoot-style review of the operating activities section (indirect method). ${N} questions go up on the board one at a time with four colored answers, and every student answers on their own iPad. Right answers score up to 1,000 points (faster scores more, never below 500), plus +100 for each answer in a row (up to +500). Wrong answers score 0. After each question the board shows how the class answered and why, with the top 8 beside it, so you go straight to the next question.</p>
     <div class="fld"><label>Time per question (the two calculation questions get double)</label><div class="chips" id="secs">${[15, 20, 30].map(v => `<button data-v="${v}" aria-pressed="${SET.secs === v}">${v} sec</button>`).join("")}</div></div>
     <div class="fld"><label>Question order</label><div class="chips" id="mix"><button data-v="0" aria-pressed="${!SET.mix}">In order</button><button data-v="1" aria-pressed="${SET.mix}">Shuffled</button></div></div>`,
   wireSetup: () => {
