@@ -156,6 +156,30 @@ function rows() {
   return L.rankRows(list.map(t => ({ pid: t.pid, name: nameOf(t.pid), line: recOf(t), sub: `${t.c} right · strength of schedule ${t.sos}`, t })), r => r.t.pts + "|" + r.t.c + "|" + r.t.sos);
 }
 function leaders(n) { return rows().slice(0, n).map(r => `<div class="lead"><span class="r">${r.rank}</span><span class="n">${esc(r.name)}</span><span class="rec">${r.line}</span><span class="c">${r.t.c} right</span></div>`).join("") || `<p class="muted">No duels yet.</p>` }
+/* ---------- students who stay at one table (same list as Ratio Duel, saved on this computer) ----------
+   e.g. a student in a boot: whoever they play walks to their table instead.
+   Bryce stays at Table 10 unless the list has been changed. */
+const PINKEY = "rdPins", getPins = () => L.store.get(PINKEY, [{ name: "Bryce", t: 10 }]);
+const pinMatches = (pin, name) => { const a = L.normName(pin), b = L.normName(name); return !!a && (b === a || b.startsWith(a + " ")) };
+function pinnedPids() { const out = {}; getPins().forEach(pin => L.active().forEach(p => { if (pinMatches(pin.name, p.name) && !(p.pid in out)) out[p.pid] = pin.t })); return out }
+function applyPins(pairs) {
+  Object.entries(pinnedPids()).forEach(([pid, t]) => {
+    const me = pairs.find(p => p.a === pid || p.b === pid); if (!me || me.t === t) return;
+    const other = pairs.find(p => p.t === t); if (other) other.t = me.t; me.t = t });
+}
+function pinsPanel() {
+  const pins = getPins(), ps = L.active();
+  return `<div class="panel"><h3 style="font-size:1.3em">Stays at one table</h3>
+    <p class="muted" style="font-size:.9em;margin:4px 0 10px">Win or lose, this student keeps their table every round. Their opponent walks to them. Saved on this computer for every period (shared with Ratio Duel).</p>
+    ${pins.map((pin, i) => { const hit = ps.find(p => pinMatches(pin.name, p.name)); return `<div class="lead"><span class="n"><b>${esc(pin.name)}</b> at Table ${pin.t} <span class="muted" style="font-size:.85em">${hit ? "· joined as " + esc(hit.name) : "· not joined yet"}</span></span><button class="btn sec" data-unpin="${i}" style="padding:4px 12px;font-size:.85em">Remove</button></div>` }).join("")}
+    <div class="row" style="margin-top:10px"><input id="pinN" placeholder="First name" style="flex:1;min-width:120px;padding:9px 10px;border:2px solid var(--ln);border-radius:9px;font-size:1em"><span>Table</span><input id="pinT" inputmode="numeric" value="10" style="width:70px;padding:9px 10px;border:2px solid var(--ln);border-radius:9px;font-size:1em;text-align:center"><button class="btn sec" id="pinAdd" style="padding:9px 16px">Add</button></div></div>`
+}
+function wirePins() {
+  const redraw = () => hostRender(true);
+  L.app().querySelectorAll("[data-unpin]").forEach(b => b.onclick = () => { const p = getPins(); p.splice(+b.dataset.unpin, 1); L.store.set(PINKEY, p); redraw() });
+  const add = $("#pinAdd"); if (add) add.onclick = () => { const n = $("#pinN").value.trim(), t = parseInt($("#pinT").value, 10); if (!n || !(t > 0)) return;
+    const p = getPins().filter(x => L.normName(x.name) !== L.normName(n) && x.t !== t); p.push({ name: n, t }); L.store.set(PINKEY, p); redraw() };
+}
 function pairRound(round) {
   const ids = L.active().map(p => p.pid); if (ids.length < 2) { alert("You need at least 2 students."); return }
   const T = table(H.state), R = L.rng(Date.now() % 2147483647);
@@ -175,6 +199,7 @@ function pairRound(round) {
   });
   if (bye) pairs.push({ a: bye, b: "HOUSE" });
   pairs.forEach((p, k) => { p.t = k + 1; p.an = nameOf(p.a); p.ar = recOf(T[p.a]); if (p.b !== "HOUSE") { p.bn = nameOf(p.b); p.br = recOf(T[p.b]) } });
+  applyPins(pairs);
   L.setState({ phase: "match", round, pairs, startAt: 0, endAt: 0 });
 }
 function matchCards(st, mode) {
@@ -199,7 +224,7 @@ function hostRender(fresh) {
   if (st.phase === "duel" && !fresh && $("#board")) { $("#board").innerHTML = matchCards(st, "live"); return }
   if (!fresh && st.phase !== "lobby" && st.phase !== "match") return;
   clearInterval(HTICK);
-  if (st.phase === "lobby") return L.lobby({ how: `Everyone joins on their <b>own iPad</b> with just their name. ${st.rounds} rounds, ${st.secs} seconds a duel. Round 1 is random; after that winners play winners.`, startLabel: "Pair Round 1", min: 2, unit: "student", units: "students", onStart: () => pairRound(1) });
+  if (st.phase === "lobby") return L.lobby({ how: `Everyone joins on their <b>own iPad</b> with just their name. ${st.rounds} rounds, ${st.secs} seconds a duel. Round 1 is random; after that winners play winners.`, startLabel: "Pair Round 1", min: 2, unit: "student", units: "students", onStart: () => pairRound(1), extra: pinsPanel, wire: wirePins });
   if (st.phase === "match") return hostMatch();
   if (st.phase === "duel") return hostDuel();
   if (st.phase === "result") return hostResult();

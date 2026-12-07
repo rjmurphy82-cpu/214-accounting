@@ -625,7 +625,7 @@ function showJoinQR(){
 
 /* ---------- students who stay at one table (saved on this computer) ----------
    e.g. a student in a boot: whoever they play walks to their table instead. */
-const getPins=()=>store.get("rdPins",[]);
+const getPins=()=>store.get("rdPins",[{name:"Bryce",t:10}]);
 const pinMatches=(pin,name)=>{const a=normName(pin),b=normName(name);return !!a&&(b===a||b.startsWith(a+" "))};
 function pinnedPids(){const out={};getPins().forEach(pin=>activePlayers().forEach(p=>{if(pinMatches(pin.name,p.name)&&!(p.pid in out))out[p.pid]=pin.t}));return out}
 function applyPins(pairs){

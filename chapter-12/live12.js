@@ -205,11 +205,12 @@ function lobby(o) {
     <div class="row" style="gap:28px;align-items:center;flex-wrap:nowrap;margin-top:10px"><div><div class="muted" style="font-size:1.1em">Game code</div><div class="osw" style="font-size:7em;line-height:1;letter-spacing:.08em;color:var(--red)">${H.code}</div></div><div id="qr" style="width:300px;height:300px;flex:none"></div></div>
     <p style="font-size:1.1em;margin-top:12px">${o.how}</p>
     <div class="acts"><button class="btn" id="startG" ${n < (o.min || 1) ? "disabled" : ""}>${o.startLabel} (${n} ${n === 1 ? o.unit : o.units}) ▶</button><button class="btn sec" id="erase">Erase game</button></div></div>
-   <div class="panel"><h3 style="font-size:1.5em">Joined: ${n}</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${ps.map(p => `<span class="pill ${out.includes(p.pid) ? "out" : ""}">${esc(p.name)}<button data-x="${p.pid}" title="${out.includes(p.pid) ? "Put back in" : "Remove"}">${out.includes(p.pid) ? "↺" : "×"}</button></span>`).join("") || `<p class="muted">Waiting...</p>`}</div>
-   <p class="muted" style="margin-top:12px;font-size:.9em">Tap × to remove a duplicate or a device that isn't playing.</p></div></div>`;
+   <div style="min-width:0"><div class="panel"><h3 style="font-size:1.5em">Joined: ${n}</h3><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${ps.map(p => `<span class="pill ${out.includes(p.pid) ? "out" : ""}">${esc(p.name)}<button data-x="${p.pid}" title="${out.includes(p.pid) ? "Put back in" : "Remove"}">${out.includes(p.pid) ? "↺" : "×"}</button></span>`).join("") || `<p class="muted">Waiting...</p>`}</div>
+   <p class="muted" style="margin-top:12px;font-size:.9em">Tap × to remove a duplicate or a device that isn't playing.</p></div>${o.extra ? o.extra() : ""}</div></div>`;
   drawQR($("#qr"), joinURL());
   app().querySelectorAll("[data-x]").forEach(b => b.onclick = () => toggleOut(b.dataset.x));
   $("#startG").onclick = o.onStart;
+  if (o.wire) o.wire();
   $("#erase").onclick = hostErase;
 }
 function toggleOut(pid) { const out = new Set(H.state.out || []); out.has(pid) ? out.delete(pid) : out.add(pid); setState({ out: [...out] }) }
