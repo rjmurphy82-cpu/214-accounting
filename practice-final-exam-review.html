@@ -231,6 +231,7 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
 ul.cheat{margin:4px 0 0;padding-left:1.1em;display:grid;gap:6px;font-size:17px;line-height:1.35}
 table.journal th.n{text-align:right}
 .head .label{white-space:nowrap}
+.sim{grid-template-columns:1fr}
 </style>
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body>
@@ -275,6 +276,8 @@ table.journal th.n{text-align:right}
       <div class="ng">Interactive Practices</div>
       <div class="nch">Final Exam</div>
       <a href="practice-final-exam-review.html" aria-current="page"><span class="ch">F</span>Final Exam Review Simulation</a>
+      <div class="nch">Final Exam</div>
+      <a href="practice-final-exam-review.html"><span class="ch">F</span>Final Exam Review Simulation</a>
       <div class="nch">Chapter 12</div>
       <a href="practice-ch12-cash-flows.html"><span class="ch">12</span>Cash Flows Simulation</a>
       <a href="practice-ch12-cash-flows-round-2.html"><span class="ch">12</span>Cash Flows Simulation Round 2</a>
@@ -320,7 +323,7 @@ table.journal th.n{text-align:right}
     <span><a href="/#practices">Interactive Practices</a> / Final Exam</span>
   </div>
   <h1>Final Exam Review Simulation</h1>
-  <p class="sub">Every question from your Final Exam Study Guide, Chapters 1 to 12: the 18 Concept Check questions, then a practice problem for every exam section. Pick an answer: get it right and you move on, miss it and you see the correction. The panel on the right shows the key ideas for each section and your first-try score.</p>
+  <p class="sub">Every question from your Final Exam Study Guide, Chapters 1 to 12: the 18 Concept Check questions, then a practice problem for every exam section. Pick an answer: get it right and you move on, miss it and you see the correction. Your first-try score is under each question.</p>
   <nav class="strip" id="strip" aria-label="Steps"></nav>
   <div class="sim">
     <article class="card">
@@ -332,7 +335,6 @@ table.journal th.n{text-align:right}
         <span class="left" id="left"></span>
       </div>
     </article>
-    <aside class="ledger" id="ledger" aria-label="Key ideas and score"></aside>
   </div>
   <div class="nav">
     <button class="btn ghost" id="prevBtn">Back</button>
@@ -805,7 +807,7 @@ function render(){
   $("left").textContent=stepDone(i)&&last?`Finished: ${sc.right} of ${sc.tot} right on the first try`:(sc.tot?`Score: ${sc.right} of ${sc.tot} right on the first try`:"");
   $("pos").textContent=`Step ${i+1} of ${STEPS.length}`;
   $("prevBtn").disabled=i===0;$("nextBtn").disabled=last;
-  strip();panel();
+  strip();
 }
 function focusLatest(){const r=$("reveals");const t=r.querySelector(".opt:not([disabled])")||r.lastElementChild;if(t)t.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function choose(oi){
