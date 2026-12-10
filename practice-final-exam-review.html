@@ -231,6 +231,20 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
 ul.cheat{margin:4px 0 0;padding-left:1.1em;display:grid;gap:6px;font-size:17px;line-height:1.35}
 table.journal th.n{text-align:right}
 .head .label{white-space:nowrap}
+.size{align-items:center}
+.size .szl{font-size:16px;font-weight:700;color:var(--muted);margin-right:4px}
+.size button{min-width:52px;height:44px;font-size:18px;font-weight:700;border-radius:10px}
+.size button.big{font-size:22px}
+.size button:disabled{opacity:.35;cursor:default}
+.qn{font-size:16px}
+.rv .rl{font-size:16px}
+.head .tag{font-size:16px}
+.head .date{font-size:17px}
+.left,.hint{font-size:17px}
+.opt{font-size:21px}
+.fb{font-size:20px}
+.body p{font-size:20px}
+table th{font-size:18px}
 .sim{grid-template-columns:1fr}
 </style>
 <script defer src="/_vercel/insights/script.js"></script></head>
@@ -321,6 +335,8 @@ table.journal th.n{text-align:right}
   <main class="main"><div class="inner">
   <div class="top">
     <span><a href="/#practices">Interactive Practices</a> / Final Exam</span>
+    <span class="sp"></span>
+    <div class="size" id="szTop" role="group" aria-label="Text size"><span class="szl">Text size</span><button type="button" data-d="-1" aria-label="Smaller text">A−</button><button type="button" data-d="0" class="pct" aria-label="Reset text size">100%</button><button type="button" data-d="1" class="big" aria-label="Bigger text">A+</button></div>
   </div>
   <h1>Final Exam Review Simulation</h1>
   <p class="sub">Every question from your Final Exam Study Guide, Chapters 1 to 12: the 18 Concept Check questions, then a practice problem for every exam section. Pick an answer: get it right and you move on, miss it and you see the correction. Your first-try score is under each question.</p>
@@ -866,11 +882,13 @@ const m=/^#s(\d+)$/.exec(location.hash);go(m?(+m[1]-1):0);
     var z=STEPS[i];target.style.zoom=z;
     box.style.zoom=target===document.body?1/z:1;
     box.children[1].textContent=Math.round(z*100)+"%";
+    var tp=document.getElementById("szTop");if(tp){tp.querySelector(".pct").textContent=Math.round(z*100)+"%";tp.querySelector("[data-d='-1']").disabled=i===0;tp.querySelector("[data-d='1']").disabled=i===STEPS.length-1}
     box.children[0].disabled=i===0;box.children[2].disabled=i===STEPS.length-1;
     try{localStorage.setItem(KEY,z)}catch(e){}
   }
   function step(d){i=d===0?2:Math.max(0,Math.min(STEPS.length-1,i+d));apply()}
   box.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
+  var top=document.getElementById("szTop");if(top)top.addEventListener("click",function(e){var b=e.target.closest("button");if(b){step(+b.dataset.d);b.blur()}});
   document.addEventListener("keydown",function(e){
     if(e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
     if(e.key==="+"||e.key==="=")step(1);else if(e.key==="-"||e.key==="_")step(-1);else if(e.key==="0")step(0);
