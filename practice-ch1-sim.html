@@ -199,6 +199,30 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
 .scl.new{background:var(--redsoft);animation:in .3s ease-out}
 .scl.sub{border-top:1px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:700;padding-left:6px}
 .nrv .r b{white-space:nowrap}
+/* ---- multiple choice ---- */
+.mcq{display:grid;gap:10px;padding-top:4px}
+.mcq+.mcq{border-top:1px solid var(--line);padding-top:16px}
+.qn{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:20px;font-weight:600;line-height:1.35;transition:border-color .12s,background .12s}
+.opt .k{flex:0 0 auto;width:30px;height:30px;border-radius:7px;background:var(--black);color:#fff;font-family:var(--display);font-size:17px;display:grid;place-items:center;margin-top:1px}
+.opt .t{white-space:pre-line;font-variant-numeric:tabular-nums}
+.opt:not([disabled]):hover{border-color:var(--red);background:color-mix(in srgb,var(--redsoft) 40%,var(--paper))}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--good);background:var(--goodsoft)}
+.opt.right .k{background:var(--good)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt.wrong .k{background:var(--red)}
+.opt.wrong .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.opt.faded{opacity:.45}
+.fb{border-radius:10px;padding:10px 16px;font-size:19px;display:grid;gap:4px;animation:in .2s ease-out}
+.fb b{font-family:var(--display);font-weight:600;font-size:22px}
+.fb.ok{background:var(--goodsoft);color:var(--good)}
+.fb.bad{background:var(--redsoft);border-left:6px solid var(--red)}
+.fb.bad b{color:var(--redtext)}
+.strip button.done{border-color:var(--good);background:var(--goodsoft)}
+@media (prefers-reduced-motion: reduce){.fb{animation:none}}
 </style>
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body>
@@ -286,16 +310,15 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
     <span><a href="/#practices">Interactive Practices</a> / Chapter 1</span>
   </div>
   <h1>Accounting Equation Simulation</h1>
-  <p class="sub">Scott opens a consulting business. Sort the users, name the GAAP principles, then analyze eight transactions and watch the accounting equation on the right stay in balance. Finish with the statements and return on assets.</p>
+  <p class="sub">Scott opens a consulting business. Pick the right answer to each question: get it right and you move on, miss it and you see the correction. Sort the users, name the GAAP principles, analyze eight transactions and watch the accounting equation on the right stay in balance, then finish with the statements and return on assets.</p>
   <nav class="strip" id="strip" aria-label="Steps"></nav>
   <div class="sim">
     <article class="card">
       <header class="head" id="head"></header>
       <div class="body"><div id="given" style="display:grid;gap:14px"></div><div class="reveals" id="reveals"></div></div>
       <div class="controls">
-        <button class="btn" id="revealBtn">Reveal next</button>
-        <button class="btn ghost" id="allBtn">Show all</button>
-        <button class="btn ghost" id="resetBtn">Hide answers</button>
+        <button class="btn" id="revealBtn">Pick an answer</button>
+        <button class="btn ghost" id="resetBtn">Start step over</button>
         <span class="left" id="left"></span>
       </div>
     </article>
@@ -306,7 +329,7 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
     <span class="left" id="pos" style="align-self:center"></span>
     <button class="btn ghost" id="nextBtn">Next step</button>
   </div>
-  <p class="hint">Keys: <kbd>Space</kbd> or <kbd>→</kbd> reveals the next part, then moves on. <kbd>←</kbd> goes back a step. <kbd>H</kbd> hides answers. The equation on the right updates with every transaction.</p>
+  <p class="hint">Keys: <kbd>A</kbd> to <kbd>D</kbd> (or <kbd>1</kbd> to <kbd>4</kbd>) pick an answer. <kbd>Enter</kbd> or <kbd>→</kbd> continues after a correction or moves to the next step. <kbd>←</kbd> goes back a step. The equation on the right updates with every transaction.</p>
   </div></main>
 </div>
 <script>
@@ -318,121 +341,166 @@ const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cu
 </script>
 <script>
 "use strict";
-/* post:[[key, change]]  keys: Cash Sup Eq AP NP CS Rev Exp Div  (Exp and Div are stored as positive amounts that reduce equity) */
+/* Multiple-choice version. Each step has qs: [{ask, options (first one is correct, shuffled on load), show (reveal shown after answering), fix (shown when wrong)}].
+   post:[[key, change]]  keys: Cash Sup Eq AP NP CS Rev Exp Div  (Exp and Div are stored as positive amounts that reduce equity) */
+const PRIN=["Measurement (cost) principle","Revenue recognition principle","Matching principle","Full disclosure principle","Going concern assumption","Time period assumption","Business entity assumption"];
 const STEPS=[
  {label:"Step 1",tag:"Users",date:"Before we open",heading:"Who uses accounting information?",
   given:[{p:"Accounting is a system that identifies, records and communicates information that is relevant, reliable and comparable about an organization's business activities."},
    {p:"Scott is about to open Scott's Consulting Co. Lots of people will want to see his numbers:"},
-   {list:["Lenders","Managers","Shareholders","Internal auditors","Governments","Sales staff","External auditors","Budget officers","Customers","Officers"]},
-   {q:"Sort each user: external or internal? Which branch of accounting serves each group?"}],
-  reveals:[
-   {label:"External users",lines:["Lenders, shareholders, governments, external auditors, customers"],answer:"Financial accounting"},
-   {label:"Internal users",lines:["Managers, officers, internal auditors, sales staff, budget officers"],answer:"Managerial accounting"},
-   {why:"<b>Why:</b> external users are outside the company and do not run it, so they rely on the published financial statements. Internal users run the business day to day and need detailed reports to make decisions."}]},
+   {list:["Lenders","Managers","Shareholders","Internal auditors","Governments","Sales staff","External auditors","Budget officers","Customers","Officers"]}],
+  qs:[
+   {ask:"Which group lists only EXTERNAL users?",
+    options:["Lenders, shareholders, governments, external auditors, customers","Managers, officers, internal auditors, sales staff, budget officers","Lenders, managers, shareholders, sales staff, customers","Governments, officers, external auditors, budget officers, shareholders"],
+    fix:"External users are outside the company and do not run it. They lend to it, own shares, tax it, audit it, or buy from it.",
+    show:{label:"External users",lines:["Lenders, shareholders, governments, external auditors, customers"]}},
+   {ask:"Which branch of accounting serves those EXTERNAL users?",
+    options:["Financial accounting","Managerial accounting","Tax accounting","Cost accounting"],
+    fix:"External users rely on the published financial statements, and those come from financial accounting.",
+    show:{label:"External users",answer:"Financial accounting"}},
+   {ask:"Which branch serves the INTERNAL users (managers, officers, internal auditors, sales staff, budget officers)?",
+    options:["Managerial accounting","Financial accounting","Auditing","Tax accounting"],
+    fix:"Internal users run the business day to day, so they need detailed managerial reports to make decisions.",
+    show:{label:"Internal users",lines:["Managers, officers, internal auditors, sales staff, budget officers"],answer:"Managerial accounting"}}],
+  why:"<b>Why:</b> external users are outside the company and do not run it, so they rely on the published financial statements. Internal users run the business day to day and need detailed reports to make decisions."},
  {label:"Step 2",tag:"GAAP",date:"Before we open",heading:"Name that principle",
-  given:[{p:"Each situation follows one GAAP principle or assumption."},
-   {list:["(a) Scott buys a used laptop listed at $1,500, talks the seller down to $1,200, and records it at $1,200.",
-     "(b) Scott finishes a project in March. The client pays in April. Scott records the revenue in March.",
-     "(c) An assistant's pay for helping on March projects is recorded as a March expense.",
-     "(d) The notes to the statements explain that a client is suing the company.",
-     "(e) Equipment is reported at cost, not at what it would sell for at a garage sale tomorrow, because the business is expected to keep running.",
-     "(f) Scott prepares financial statements every month.",
-     "(g) Scott pays his personal car loan from his own checking account. It is not recorded in the business's books."]},
-   {q:"Match each one."}],
-  reveals:[
-   {label:"(a)",answer:"Measurement (cost) principle"},
-   {label:"(b)",answer:"Revenue recognition principle"},
-   {label:"(c)",answer:"Matching principle"},
-   {label:"(d)",answer:"Full disclosure principle"},
-   {label:"(e)",answer:"Going concern assumption"},
-   {label:"(f)",answer:"Time period assumption"},
-   {label:"(g)",answer:"Business entity assumption"},
-   {why:"<b>Why:</b> revenue is recorded when it is EARNED, not when the cash shows up. Expenses are matched to the revenue they helped earn. And the business is its own entity, separate from Scott."}]},
+  given:[{p:"Each situation follows one GAAP principle or assumption. Pick the one it follows."}],
+  qs:[
+   {ask:"(a) Scott buys a used laptop listed at $1,500, talks the seller down to $1,200, and records it at $1,200.",
+    options:[PRIN[0],PRIN[1],PRIN[4],PRIN[3]],fix:"Assets are recorded at the actual cost paid ($1,200), not the list price.",show:{label:"(a)",answer:PRIN[0]}},
+   {ask:"(b) Scott finishes a project in March. The client pays in April. Scott records the revenue in March.",
+    options:[PRIN[1],PRIN[2],PRIN[5],PRIN[0]],fix:"Revenue is recorded when it is EARNED (March), not when the cash shows up.",show:{label:"(b)",answer:PRIN[1]}},
+   {ask:"(c) An assistant's pay for helping on March projects is recorded as a March expense.",
+    options:[PRIN[2],PRIN[1],PRIN[5],PRIN[6]],fix:"Expenses are recorded in the same period as the revenue they helped earn.",show:{label:"(c)",answer:PRIN[2]}},
+   {ask:"(d) The notes to the statements explain that a client is suing the company.",
+    options:[PRIN[3],PRIN[4],PRIN[6],PRIN[2]],fix:"Anything that could change a user's decision, like a lawsuit, must be disclosed in the notes.",show:{label:"(d)",answer:PRIN[3]}},
+   {ask:"(e) Equipment is reported at cost, not at what it would sell for at a garage sale tomorrow, because the business is expected to keep running.",
+    options:[PRIN[4],PRIN[0],PRIN[5],PRIN[3]],fix:"The key words are \"expected to keep running.\" Because the business will continue, assets are not valued at fire-sale prices.",show:{label:"(e)",answer:PRIN[4]}},
+   {ask:"(f) Scott prepares financial statements every month.",
+    options:[PRIN[5],PRIN[4],PRIN[2],PRIN[1]],fix:"The business's life is split into periods (months, quarters, years) so it can report regularly.",show:{label:"(f)",answer:PRIN[5]}},
+   {ask:"(g) Scott pays his personal car loan from his own checking account. It is not recorded in the business's books.",
+    options:[PRIN[6],PRIN[3],PRIN[0],PRIN[4]],fix:"The business is its own entity, separate from Scott, so his personal debts stay off its books.",show:{label:"(g)",answer:PRIN[6]}}],
+  why:"<b>Why:</b> revenue is recorded when it is EARNED, not when the cash shows up. Expenses are matched to the revenue they helped earn. And the business is its own entity, separate from Scott."},
  {label:"Step 3",tag:"The equation",date:"Before we open",heading:"Assets = Liabilities + Equity",
   given:[{p:"Every account fits somewhere in the accounting equation."},
-   {list:["Cash","Accounts Payable","Land","Wages Payable","Supplies","Common Stock","Notes Receivable","Taxes Payable","Retained Earnings","Accounts Receivable"]},
-   {q:"Is each one an asset, a liability, or equity? Then break equity down into its four parts."}],
-  reveals:[
-   {label:"Classify",table:{head:["Assets: resources owned","Liabilities: creditors' claims","Equity: owners' claims"],rows:[["Cash","Accounts Payable","Common Stock"],["Land","Wages Payable","Retained Earnings"],["Supplies","Taxes Payable",""],["Notes Receivable","",""],["Accounts Receivable","",""]]}},
-   {label:"Equity breakdown",formula:["Equity","=","Contributed capital","−","Dividends","+","Revenues","−","Expenses"]},
-   {why:"<b>Why:</b> Payable means the company owes someone, so it is a liability. Receivable means someone owes the company, so it is an asset. Revenues raise equity; expenses and dividends lower it."}]},
+   {list:["Cash","Accounts Payable","Land","Wages Payable","Supplies","Common Stock","Notes Receivable","Taxes Payable","Retained Earnings","Accounts Receivable"]}],
+  qs:[
+   {ask:"Which list contains only ASSETS?",
+    options:["Cash, Land, Supplies, Notes Receivable, Accounts Receivable","Cash, Supplies, Accounts Payable, Land, Notes Receivable","Cash, Land, Retained Earnings, Accounts Receivable, Supplies","Supplies, Notes Receivable, Wages Payable, Cash, Land"],
+    fix:"Receivable means someone owes the company, so it is an asset. Payable is a liability, and Retained Earnings is equity.",
+    show:{label:"Assets: resources owned",lines:["Cash, Land, Supplies, Notes Receivable, Accounts Receivable"]}},
+   {ask:"Which list contains only LIABILITIES?",
+    options:["Accounts Payable, Wages Payable, Taxes Payable","Accounts Payable, Notes Receivable, Taxes Payable","Wages Payable, Common Stock, Taxes Payable","Accounts Receivable, Accounts Payable, Wages Payable"],
+    fix:"Payable means the company owes someone, so it is a liability. Common Stock is equity and Receivables are assets.",
+    show:{label:"Classify",table:{head:["Assets: resources owned","Liabilities: creditors' claims","Equity: owners' claims"],rows:[["Cash","Accounts Payable","Common Stock"],["Land","Wages Payable","Retained Earnings"],["Supplies","Taxes Payable",""],["Notes Receivable","",""],["Accounts Receivable","",""]]}}},
+   {ask:"Which equation breaks equity into its four parts?",
+    options:["Equity = Contributed capital − Dividends + Revenues − Expenses","Equity = Contributed capital + Dividends + Revenues − Expenses","Equity = Contributed capital − Dividends − Revenues + Expenses","Equity = Assets − Dividends + Revenues − Liabilities"],
+    fix:"Revenues raise equity. Expenses and dividends lower it.",
+    show:{label:"Equity breakdown",formula:["Equity","=","Contributed capital","−","Dividends","+","Revenues","−","Expenses"]}}],
+  why:"<b>Why:</b> Payable means the company owes someone, so it is a liability. Receivable means someone owes the company, so it is an asset. Revenues raise equity; expenses and dividends lower it."},
  {label:"Step 4",tag:"Transaction 1",date:"Day 1",heading:"Scott invests in the business",
-  given:[{p:"Scott invests $20,000 cash to start the business in return for stock."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Cash (asset) + 20,000","Common Stock (equity) + 20,000"],post:[["Cash",20000],["CS",20000]]},
-   {answer:"Assets +20,000 = Equity +20,000"},
-   {why:"<b>Why:</b> the business got cash and gave the owner stock. Money put in by the owner is contributed capital. It is not revenue, because nothing was earned."}]},
+  given:[{p:"Scott invests $20,000 cash to start the business in return for stock."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Cash (asset) + 20,000\nCommon Stock (equity) + 20,000","Cash (asset) + 20,000\nRevenues (equity) + 20,000","Cash (asset) + 20,000\nNotes Payable (liability) + 20,000","Equipment (asset) + 20,000\nCommon Stock (equity) + 20,000"],
+    fix:"Money the owner puts in for stock is contributed capital (Common Stock). It is not revenue, because nothing was earned.",
+    show:{label:"Effect",lines:["Cash (asset) + 20,000","Common Stock (equity) + 20,000"],answer:"Assets +20,000 = Equity +20,000",post:[["Cash",20000],["CS",20000]]}}],
+  why:"<b>Why:</b> the business got cash and gave the owner stock. Money put in by the owner is contributed capital. It is not revenue, because nothing was earned."},
  {label:"Step 5",tag:"Transaction 2",date:"Day 2",heading:"Buy supplies with cash",
-  given:[{p:"Purchased supplies with $1,000 cash."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Supplies (asset) + 1,000","Cash (asset) − 1,000"],post:[["Sup",1000],["Cash",-1000]]},
-   {answer:"Total assets do not change"},
-   {why:"<b>Why:</b> one asset was swapped for another. Supplies are not an expense yet because they have not been used up."}]},
+  given:[{p:"Purchased supplies with $1,000 cash."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Supplies (asset) + 1,000\nCash (asset) − 1,000","Expenses (equity) − 1,000\nCash (asset) − 1,000","Supplies (asset) + 1,000\nAccounts Payable (liability) + 1,000","Supplies (asset) + 1,000\nCash (asset) + 1,000"],
+    fix:"Supplies stay an asset until they are used up. Paying cash swaps one asset for another.",
+    show:{label:"Effect",lines:["Supplies (asset) + 1,000","Cash (asset) − 1,000"],answer:"Total assets do not change",post:[["Sup",1000],["Cash",-1000]]}}],
+  why:"<b>Why:</b> one asset was swapped for another. Supplies are not an expense yet because they have not been used up."},
  {label:"Step 6",tag:"Transaction 3",date:"Day 3",heading:"Buy equipment with cash",
-  given:[{p:"Purchased equipment with $15,000 cash."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Equipment (asset) + 15,000","Cash (asset) − 15,000"],post:[["Eq",15000],["Cash",-15000]]},
-   {answer:"Total assets do not change"},
-   {why:"<b>Why:</b> another asset swap. Check the ledger: total assets are still $20,000."}]},
+  given:[{p:"Purchased equipment with $15,000 cash."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Equipment (asset) + 15,000\nCash (asset) − 15,000","Expenses (equity) − 15,000\nCash (asset) − 15,000","Equipment (asset) + 15,000\nNotes Payable (liability) + 15,000","Equipment (asset) + 15,000\nCommon Stock (equity) + 15,000"],
+    fix:"It was paid in cash, so this is an asset swap. Equipment is an asset, not an expense.",
+    show:{label:"Effect",lines:["Equipment (asset) + 15,000","Cash (asset) − 15,000"],answer:"Total assets do not change",post:[["Eq",15000],["Cash",-15000]]}}],
+  why:"<b>Why:</b> another asset swap. Check the ledger: total assets are still $20,000."},
  {label:"Step 7",tag:"Transaction 4",date:"Day 5",heading:"Buy on account",
-  given:[{p:"Purchased supplies of $200 and equipment of $1,000 on account."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Supplies (asset) + 200","Equipment (asset) + 1,000","Accounts Payable (liability) + 1,200"],post:[["Sup",200],["Eq",1000],["AP",1200]]},
-   {answer:"Assets +1,200 = Liabilities +1,200"},
-   {why:"<b>Why:</b> on account means Scott will pay later. The company now owes $1,200, so a liability goes up by the same amount as the assets."}]},
+  given:[{p:"Purchased supplies of $200 and equipment of $1,000 on account."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Supplies (asset) + 200\nEquipment (asset) + 1,000\nAccounts Payable (liability) + 1,200","Supplies (asset) + 200\nEquipment (asset) + 1,000\nCash (asset) − 1,200","Supplies (asset) + 200\nEquipment (asset) + 1,000\nNotes Payable (liability) + 1,200","Supplies (asset) + 200\nEquipment (asset) + 1,000\nAccounts Payable (liability) + 1,000"],
+    fix:"On account means Scott pays later, so Accounts Payable goes up by the full $1,200. No cash left yet.",
+    show:{label:"Effect",lines:["Supplies (asset) + 200","Equipment (asset) + 1,000","Accounts Payable (liability) + 1,200"],answer:"Assets +1,200 = Liabilities +1,200",post:[["Sup",200],["Eq",1000],["AP",1200]]}}],
+  why:"<b>Why:</b> on account means Scott will pay later. The company now owes $1,200, so a liability goes up by the same amount as the assets."},
  {label:"Step 8",tag:"Transaction 5",date:"Day 8",heading:"Borrow from the bank",
-  given:[{p:"Borrowed $4,000 from 1st American Bank."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Cash (asset) + 4,000","Notes Payable (liability) + 4,000"],post:[["Cash",4000],["NP",4000]]},
-   {answer:"Assets +4,000 = Liabilities +4,000"},
-   {why:"<b>Why:</b> a loan from a bank is a Note Payable. Borrowing money is not revenue: Scott has to pay it back."}]},
+  given:[{p:"Borrowed $4,000 from 1st American Bank."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Cash (asset) + 4,000\nNotes Payable (liability) + 4,000","Cash (asset) + 4,000\nRevenues (equity) + 4,000","Cash (asset) + 4,000\nAccounts Payable (liability) + 4,000","Cash (asset) + 4,000\nCommon Stock (equity) + 4,000"],
+    fix:"A loan from a bank is a Note Payable. Borrowed money has to be paid back, so it is not revenue.",
+    show:{label:"Effect",lines:["Cash (asset) + 4,000","Notes Payable (liability) + 4,000"],answer:"Assets +4,000 = Liabilities +4,000",post:[["Cash",4000],["NP",4000]]}}],
+  why:"<b>Why:</b> a loan from a bank is a Note Payable. Borrowing money is not revenue: Scott has to pay it back."},
  {label:"Step 9",tag:"Transaction 6",date:"Day 15",heading:"Earn revenue",
-  given:[{p:"Provided $3,000 of consulting services and received payment immediately."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Cash (asset) + 3,000","Revenues (equity) + 3,000"],post:[["Cash",3000],["Rev",3000]]},
-   {answer:"Assets +3,000 = Equity +3,000"},
-   {why:"<b>Why:</b> the work is done, so the revenue is earned. Revenue increases equity because it belongs to the owners."}]},
+  given:[{p:"Provided $3,000 of consulting services and received payment immediately."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Cash (asset) + 3,000\nRevenues (equity) + 3,000","Cash (asset) + 3,000\nCommon Stock (equity) + 3,000","Accounts Receivable (asset) + 3,000\nRevenues (equity) + 3,000","Cash (asset) + 3,000\nAccounts Payable (liability) + 3,000"],
+    fix:"The work is done and the client paid right away, so Cash goes up and the revenue is earned now. No receivable, because nothing is owed.",
+    show:{label:"Effect",lines:["Cash (asset) + 3,000","Revenues (equity) + 3,000"],answer:"Assets +3,000 = Equity +3,000",post:[["Cash",3000],["Rev",3000]]}}],
+  why:"<b>Why:</b> the work is done, so the revenue is earned. Revenue increases equity because it belongs to the owners."},
  {label:"Step 10",tag:"Transaction 7",date:"Day 30",heading:"Pay the employees",
-  given:[{p:"Paid salaries of $800 to employees."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Cash (asset) − 800","Expenses (equity) − 800"],post:[["Cash",-800],["Exp",800]]},
-   {answer:"Assets −800 = Equity −800"},
-   {why:"<b>Why:</b> an expense is a cost of earning revenue. It lowers equity, not liabilities."}]},
+  given:[{p:"Paid salaries of $800 to employees."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Cash (asset) − 800\nExpenses (equity) − 800","Cash (asset) − 800\nDividends (equity) − 800","Cash (asset) − 800\nAccounts Payable (liability) − 800","Cash (asset) − 800\nCommon Stock (equity) − 800"],
+    fix:"Salaries are a cost of earning revenue, so they are an expense. Expenses lower equity.",
+    show:{label:"Effect",lines:["Cash (asset) − 800","Expenses (equity) − 800"],answer:"Assets −800 = Equity −800",post:[["Cash",-800],["Exp",800]]}}],
+  why:"<b>Why:</b> an expense is a cost of earning revenue. It lowers equity, not liabilities."},
  {label:"Step 11",tag:"Transaction 8",date:"Day 31",heading:"Pay a dividend",
-  given:[{p:"Dividends of $500 are paid to shareholders."},{q:"What is the effect on the accounting equation?"}],
-  reveals:[
-   {label:"Effect",lines:["Cash (asset) − 500","Dividends (equity) − 500"],post:[["Cash",-500],["Div",500]]},
-   {answer:"Assets −500 = Equity −500"},
-   {why:"<b>Why:</b> dividends lower equity but are NOT an expense. They are a payout to the owners, not a cost of earning revenue."}]},
+  given:[{p:"Dividends of $500 are paid to shareholders."}],
+  qs:[{ask:"What is the effect on the accounting equation?",
+    options:["Cash (asset) − 500\nDividends (equity) − 500","Cash (asset) − 500\nExpenses (equity) − 500","Cash (asset) − 500\nCommon Stock (equity) − 500","Cash (asset) − 500\nNotes Payable (liability) − 500"],
+    fix:"Dividends are a payout to the owners. They lower equity, but they are never an expense.",
+    show:{label:"Effect",lines:["Cash (asset) − 500","Dividends (equity) − 500"],answer:"Assets −500 = Equity −500",post:[["Cash",-500],["Div",500]]}}],
+  why:"<b>Why:</b> dividends lower equity but are NOT an expense. They are a payout to the owners, not a cost of earning revenue."},
  {label:"Step 12",tag:"Income statement",date:"End of month",heading:"Did Scott make money?",
-  given:[{p:"All eight transactions are recorded. Look at the ledger."},{q:"Prepare the income statement. What is net income?"}],
-  reveals:[
-   {label:"Income statement",table:{num:true,head:["Scott's Consulting Co.","Amount"],rows:[["Consulting revenue","$3,000"],["Salaries expense","800"],["Net income","$2,200"]],tot:[2]}},
-   {answer:"Net income: $2,200"},
-   {why:"<b>Why:</b> only revenues and expenses go on the income statement. The $500 dividend is not an expense, and the $20,000 investment and $4,000 loan are not revenue."}]},
+  given:[{p:"All eight transactions are recorded. Look at the ledger."}],
+  qs:[{ask:"What is Scott's net income for the month?",
+    options:["$2,200","$1,700","$3,000","$3,800"],
+    fix:"Net income = revenues − expenses = $3,000 − $800. Dividends, the investment and the loan do not go on the income statement.",
+    show:{label:"Income statement",table:{num:true,head:["Scott's Consulting Co.","Amount"],rows:[["Consulting revenue","$3,000"],["Salaries expense","800"],["Net income","$2,200"]],tot:[2]},answer:"Net income: $2,200"}}],
+  why:"<b>Why:</b> only revenues and expenses go on the income statement. The $500 dividend is not an expense, and the $20,000 investment and $4,000 loan are not revenue."},
  {label:"Step 13",tag:"Balance sheet",date:"End of month",heading:"Retained earnings and the balance sheet",
-  given:[{q:"What is ending retained earnings? Then prepare the balance sheet. Does it balance?"}],
-  reveals:[
-   {label:"Statement of retained earnings",lines:["Beginning $0 + net income $2,200 − dividends $500"],answer:"$1,700"},
-   {label:"Balance sheet",table:{num:true,head:["Assets","","Liabilities and equity",""],rows:[["Cash","$9,700","Accounts payable","$1,200"],["Supplies","1,200","Notes payable","4,000"],["Equipment","16,000","Common stock","20,000"],["","","Retained earnings","1,700"],["Total assets","$26,900","Total liabilities and equity","$26,900"]],tot:[4]}},
-   {answer:"$26,900 = $5,200 + $21,700"},
-   {why:"<b>Why:</b> the statements link. Net income flows into retained earnings, and retained earnings flows into the balance sheet. If the balance sheet does not balance, something was recorded wrong."}]},
+  given:[{p:"Use net income from Step 12 and the ledger on the right."}],
+  qs:[
+   {ask:"What is ending retained earnings?",
+    options:["$1,700","$2,200","$2,700","$21,700"],
+    fix:"Beginning retained earnings $0 + net income $2,200 − dividends $500 = $1,700.",
+    show:{label:"Statement of retained earnings",lines:["Beginning $0 + net income $2,200 − dividends $500"],answer:"$1,700"}},
+   {ask:"What are total assets on the balance sheet?",
+    options:["$26,900","$20,000","$27,400","$26,400"],
+    fix:"Cash $9,700 + Supplies $1,200 + Equipment $16,000 = $26,900. It matches liabilities $5,200 + equity $21,700.",
+    show:{label:"Balance sheet",table:{num:true,head:["Assets","","Liabilities and equity",""],rows:[["Cash","$9,700","Accounts payable","$1,200"],["Supplies","1,200","Notes payable","4,000"],["Equipment","16,000","Common stock","20,000"],["","","Retained earnings","1,700"],["Total assets","$26,900","Total liabilities and equity","$26,900"]],tot:[4]},answer:"$26,900 = $5,200 + $21,700"}}],
+  why:"<b>Why:</b> the statements link. Net income flows into retained earnings, and retained earnings flows into the balance sheet. If the balance sheet does not balance, something was recorded wrong."},
  {label:"Step 14",tag:"ROA",date:"End of month",heading:"Return on assets",
   given:[{p:"Return on assets (ROA) shows how profitable a company is relative to the size of its total assets."},
    {p:"Scott's business started the month with $0 of assets and ended with $26,900."},
-   {q:"What is Scott's ROA? A competitor earned $9,000 of net income with average total assets of $120,000. Who used its assets better?"}],
-  reveals:[
-   {label:"Average total assets",lines:["($0 + $26,900) ÷ 2"],answer:"$13,450"},
-   {label:"Scott's ROA",formula:["2,200","÷","13,450","=","16.4%"]},
-   {label:"Competitor's ROA",formula:["9,000","÷","120,000","=","7.5%"]},
-   {answer:"Scott: he earned more per dollar of assets"},
-   {why:"<b>Why:</b> the competitor earned more total dollars, but it needed far more assets to do it. ROA lets you compare companies of different sizes."}]}
+   {p:"A competitor earned $9,000 of net income with average total assets of $120,000."}],
+  qs:[
+   {ask:"What are Scott's average total assets?",
+    options:["$13,450","$26,900","$6,725","$13,950"],
+    fix:"Average total assets = (beginning $0 + ending $26,900) ÷ 2 = $13,450.",
+    show:{label:"Average total assets",lines:["($0 + $26,900) ÷ 2"],answer:"$13,450"}},
+   {ask:"What is Scott's ROA?",
+    options:["16.4%","8.2%","12.6%","22.0%"],
+    fix:"ROA = net income ÷ average total assets = 2,200 ÷ 13,450 = 16.4%.",
+    show:{label:"Scott's ROA",formula:["2,200","÷","13,450","=","16.4%"]}},
+   {ask:"What is the competitor's ROA?",
+    options:["7.5%","13.3%","75.0%","15.0%"],
+    fix:"ROA = 9,000 ÷ 120,000 = 7.5%. Net income goes on top.",
+    show:{label:"Competitor's ROA",formula:["9,000","÷","120,000","=","7.5%"]}},
+   {ask:"Who used its assets better?",
+    options:["Scott: 16.4% beats 7.5%","The competitor: it earned more net income","The competitor: it has more assets","They did about the same"],
+    fix:"The competitor earned more total dollars, but it needed far more assets to do it. Scott earned more per dollar of assets.",
+    show:{answer:"Scott: he earned more per dollar of assets"}}],
+  why:"<b>Why:</b> the competitor earned more total dollars, but it needed far more assets to do it. ROA lets you compare companies of different sizes."}
 ];
 const ACCTS={A:[["Cash","Cash"],["Sup","Supplies"],["Eq","Equipment"]],L:[["AP","Accounts Payable"],["NP","Notes Payable"]],E:[["CS","Common Stock"],["Rev","Revenues"],["Exp","Expenses"],["Div","Dividends"]]};
 
 function LEDGER(L,ps,{el,fmt,plain}){
   const bal={},nw=new Set();ps.forEach(({p,isNew})=>{bal[p[0]]=(bal[p[0]]||0)+p[1];if(isNew)nw.add(p[0])});
-  const h=el("div","lh");h.appendChild(el("b",null,"The accounting equation"));h.appendChild(el("span",null,"Updates as you reveal"));L.appendChild(h);
+  const h=el("div","lh");h.appendChild(el("b",null,"The accounting equation"));h.appendChild(el("span",null,"Updates as you answer"));L.appendChild(h);
   const tot={};
   [["A","Assets"],["L","Liabilities"],["E","Equity"]].forEach(([k,name],gi)=>{
     if(gi)L.appendChild(el("div","eqsign",gi===1?"=":"+"));
@@ -447,7 +515,12 @@ function LEDGER(L,ps,{el,fmt,plain}){
 
 (function(){
 const $=id=>document.getElementById(id);
-let i=0,shown=0;const seen=new Set();
+const KEYS="ABCD";
+let i=0,timer=null;const seen=new Set();
+/* per step progress: picks[q] = option index picked (in original order); qi = index of the question being worked; wait = true while a wrong answer's correction is on screen */
+const prog=STEPS.map(s=>({picks:[],qi:0,wait:false}));
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+STEPS.forEach(s=>s.qs.forEach(q=>{q.order=shuffle(q.options.map((_,k)=>k))}));
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const fmt=n=>(n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US");
 const plain=n=>Math.abs(Math.round(n)).toLocaleString("en-US");
@@ -459,14 +532,6 @@ function table(t){
   (t.rows||[]).forEach((r,ri)=>{const tr=el("tr",(t.tot||[]).includes(ri)?"tot":null);r.forEach((c,ci)=>tr.appendChild(el("td",ci&&t.num?"n":null,c)));body.appendChild(tr)});
   tb.appendChild(body);w.appendChild(tb);return w;
 }
-function entry(e){
-  const box=el("div");if(e.title)box.appendChild(el("div","jt",e.title));
-  const w=el("div","tw"),tb=el("table","journal");
-  const hr=el("tr");["Account","Debit","Credit"].forEach(h=>hr.appendChild(el("th",null,h)));const th=el("thead");th.appendChild(hr);tb.appendChild(th);
-  const body=el("tbody");
-  e.rows.forEach(r=>{const cr=r.credit!=null;const tr=el("tr");tr.appendChild(el("td","acct"+(cr?" cr":""),r.account));tr.appendChild(el("td","n",r.debit||""));tr.appendChild(el("td","n",r.credit||""));body.appendChild(tr)});
-  tb.appendChild(body);w.appendChild(tb);box.appendChild(w);return box;
-}
 function block(b){
   if(b.p!=null)return el("p",null,b.p);
   if(b.q!=null)return el("p","q",b.q);
@@ -475,50 +540,90 @@ function block(b){
   return el("div");
 }
 function reveal(r){
-  if(r.why){const d=el("div","why");d.innerHTML=r.why;return d}
   const d=el("div","rv");if(r.label)d.appendChild(el("div","rl",r.label));
   if(r.lines){const l=el("div","lines");r.lines.forEach(x=>l.appendChild(el("div",null,x)));d.appendChild(l)}
-  if(r.formula){const f=el("div","formula");r.formula.forEach((x,k)=>{const sp=el("span",k===r.formula.length-1&&r.formula.includes("=")&&r.formula[k-1]==="="?"eq":null,x);if(["×","÷","+","−","="].includes(x)){sp.style.border="0";sp.style.background="none"}f.appendChild(sp)});d.appendChild(f)}
+  if(r.formula){const f=el("div","formula");r.formula.forEach((x,k)=>{const sp=el("span",k===r.formula.length-1&&r.formula[k-1]==="="?"eq":null,x);if(["×","÷","+","−","="].includes(x)){sp.style.border="0";sp.style.background="none"}f.appendChild(sp)});d.appendChild(f)}
   if(r.table)d.appendChild(table(r.table));
-  if(r.entry)d.appendChild(entry(r.entry));
-  if(r.entries){const g=el("div");g.style.cssText="display:grid;gap:10px";r.entries.forEach(e=>g.appendChild(entry(e)));d.appendChild(g)}
   if(r.answer)d.appendChild(el("div","answer",r.answer));
   return d;
 }
+const answered=k=>prog[k].picks.length;
+const stepDone=k=>answered(k)===STEPS[k].qs.length&&!prog[k].wait;
+function score(){let right=0,tot=0;prog.forEach(pr=>pr.picks.forEach(p=>{tot++;if(p===0)right++}));return{right,tot}}
 function posts(){
   const out=[];
-  STEPS.forEach((s,k)=>{if(k>i)return;s.reveals.forEach((r,ri)=>{if(k===i&&ri>=shown)return;(r.post||[]).forEach(p=>out.push({p,isNew:k===i}))})});
+  STEPS.forEach((s,k)=>{if(k>i)return;s.qs.forEach((q,qi)=>{if(k===i&&qi>=answered(k))return;((q.show||{}).post||[]).forEach(p=>out.push({p,isNew:k===i}))})});
   return out;
 }
 function strip(){
   const s=$("strip");s.innerHTML="";
-  STEPS.forEach((p,k)=>{const b=el("button",seen.has(k)?"seen":null,String(k+1));b.title=p.label+": "+p.heading;b.setAttribute("aria-label",b.title);if(k===i)b.setAttribute("aria-current","true");b.onclick=()=>go(k);s.appendChild(b)});
+  STEPS.forEach((p,k)=>{const b=el("button",stepDone(k)?"done":(seen.has(k)?"seen":null),String(k+1));b.title=p.label+": "+p.heading;b.setAttribute("aria-label",b.title);if(k===i)b.setAttribute("aria-current","true");b.onclick=()=>go(k);s.appendChild(b)});
+}
+function qblock(q,qn,total,pick,live){
+  const box=el("div","mcq");
+  const top=el("div","qn",total>1?`Question ${qn+1} of ${total}`:"Question");box.appendChild(top);
+  box.appendChild(el("p","q",q.ask));
+  const opts=el("div","opts");
+  q.order.forEach((oi,pos)=>{
+    const b=el("button","opt");b.type="button";
+    b.appendChild(el("span","k",KEYS[pos]));b.appendChild(el("span","t",q.options[oi]));
+    if(pick!=null){b.disabled=true;if(oi===0)b.classList.add("right");else if(oi===pick)b.classList.add("wrong");else b.classList.add("faded")}
+    else if(live){b.onclick=()=>choose(oi)}
+    opts.appendChild(b)});
+  box.appendChild(opts);
+  if(pick!=null){
+    if(pick===0){const f=el("div","fb ok");f.appendChild(el("b",null,"✓ Correct"));box.appendChild(f)}
+    else{const f=el("div","fb bad");f.appendChild(el("b",null,"✗ Not quite. The answer is "+KEYS[q.order.indexOf(0)]+"."));if(q.fix)f.appendChild(el("div",null,q.fix));box.appendChild(f)}
+    if(q.show)box.appendChild(reveal(q.show));
+  }
+  return box;
 }
 function render(){
-  const p=STEPS[i],h=$("head");h.innerHTML="";
+  const p=STEPS[i],pr=prog[i],h=$("head");h.innerHTML="";
   h.appendChild(el("span","label",p.label));h.appendChild(el("span","tag",p.tag));h.appendChild(el("span","date",p.date));
   const g=$("given");g.innerHTML="";g.appendChild(el("h2",null,p.heading));p.given.forEach(b=>g.appendChild(block(b)));
-  const rv=$("reveals");rv.innerHTML="";p.reveals.slice(0,shown).forEach(r=>rv.appendChild(reveal(r)));
-  const n=p.reveals.length,left=n-shown;
-  $("revealBtn").disabled=left===0&&i===STEPS.length-1;$("allBtn").disabled=left===0;$("resetBtn").disabled=shown===0;
-  $("revealBtn").textContent=left===0?(i===STEPS.length-1?"Done":"Next step →"):(shown===0?"Reveal":"Reveal next");
-  $("left").textContent=left?`${left} part${left===1?"":"s"} left`:"";
+  const rv=$("reveals");rv.innerHTML="";
+  const n=p.qs.length,a=answered(i);
+  p.qs.forEach((q,k)=>{if(k<a)rv.appendChild(qblock(q,k,n,pr.picks[k],false));else if(k===a)rv.appendChild(qblock(q,k,n,null,true))});
+  if(stepDone(i)&&p.why){const d=el("div","why");d.innerHTML=p.why;rv.appendChild(d)}
+  const btn=$("revealBtn"),last=i===STEPS.length-1;
+  if(pr.wait){btn.disabled=false;btn.textContent=a===n?(last?"Finish":"Continue →"):"Continue →"}
+  else if(stepDone(i)){btn.disabled=last;btn.textContent=last?"All done":"Next step →"}
+  else{btn.disabled=true;btn.textContent="Pick an answer"}
+  $("resetBtn").disabled=a===0;
+  const sc=score();
+  $("left").textContent=stepDone(i)&&last?`Finished: ${sc.right} of ${sc.tot} right on the first try`:(sc.tot?`Score: ${sc.right} of ${sc.tot} right on the first try`:"");
   $("pos").textContent=`Step ${i+1} of ${STEPS.length}`;
-  $("prevBtn").disabled=i===0;$("nextBtn").disabled=i===STEPS.length-1;
+  $("prevBtn").disabled=i===0;$("nextBtn").disabled=last;
   strip();const L=$("ledger");L.innerHTML="";LEDGER(L,posts(),{el,fmt,plain,paren});
 }
-function go(k){i=Math.max(0,Math.min(STEPS.length-1,k));shown=0;seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
-function advance(){if(shown<STEPS[i].reveals.length){shown++;render();const r=$("reveals").lastElementChild;if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}else if(i<STEPS.length-1)go(i+1)}
-$("revealBtn").onclick=advance;
-$("allBtn").onclick=()=>{shown=STEPS[i].reveals.length;render()};
-$("resetBtn").onclick=()=>{shown=0;render()};
+function focusLatest(){const r=$("reveals");const t=r.querySelector(".opt:not([disabled])")||r.lastElementChild;if(t)t.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function choose(oi){
+  const pr=prog[i];if(pr.wait||timer)return;
+  pr.picks.push(oi);
+  if(oi===0){
+    render();
+    /* right answer: pause on the green check, then move on (next question, or the step's why) */
+    timer=setTimeout(()=>{timer=null;render();focusLatest()},50);
+  }else{pr.wait=true;render();focusLatest()}
+}
+function next(){
+  const pr=prog[i];
+  if(pr.wait){pr.wait=false;render();focusLatest();return}
+  if(stepDone(i)&&i<STEPS.length-1)go(i+1);
+}
+function go(k){clearTimeout(timer);timer=null;i=Math.max(0,Math.min(STEPS.length-1,k));seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
+$("revealBtn").onclick=next;
+$("resetBtn").onclick=()=>{clearTimeout(timer);timer=null;prog[i]={picks:[],qi:0,wait:false};STEPS[i].qs.forEach(q=>{q.order=shuffle(q.options.map((_,k)=>k))});render();window.scrollTo({top:0})};
 $("prevBtn").onclick=()=>go(i-1);
 $("nextBtn").onclick=()=>go(i+1);
 document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.target.closest&&e.target.closest("input,textarea"))return;
-  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();advance()}
+  const k=e.key.toUpperCase(),pos=KEYS.indexOf(k)>=0?KEYS.indexOf(k):["1","2","3","4"].indexOf(e.key);
+  if(pos>=0&&!prog[i].wait&&!stepDone(i)){const q=STEPS[i].qs[answered(i)];if(q&&q.order[pos]!=null){e.preventDefault();choose(q.order[pos])}return}
+  if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();next()}
   else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
-  else if(e.key==="h"||e.key==="H"){shown=0;render()}
 });
 const m=/^#s(\d+)$/.exec(location.hash);go(m?(+m[1]-1):0);
 })();
