@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Math Bracket Solo | Final Exam Review | District 214 Accounting</title>
+<title>Math Bracket Solo | Hersey Final Exam Review | District 214 Accounting</title>
 <meta name="description" content="Play the Math Bracket on your own: quick final-exam calculations against 15 computer players in pods of 4. Win your pod to reach the Final Four.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,13 +209,13 @@ function endGame(champ,next,ranked){
     <p style="font-size:1.2em;margin:0 0 6px"><b>${T.right} of ${T.asked}</b> right (${acc}%).</p>
     ${ranked?`<div class="pods">${podCards(ranked,next)}</div>`:""}
     ${T.missed.length?`<div class="lab">Review your misses (${T.missed.length})</div><ol class="rev">${T.missed.map(m=>`<li><b>${esc(m.q.find)}</b>: ${esc(m.q.story)} ${m.q.g.map(g=>esc(g.join(" ")) ).join(", ")}<br><span style="color:var(--ok);font-weight:700">${ansTxt(m.q)}</span> <span class="muted">${esc(m.q.work)}</span></li>`).join("")}</ol>`:`<p>No misses. Clean run!</p>`}
-    <div class="row" style="margin-top:12px"><button class="btn" id="again">Play again</button><button class="btn sec" id="set">Change settings</button><a class="btn sec" href="/final-exam/" style="text-decoration:none">Final Exam Review</a></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="btn" id="again">Play again</button><button class="btn sec" id="set">Change settings</button><a class="btn sec" href="/final-exam/" style="text-decoration:none">Hersey Final Exam Review</a></div></div>`;
   $("#again").onclick=newGame;$("#set").onclick=setup;
 }
 function setup(){
   clearInterval(TICK);
   const chip=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</div>`;
-  app.innerHTML=`<div class="card"><div class="kick">Final Exam Review · Chapters 1 to 12</div><h1>Math Bracket Solo</h1>
+  app.innerHTML=`<div class="card"><div class="kick">Hersey Final Exam Review · Chapters 1 to 12</div><h1>Math Bracket Solo</h1>
     <p style="font-size:1.1em;margin:0 0 4px">You against 15 computer players. You're put in a <b>pod of 4</b>, and every question has fresh numbers: <b>type the answer</b>. Right answers score 500 to 1,000 (faster scores more), and the <b>first right answer in your pod gets +250</b>. Win your pod (or be one of the best runners-up) to advance: 16 → 8 → Final Four → champion.</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="go" style="font-size:1.2em">Play ▶</button><span class="muted">Grab scratch paper and a calculator.</span></div>
     <div class="lab">Your name</div><input class="nm" id="nm" maxlength="20" placeholder="Your name" value="${esc(S.name)}">

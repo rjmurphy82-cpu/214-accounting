@@ -236,7 +236,7 @@ SET.skills = (SET.skills || []).filter(s => MK[s]); if (!SET.skills.length) SET.
 const saveSet = () => L.store.set("bracketSet", SET);
 const chipRow = (id, opts, cur) => `<div class="chips" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
 if (L.ROLE === "teacher") L.host({
-  game: GAME, name: "Math <span>Bracket</span>", plain: "Math Bracket", studentPath: "/final-exam/bracket", unitCap: "Player", kicker: "Final Exam Review · Chapters 1 to 12",
+  game: GAME, name: "Math <span>Bracket</span>", plain: "Math Bracket", studentPath: "/final-exam/bracket", unitCap: "Player", kicker: "Hersey Final Exam Review · Chapters 1 to 12",
   setupHTML: () => `<p style="font-size:1.1em">Live bracket of quick final-exam calculations. Players are split into <b>pods of 4</b>. Each question gets fresh numbers, and students <b>type the answer</b> on their iPads. Right answers score 500 to 1,000 (faster scores more), and the <b>first right answer in each pod gets +250</b>. After each round, every pod winner advances plus the best runners-up across the class (about half move on). Players get new pods each round, scores reset, and it ends with the <b>Final Four</b>. Knocked-out players keep answering for Comeback points.</p>
     <div class="fld"><label>Time per question</label>${chipRow("secs", [[30, "30 sec"], [45, "45 sec"], [60, "60 sec"], [90, "90 sec"]], SET.secs)}</div>
     <div class="fld"><label>Questions per round</label>${chipRow("per", [[2, "2"], [3, "3"], [4, "4"]], SET.per)}</div>
