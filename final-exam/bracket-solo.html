@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Math Bracket Solo | Final Exam Review | District 214 Accounting</title>
+<meta name="description" content="Play the Math Bracket on your own: quick final-exam calculations against 15 computer players in pods of 4. Win your pod to reach the Final Four.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C1102F;--ink:#111;--paper:#fff;--bg:#F4F3F3;--muted:#5C5C5C;--line:rgba(17,17,17,.14);--ok:#1E8449;--okbg:#E9F6EE;--nobg:#FBE7EA;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--fs:1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:calc(18px * var(--fs))/1.4 var(--body);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:8px 14px}
+.bar img{height:30px;border-radius:4px;display:block}
+.bar .t{font-family:var(--display);font-size:21px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t span{color:#ff8a9b}
+.tb{background:#2b2b2b;color:#fff;border-radius:9px;padding:7px 11px;font-weight:700;font-size:15px;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:16px clamp(12px,3vw,28px) 40px}
+.kick{font-size:.75em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+h1{font-family:var(--display);font-size:2.2em;line-height:1.05;margin:4px 0 8px}
+h2{font-family:var(--display);font-size:1.6em;margin:0 0 6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.muted{color:var(--muted)}
+.btn{background:var(--red);color:#fff;border-radius:11px;padding:12px 22px;font-weight:700;font-size:1.05em}
+.btn.sec{background:#e5e5e5;color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lab{font-size:.75em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:6px 13px;font-weight:700;font-size:.9em}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+input.nm{font:inherit;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:min(320px,100%)}
+.game{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.game{grid-template-columns:1fr}}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:3px 12px;font-size:.75em;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.story{font-size:1.3em;margin:10px 0}
+.mbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.mbg div{background:var(--bg);border-radius:10px;padding:7px 12px}
+.mbg small{display:block;font-size:.8em;font-weight:600;color:var(--muted)}
+.mbg b{font-family:var(--display);font-size:1.45em;font-weight:600;font-variant-numeric:tabular-nums}
+.find{font-family:var(--display);font-size:1.9em;line-height:1.1;margin:14px 0 4px}
+.mans{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mans .u{font-family:var(--display);font-size:2em}
+.mans input{flex:1;min-width:0;font:600 2em var(--display);padding:10px 14px;border:3px solid var(--ink);border-radius:12px;font-variant-numeric:tabular-nums}
+.mans .btn{font-size:1.25em;padding:14px 22px}
+.clock{height:14px;background:#e5e5e5;border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.clock i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.clock i.late{background:var(--red)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.secs{font-family:var(--display);font-size:1.6em;font-variant-numeric:tabular-nums}
+.pod{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pod .ph{font-family:var(--display);font-size:1.35em;color:var(--red)}
+.pm{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:1.02em}
+.pm.me{background:#111;color:#fff}
+.pm .n{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm .st{font-size:.82em;font-weight:700;color:var(--muted)}
+.pm.me .st{color:#ccc}
+.pm .sc{font-family:var(--display);font-size:1.2em;font-variant-numeric:tabular-nums}
+.pm .gn{color:var(--ok);font-weight:700;font-size:.85em}
+.pm.me .gn{color:#7be3a3}
+.pm .x{color:var(--red);font-weight:700;font-size:.85em}
+.pm.adv{outline:3px solid var(--ok)}
+.pm.out{opacity:.45}
+.res{border-radius:14px;padding:14px 18px;margin-top:12px}
+.res.ok{background:var(--okbg);border-left:8px solid var(--ok)}
+.res.no{background:var(--nobg);border-left:8px solid var(--red)}
+.res .h{font-family:var(--display);font-size:2em;line-height:1}
+.res .a{font-family:var(--display);font-size:2.4em;line-height:1.1}
+.pods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.pill{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85em}
+.brk{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.brk span{background:#e5e5e5;border-radius:8px;padding:4px 10px;font-weight:700;font-size:.85em}
+.brk span.on{background:var(--red);color:#fff}
+.brk span.done{background:#111;color:#fff}
+ol.rev li{margin:8px 0}
+.big{font-family:var(--display);font-size:3.2em;line-height:1}
+</style>
+<script defer src="/_vercel/insights/script.js"></script></head>
+<body>
+<div class="bar"><a href="/final-exam/"><img src="/logo-214.png" alt="District 214"></a><div class="t">Math <span>Bracket</span> Solo</div>
+  <button class="tb" id="aM" aria-label="Smaller text">A−</button><button class="tb" id="aP" aria-label="Bigger text">A+</button><a class="tb" href="/final-exam/bracket">Live game</a></div>
+<div class="wrap" id="app"></div>
+<script src="/num-commas.js"></script>
+<script src="/final-exam/mathq.js"></script>
+<script>
+"use strict";
+/* Math Bracket Solo: you + 15 computer players, pods of 4, same scoring as the live game.
+   Right answers score 500 to 1,000 (faster = more); the first right answer in each pod gets +250.
+   Each round, pod winners advance plus the best runners-up (16 → 8 → Final Four → champion). */
+(function(){
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const comma=n=>Number(n).toLocaleString("en-US");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const {SKILLS,makeQ,ansTxt,isRight,money,c2}=window.MATHQ;
+const num=s=>{const t=String(s).replace(/[$,\s]/g,"");return t===""?NaN:Number(t)};
+let S=Object.assign({name:"",secs:60,per:3,fin:5,level:"varsity",skills:SKILLS.map(s=>s[0]),fs:1},store.get("mbSolo",{}));
+S.skills=S.skills.filter(id=>SKILLS.some(s=>s[0]===id));if(!S.skills.length)S.skills=SKILLS.map(s=>s[0]);
+const save=()=>store.set("mbSolo",S);
+const setFS=v=>{S.fs=Math.max(.8,Math.min(1.8,Math.round(v*10)/10));document.documentElement.style.setProperty("--fs",S.fs);save()};
+$("#aM").onclick=()=>setFS(S.fs-.1);$("#aP").onclick=()=>setFS(S.fs+.1);setFS(S.fs);
+function beep(f,d,v){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(c.destination);const t=c.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+
+const LEVELS={rookie:{label:"Rookie",acc:.5,sp:[.5,.95]},varsity:{label:"Varsity",acc:.68,sp:[.35,.85]},allstate:{label:"All-State",acc:.82,sp:[.25,.7]}};
+const BOTN=["Ava","Ben","Cal","Dee","Eli","Fay","Gus","Hana","Ivan","Jade","Kai","Luz","Milo","Nia","Owen","Priya","Quinn","Rosa","Sam","Theo","Uma","Vic","Wes","Yara","Zane"];
+const PODS="ABCDEFGH";
+const advanceCount=n=>n<=4?1:n<=8?4:Math.ceil(n/2);
+function makePods(ids){const a=shuffle(ids),n=a.length;if(n<=4)return [a];const k=Math.ceil(n/4),p=Array.from({length:k},()=>[]);a.forEach((x,i)=>p[i%k].push(x));return p}
+
+let T=null; // tournament
+function newGame(){
+  const lv=LEVELS[S.level],bots=shuffle(BOTN).slice(0,15).map((n,i)=>({id:"b"+i,name:n,acc:Math.min(.95,Math.max(.3,lv.acc+(Math.random()-.5)*.24)),sp:lv.sp}));
+  T={players:{me:{id:"me",name:S.name||"You",me:true}},round:0,alive:[],log:[],right:0,asked:0,missed:[],out:null,place:null};
+  bots.forEach(b=>T.players[b.id]=b);T.alive=Object.keys(T.players);startRound();
+}
+const nm=id=>T.players[id].name;
+function startRound(){
+  T.round++;T.pods=makePods(T.alive);T.sc={};T.rt={};T.qi=0;T.used=[];T.final=T.alive.length<=4;T.total=T.final?S.fin:S.per;
+  T.alive.forEach(id=>{T.sc[id]=0;T.rt[id]=0});
+  const myPod=T.pods.findIndex(p=>p.includes("me"));T.myPod=myPod;
+  app.innerHTML=`<div class="card">${bracketStrip()}<div class="kick">${T.final?"The championship":`Round ${T.round} · ${T.alive.length} players · ${T.pods.length} pods`}</div>
+    <h1>${T.final?"Final Four":`Round ${T.round}: Pod ${PODS[myPod]}`}</h1>
+    <p style="font-size:1.15em;margin:0 0 6px">${T.final?`${T.total} questions. Highest score is the champion.`:`${T.total} questions. Win your pod and you're in. The best runners-up advance too: <b>${advanceCount(T.alive.length)} of ${T.alive.length}</b> move on.`} Scores start at 0.</p>
+    <div class="pod" style="max-width:460px"><div class="ph">${T.final?"The Final Four":"Your pod"}</div>${T.pods[myPod].map(id=>`<div class="pm ${id==="me"?"me":""}"><span class="n">${esc(nm(id))}</span></div>`).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="go" style="font-size:1.2em">Start ${T.final?"the final":"Round "+T.round} ▶</button></div></div>`;
+  $("#go").onclick=ask;$("#go").focus();
+}
+function bracketStrip(){
+  const sizes=[16];let n=16;while(n>4){n=advanceCount(n);sizes.push(n)}
+  return `<div class="brk">${sizes.map((n,i)=>`<span class="${i+1===T.round?"on":i+1<T.round?"done":""}">${n>4?"Round "+(i+1)+": "+n:"Final Four"}</span>`).join("")}<span class="${T.place===1?"on":""}">🏆 Champion</span></div>`;
+}
+let TICK=null;
+function ask(){
+  const q=makeQ(S.skills,T.used);T.used.push(q.id);T.q=q;const lim=S.secs*1000;T.lim=lim;
+  // every bot in the tournament gets a time and a right/wrong result now
+  T.bot={};T.alive.forEach(id=>{const p=T.players[id];if(p.me)return;const f=p.sp[0]+Math.random()*(p.sp[1]-p.sp[0]);T.bot[id]={t:Math.round(f*lim),ok:Math.random()<p.acc}});
+  T.mine=null;T.t0=performance.now()+2500;T.live=true;
+  const pod=T.pods[T.myPod];
+  app.innerHTML=`<div class="game"><div class="card">
+      <div class="ctop"><span class="tag">${esc(q.tag)}</span><span class="pill">${T.final?"Final Four":"Round "+T.round} · Q${T.qi+1} of ${T.total}</span><span class="secs" id="secs"></span></div>
+      <div class="clock"><i id="clk" style="width:100%"></i></div>
+      <div class="story">${esc(q.story)}</div>${q.g.length?`<div class="mbg">${q.g.map(([a,b])=>`<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join("")}</div>`:""}
+      <div class="find">Find: ${esc(q.find)}</div>
+      <div class="mans"><span class="u">$</span><input id="ans" inputmode="decimal" autocomplete="off" aria-label="${esc(q.find)}" disabled placeholder="get ready..."><button class="btn" id="sub" disabled>Lock in</button></div>
+      <div id="err" style="color:var(--red);font-weight:700;min-height:1.4em"></div></div>
+    <div class="pod"><div class="ph">Pod ${PODS[T.myPod]} · ${T.final?"Final Four":"Round "+T.round}</div><div id="podlive"></div><p class="muted" style="margin:8px 0 0;font-size:.9em">First right answer in the pod gets +250.</p></div></div>`;
+  const inp=$("#ans"),go=()=>{if(!T.live)return;const v=num(inp.value);if(!isFinite(v)){$("#err").textContent="Type a number.";inp.focus();return}T.mine={v,t:performance.now()-T.t0};beep(740,.08);T.live=false;finish()};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};$("#sub").onclick=go;
+  clearInterval(TICK);TICK=setInterval(()=>{
+    const el=performance.now()-T.t0;
+    if(el<0){$("#secs").textContent="Ready "+Math.ceil(-el/1000);renderPodLive(0);return}
+    if(inp.disabled){inp.disabled=false;$("#sub").disabled=false;inp.placeholder="";inp.focus()}
+    const left=Math.max(0,T.lim-el);$("#secs").textContent=Math.ceil(left/1000);const c=$("#clk");c.style.width=(left/T.lim*100)+"%";c.className=left<T.lim*.2?"late":"";
+    renderPodLive(el);
+    if(left<=0&&T.live){T.live=false;finish()}
+  },150);
+}
+function renderPodLive(el){
+  const box=$("#podlive");if(!box)return;
+  box.innerHTML=T.pods[T.myPod].map(id=>{const me=id==="me",b=T.bot[id],locked=me?!!T.mine:b&&el>=b.t;
+    return `<div class="pm ${me?"me":""}"><span class="n">${esc(nm(id))}</span><span class="st">${locked?"✔ locked in":"thinking..."}</span><span class="sc">${comma(T.sc[id]||0)}</span></div>`}).join("");
+}
+function finish(){
+  clearInterval(TICK);const q=T.q,res={};T.asked++;
+  // score everyone still in the bracket
+  T.alive.forEach(id=>{let ok,t;if(id==="me"){ok=!!(T.mine&&isRight(q,T.mine.v));t=T.mine?T.mine.t:T.lim}else{ok=T.bot[id].ok;t=T.bot[id].t}
+    const pts=ok?Math.round(1000-500*Math.min(1,Math.max(0,t/T.lim))):0;res[id]={ok,t,pts,bonus:0}});
+  T.pods.forEach(p=>{let best=null;p.forEach(id=>{if(res[id].ok&&(!best||res[id].t<res[best].t))best=id});if(best){res[best].pts+=250;res[best].bonus=1}});
+  Object.entries(res).forEach(([id,r])=>{T.sc[id]+=r.pts;T.rt[id]+=r.ok?1:0});
+  T.qi++;const mine=res.me;if(mine.ok){T.right++;beep(880,.12);setTimeout(()=>beep(1175,.16),120)}else{beep(200,.25);T.missed.push({q,v:T.mine&&T.mine.v})}
+  const last=T.qi>=T.total,pod=T.pods[T.myPod],rank=podRank(pod);
+  app.innerHTML=`<div class="game"><div class="card">
+      <div class="ctop"><span class="tag">${esc(q.tag)}</span><span class="pill">${T.final?"Final Four":"Round "+T.round} · Q${T.qi} of ${T.total}</span></div>
+      <div class="story">${esc(q.story)}</div>${q.g.length?`<div class="mbg">${q.g.map(([a,b])=>`<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join("")}</div>`:""}
+      <div class="find">Find: ${esc(q.find)}</div>
+      <div class="res ${mine.ok?"ok":"no"}"><div class="h">${mine.ok?`Correct! +${comma(mine.pts)}${mine.bonus?" (Pod Bonus!)":""}`:T.mine?"Not this time":"Out of time"}</div>
+        <div class="a">${ansTxt(q)}</div>${!mine.ok&&T.mine?`<div class="muted">You typed ${money(T.mine.v,q.cents)}</div>`:""}<div style="font-size:1.1em;margin-top:6px">${esc(q.work)}</div></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="nx" style="font-size:1.15em">${last?(T.final?"Crown the champion ▶":"Round results ▶"):`Question ${T.qi+1} ▶`}</button></div></div>
+    <div class="pod"><div class="ph">Pod ${PODS[T.myPod]} standings</div>${rank.map((id,j)=>`<div class="pm ${id==="me"?"me":""}"><span class="n">${j===0&&T.sc[id]?"👑 ":""}${esc(nm(id))}</span>${res[id].ok?`<span class="gn">+${comma(res[id].pts)}${res[id].bonus?" ★":""}</span>`:`<span class="x">✗</span>`}<span class="sc">${comma(T.sc[id])}</span></div>`).join("")}
+      <p class="muted" style="margin:8px 0 0;font-size:.9em">★ = Pod Bonus. ${T.final?"":`${advanceCount(T.alive.length)} of ${T.alive.length} advance: every pod winner plus the best runners-up.`}</p></div></div>`;
+  $("#nx").onclick=()=>last?endRound():ask();$("#nx").focus();
+}
+function podRank(p){return p.slice().sort((a,b)=>T.sc[b]-T.sc[a]||T.rt[b]-T.rt[a]||(a==="me"?-1:b==="me"?1:0))}
+function endRound(){
+  const ranked=T.pods.map(podRank),winners=ranked.map(r=>r[0]),k=advanceCount(T.alive.length);
+  const rest=ranked.flatMap(r=>r.slice(1)).sort((a,b)=>T.sc[b]-T.sc[a]||T.rt[b]-T.rt[a]);
+  const next=winners.concat(rest.slice(0,Math.max(0,k-winners.length)));
+  const inIt=next.includes("me");
+  if(T.final){const champ=winners[0];T.place=champ==="me"?1:ranked[0].indexOf("me")+1;return endGame(champ)}
+  if(!inIt){T.out=T.round;T.place=T.alive.length-(ranked[T.myPod].indexOf("me"))+0;return endGame(null,next,ranked)}
+  beep(660,.1);setTimeout(()=>beep(990,.2),120);
+  app.innerHTML=`<div class="card">${bracketStrip()}<div class="kick">Round ${T.round} results</div><h1>You advance! 🎉</h1>
+    <p style="font-size:1.15em;margin:0">${winners.includes("me")?"You won your pod.":"You made it as a wild card (one of the best runners-up)."} ${next.length<=4?"Next up: the <b>Final Four</b>.":`${next.length} players left.`}</p>
+    <div class="pods">${podCards(ranked,next)}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="go" style="font-size:1.2em">${next.length<=4?"On to the Final Four":"Round "+(T.round+1)} ▶</button></div></div>`;
+  T.alive=next;$("#go").onclick=startRound;$("#go").focus();
+}
+function podCards(ranked,next){return ranked.map((r,i)=>`<div class="pod"><div class="ph">Pod ${PODS[i]}</div>${r.map((id,j)=>`<div class="pm ${id==="me"?"me":""} ${next.includes(id)?"adv":"out"}"><span class="n">${esc(nm(id))}</span><span class="st">${next.includes(id)?(j===0?"Pod winner":"Wild card"):"Out"}</span><span class="sc">${comma(T.sc[id])}</span></div>`).join("")}</div>`).join("")}
+function endGame(champ,next,ranked){
+  const won=champ==="me",acc=T.asked?Math.round(T.right/T.asked*100):0;
+  if(won)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.3,.07),k*140));
+  const headline=won?"🏆 Champion!":champ?`${esc(nm(champ))} wins it. You finished #${T.place} in the Final Four.`:`Knocked out in Round ${T.out}`;
+  app.innerHTML=`<div class="card">${bracketStrip()}<div class="kick">Math Bracket Solo · ${LEVELS[S.level].label}</div><h1>${headline}</h1>
+    <p style="font-size:1.2em;margin:0 0 6px"><b>${T.right} of ${T.asked}</b> right (${acc}%).</p>
+    ${ranked?`<div class="pods">${podCards(ranked,next)}</div>`:""}
+    ${T.missed.length?`<div class="lab">Review your misses (${T.missed.length})</div><ol class="rev">${T.missed.map(m=>`<li><b>${esc(m.q.find)}</b>: ${esc(m.q.story)} ${m.q.g.map(g=>esc(g.join(" ")) ).join(", ")}<br><span style="color:var(--ok);font-weight:700">${ansTxt(m.q)}</span> <span class="muted">${esc(m.q.work)}</span></li>`).join("")}</ol>`:`<p>No misses. Clean run!</p>`}
+    <div class="row" style="margin-top:12px"><button class="btn" id="again">Play again</button><button class="btn sec" id="set">Change settings</button><a class="btn sec" href="/final-exam/" style="text-decoration:none">Final Exam Review</a></div></div>`;
+  $("#again").onclick=newGame;$("#set").onclick=setup;
+}
+function setup(){
+  clearInterval(TICK);
+  const chip=(id,opts,cur)=>`<div class="chips" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</div>`;
+  app.innerHTML=`<div class="card"><div class="kick">Final Exam Review · Chapters 1 to 12</div><h1>Math Bracket Solo</h1>
+    <p style="font-size:1.1em;margin:0 0 4px">You against 15 computer players. You're put in a <b>pod of 4</b>, and every question has fresh numbers: <b>type the answer</b>. Right answers score 500 to 1,000 (faster scores more), and the <b>first right answer in your pod gets +250</b>. Win your pod (or be one of the best runners-up) to advance: 16 → 8 → Final Four → champion.</p>
+    <div class="row" style="margin-top:10px"><button class="btn" id="go" style="font-size:1.2em">Play ▶</button><span class="muted">Grab scratch paper and a calculator.</span></div>
+    <div class="lab">Your name</div><input class="nm" id="nm" maxlength="20" placeholder="Your name" value="${esc(S.name)}">
+    <div class="lab">Computer players</div>${chip("level",Object.entries(LEVELS).map(([k,v])=>[k,v.label]),S.level)}
+    <div class="lab">Time per question</div>${chip("secs",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"]],S.secs)}
+    <div class="lab">Questions per round</div>${chip("per",[[2,"2"],[3,"3"],[4,"4"]],S.per)}
+    <div class="lab">Skills in the mix</div><div class="chips" id="sk">${SKILLS.map(([id,n])=>`<button data-s="${id}" aria-pressed="${S.skills.includes(id)}">${n}</button>`).join("")}</div></div>`;
+  [["level",false],["secs",true],["per",true]].forEach(([id,isNum])=>document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{S[id]=isNum?+b.dataset.v:b.dataset.v;save();document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+  document.querySelectorAll("#sk button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,on=S.skills.includes(id);if(on&&S.skills.length===1)return;S.skills=on?S.skills.filter(x=>x!==id):S.skills.concat(id);b.setAttribute("aria-pressed",!on);save()});
+  $("#nm").oninput=e=>{S.name=e.target.value.trim();save()};
+  $("#go").onclick=newGame;
+}
+setup();
+window.__MBS={get T(){return T}};
+})();
+</script>
+</body>
+</html>

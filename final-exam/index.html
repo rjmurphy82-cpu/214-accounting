@@ -20,8 +20,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--body)}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--redtext)}
 h1{font-family:var(--display);font-size:clamp(40px,6vw,66px);line-height:1;margin:6px 0 10px}
 .lede{max-width:64ch;color:var(--muted);margin:0 0 22px}
-.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media (max-width:860px){.big{grid-template-columns:1fr}}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1000px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.big{grid-template-columns:1fr}}
 .card{display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:18px 20px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.1)}
 .card .tag{align-self:flex-start;background:#111;color:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -51,6 +52,7 @@ tr.tot td{font-weight:700;border-top:2px solid #111}
   <div class="big">
     <a class="card" href="/practice-final-exam-review.html"><span class="tag">Start here</span><h2>Review Simulation</h2><p>All 90 questions from the Final Exam Study Guide: the 18 Concept Check questions, then a practice problem for every exam section. Right answers move on; misses show the correction.</p><span class="go">Open →</span></a>
     <a class="card" href="/final-exam/tennis"><span class="tag">Solo game</span><h2>Final Exam Tennis</h2><p>The same questions as a tennis match on your iPad. Answer right and fast to hit a winner, get 3 in a row to win the point, and miss one to miss the ball.</p><span class="go">Play →</span></a>
+    <a class="card" href="/final-exam/bracket-solo"><span class="tag">Solo game</span><h2>Math Bracket Solo</h2><p>The Math Bracket on your own: quick final-exam calculations against 15 computer players. Win your pod, make the Final Four, take the title.</p><span class="go">Play →</span></a>
     <a class="card" href="/final-exam/bracket"><span class="tag">Live in class</span><h2>Math Bracket</h2><p>Quick final-exam calculations in pods of 4. Type the number, be the first right in your pod, and advance to the Final Four. Join with the code on the board.</p><span class="go">Join →</span></a>
   </div>
 
