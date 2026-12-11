@@ -60,6 +60,7 @@ canvas{display:block;width:100%;height:100%}
 .clock i.mid{background:#E0A100}.clock i.late{background:var(--red)}
 .clock b{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.35)}
 .qbtn{background:#eee;border-radius:9px;padding:.3em .7em;font-weight:700;font-size:.8em;white-space:nowrap}
+.ctx{background:#FFF1E7;border-left:6px solid #E76728;border-radius:10px;padding:.35em .7em;font-size:1.1em;margin:.25em 0 0}
 .ask{font-weight:700;font-size:1.45em;line-height:1.25;margin:.3em 0 .6em}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -258,7 +259,7 @@ function renderQ(){
   panel.classList.add("game");
   const it=G.item,q=it.q,o=G.order,je=isJE(q.options[0]);
   const data=dataOf(it.s);
-  const qa=`<div class="ask">${esc(q.ask)}</div>
+  const qa=`${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:""}<div class="ask">${esc(q.ask)}</div>
     <div class="opts ${je?"two":""}">${o.map((oi,k)=>`<button class="opt" data-i="${oi}"><span class="k">${"ABCD"[k]}</span>${optHTML(q.options[oi])}</button>`).join("")}</div><div id="fb"></div>`;
   panel.innerHTML=`<div class="qtop"><span class="qtag">${esc(it.s.label)} · ${esc(it.s.tag)}</span><div class="clock"><i id="clk" style="width:100%"></i><b style="left:${(1-FAST)*100}%" title="Answer before here for a winner"></b></div><button class="qbtn" id="quit">Quit</button></div>
     ${data.length?`<div class="qgrid"><div class="data"><div class="dh">${esc(it.s.heading)}</div>${data.map(g=>g.table?tableHTML(g.table):`<p>${esc(g.p)}</p>`).join("")}</div><div class="qside">${qa}</div></div>`:qa}`;
