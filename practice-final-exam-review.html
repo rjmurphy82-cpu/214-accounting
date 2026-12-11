@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hersey Final Exam Review Simulation | District 214 Accounting</title>
-<meta name="description" content="Every question from the Financial Accounting Final Exam Study Guide, Chapters 1 to 12, as a multiple-choice simulation: right answers move on, wrong answers show the correction.">
+<meta name="description" content="Every question from the Financial Accounting Hersey Final Exam Study Guide, Chapters 1 to 12, as a multiple-choice simulation: right answers move on, wrong answers show the correction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -288,9 +288,9 @@ table th{font-size:18px}
       <a href="chapter-2.html"><span class="ch">2</span>Left Side, Right Side</a>
       <a href="chapter-1.html"><span class="ch">1</span>Keep It Balanced</a>
       <div class="ng">Interactive Practices</div>
-      <div class="nch">Final Exam</div>
+      <div class="nch">Hersey Final Exam</div>
       <a href="practice-final-exam-review.html" aria-current="page"><span class="ch">F</span>Hersey Final Exam Review Simulation</a>
-      <div class="nch">Final Exam</div>
+      <div class="nch">Hersey Final Exam</div>
       <a href="practice-final-exam-review.html"><span class="ch">F</span>Hersey Final Exam Review Simulation</a>
       <div class="nch">Chapter 12</div>
       <a href="practice-ch12-cash-flows.html"><span class="ch">12</span>Cash Flows Simulation</a>
@@ -334,12 +334,12 @@ table th{font-size:18px}
   <div class="scrim" id="scrim"></div>
   <main class="main"><div class="inner">
   <div class="top">
-    <span><a href="/#practices">Interactive Practices</a> / Final Exam</span>
+    <span><a href="/#practices">Interactive Practices</a> / Hersey Final Exam</span>
     <span class="sp"></span>
     <div class="size" id="szTop" role="group" aria-label="Text size"><span class="szl">Text size</span><button type="button" data-d="-1" aria-label="Smaller text">A−</button><button type="button" data-d="0" class="pct" aria-label="Reset text size">100%</button><button type="button" data-d="1" class="big" aria-label="Bigger text">A+</button></div>
   </div>
   <h1>Hersey Final Exam Review Simulation</h1>
-  <p class="sub">Every question from your Final Exam Study Guide, Chapters 1 to 12: the 18 Concept Check questions, then a practice problem for every exam section. Pick an answer: get it right and you move on, miss it and you see the correction. Your first-try score is under each question.</p>
+  <p class="sub">Every question from your Hersey Final Exam Study Guide, Chapters 1 to 12: the 18 Concept Check questions, then a practice problem for every exam section. Pick an answer: get it right and you move on, miss it and you see the correction. Your first-try score is under each question.</p>
   <nav class="strip" id="strip" aria-label="Steps"></nav>
   <div class="sim">
     <article class="card">
@@ -369,7 +369,7 @@ const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cu
 </script>
 <script>
 "use strict";
-/* Hersey Final Exam Review Simulation: every question from the Financial Accounting Final Exam Study Guide (Parts 2 and 3), as multiple choice.
+/* Hersey Final Exam Review Simulation: every question from the Financial Accounting Hersey Final Exam Study Guide (Parts 2 and 3), as multiple choice.
    Each step has qs: [{ask, options (first one is correct, shuffled on load), fix (shown when wrong), show (reveal shown after answering)}].
    show.je = journal rows [account, debit, credit]; show.jes = several entries. */
 const J=(...rows)=>rows.map(([a,d,c])=>d?`Dr ${a}   ${d}`:`Cr ${a}   ${c}`).join("\n");
@@ -774,7 +774,7 @@ function posts(){
 function panel(){
   const L=$("ledger");L.innerHTML="";const p=STEPS[i];
   const n=el("div","nrv");const r1=el("div","r big");r1.appendChild(el("span",null,SECS[p.sec][0]));n.appendChild(r1);
-  const r2=el("div","r");r2.appendChild(el("span",null,"Final exam section: "+SECS[p.sec][1]+" points"));n.appendChild(r2);L.appendChild(n);
+  const r2=el("div","r");r2.appendChild(el("span",null,"Hersey final exam section: "+SECS[p.sec][1]+" points"));n.appendChild(r2);L.appendChild(n);
   const k=el("div","eqbox");k.appendChild(el("div","tn","Key ideas"));const u=el("ul","cheat");(p.cheat||[]).forEach(x=>u.appendChild(el("li",null,x)));k.appendChild(u);L.appendChild(k);
   const w=el("div","tbw"),t=el("table","tb"),hd=el("thead"),hr=el("tr");["Exam section","First try"].forEach((h,c)=>hr.appendChild(el("th",c?"n":null,h)));hd.appendChild(hr);t.appendChild(hd);
   const tb=el("tbody");let R=0,T=0;

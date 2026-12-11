@@ -156,7 +156,7 @@ function podCards(st, opts) {
 function hostRender(fresh) {
   const st = ST();
   if (L.H.view === "finale" || L.H.view === "standings") { if (!fresh) return }
-  if (st.phase === "end") { clearInterval(HT); if (fresh) L.finale("Math Bracket · Final Exam", null); return }
+  if (st.phase === "end") { clearInterval(HT); if (fresh) L.finale("Math Bracket · Hersey Final Exam", null); return }
   L.stopFireworks(); L.H.view = "";
   if (st.phase === "lobby") { clearInterval(HT); return L.lobby({ how: `<b>Everyone on their own iPad</b>, with scratch paper and a calculator. Players are split into pods of 4. Type the number: fast right answers score more, and the first right answer in each pod earns +250. Pod winners and the best runners-up advance until the Final Four.`, startLabel: "Build the bracket", unit: "player", units: "players", min: 2, onStart: startBracket }) }
   if (st.phase === "q") return hostQ(fresh);
@@ -237,7 +237,7 @@ const saveSet = () => L.store.set("bracketSet", SET);
 const chipRow = (id, opts, cur) => `<div class="chips" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
 if (L.ROLE === "teacher") L.host({
   game: GAME, name: "Math <span>Bracket</span>", plain: "Math Bracket", studentPath: "/final-exam/bracket", unitCap: "Player", kicker: "Hersey Final Exam Review · Chapters 1 to 12",
-  setupHTML: () => `<p style="font-size:1.1em">Live bracket of quick final-exam calculations. Players are split into <b>pods of 4</b>. Each question gets fresh numbers, and students <b>type the answer</b> on their iPads. Right answers score 500 to 1,000 (faster scores more), and the <b>first right answer in each pod gets +250</b>. After each round, every pod winner advances plus the best runners-up across the class (about half move on). Players get new pods each round, scores reset, and it ends with the <b>Final Four</b>. Knocked-out players keep answering for Comeback points.</p>
+  setupHTML: () => `<p style="font-size:1.1em">Live bracket of quick Hersey final exam calculations. Players are split into <b>pods of 4</b>. Each question gets fresh numbers, and students <b>type the answer</b> on their iPads. Right answers score 500 to 1,000 (faster scores more), and the <b>first right answer in each pod gets +250</b>. After each round, every pod winner advances plus the best runners-up across the class (about half move on). Players get new pods each round, scores reset, and it ends with the <b>Final Four</b>. Knocked-out players keep answering for Comeback points.</p>
     <div class="fld"><label>Time per question</label>${chipRow("secs", [[30, "30 sec"], [45, "45 sec"], [60, "60 sec"], [90, "90 sec"]], SET.secs)}</div>
     <div class="fld"><label>Questions per round</label>${chipRow("per", [[2, "2"], [3, "3"], [4, "4"]], SET.per)}</div>
     <div class="fld"><label>Questions in the Final Four</label>${chipRow("fin", [[3, "3"], [5, "5"], [7, "7"]], SET.fin)}</div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Final Exam Tennis: Hersey vs. Prospect | District 214 Accounting</title>
-<meta name="description" content="Final exam review as a tennis match: answer the study guide questions fast to hit winners. Miss one and you miss the ball.">
+<title>Hersey Final Exam Tennis: Hersey vs. Prospect | District 214 Accounting</title>
+<meta name="description" content="Hersey final exam review as a tennis match: answer the study guide questions fast to hit winners. Miss one and you miss the ball.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -107,7 +107,7 @@ table.dt tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body>
 <div class="app">
-  <div class="bar"><a href="/"><img src="/logo-214.png" alt="District 214"></a><div class="t">Final Exam <span>Tennis</span>: Hersey vs. Prospect</div>
+  <div class="bar"><a href="/"><img src="/logo-214.png" alt="District 214"></a><div class="t">Hersey Final Exam <span>Tennis</span>: Hersey vs. Prospect</div>
     <button class="tb" id="aM" aria-label="Smaller text">A−</button><button class="tb" id="aP" aria-label="Bigger text">A+</button><button class="tb" id="snd" aria-label="Sound">🔊</button></div>
   <div class="court" id="court"><canvas id="cv" aria-label="Tennis court"></canvas>
     <div class="sb" id="sb"></div><div class="chips2" id="chips"></div><div class="flash" id="flash"></div></div>
@@ -331,8 +331,8 @@ function endMatch(quit){
 }
 function setup(){
   panel.classList.remove("game");G=null;B=null;newMatch();drawSB();chips();
-  panel.innerHTML=`<h2>Final Exam Tennis</h2>
-    <p style="margin:0 0 6px">Every question from your Final Exam Study Guide. <b>Answer right and fast</b> (before the line on the shot clock) to hit a <b>winner</b>. Get <b>3 right in a row</b> in one point and it's a winner too. A right answer that's slow is a return: the rally goes on, but the slower you are, the more likely you get there late. <b>A wrong answer misses the ball.</b> Score is kept like a real match.</p>
+  panel.innerHTML=`<h2>Hersey Final Exam Tennis</h2>
+    <p style="margin:0 0 6px">Every question from your Hersey Final Exam Study Guide. <b>Answer right and fast</b> (before the line on the shot clock) to hit a <b>winner</b>. Get <b>3 right in a row</b> in one point and it's a winner too. A right answer that's slow is a return: the rally goes on, but the slower you are, the more likely you get there late. <b>A wrong answer misses the ball.</b> Score is kept like a real match.</p>
     <div class="row" style="margin-bottom:6px"><button class="btn" id="go" style="font-size:1.2em">Play ▶</button><span class="muted">Set your options below, or just play.</span></div>
     <div class="lab">Your name</div><input class="nm" id="nm" maxlength="20" placeholder="Your name" value="${esc(S.name)}">
     <div class="lab">Match</div><div class="chips" id="fmt">${Object.entries(FMT).map(([k,f])=>`<button data-v="${k}" aria-pressed="${S.fmt===k}">${f.label}</button>`).join("")}</div>
