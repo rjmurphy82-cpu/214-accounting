@@ -38,19 +38,22 @@ canvas{display:block;width:100%;height:100%}
 .chip2{background:rgba(10,10,10,.85);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:calc(14px * var(--fs))}
 .chip2 b{color:#D7F23A}
 /* question panel: bottom of the screen */
-.panel{flex:1 1 auto;min-height:0;background:var(--paper);border-top:5px solid var(--red);overflow:auto;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:1.2em}
+.panel{flex:1 1 auto;min-height:0;background:var(--paper);border-top:5px solid var(--red);overflow:auto;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:calc(clamp(17px,2.5vh,34px) * var(--fs));display:flex;flex-direction:column}
+.panel.game>.opts{flex:1 0 auto;grid-auto-rows:1fr}
+.panel.game .opt{align-items:center}
+.panel.game .fb{flex:none}
 .qtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.qtag{background:var(--ink);color:#fff;border-radius:999px;padding:3px 11px;font-size:.78em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.clock{flex:1;height:16px;background:#e5e5e5;border-radius:8px;overflow:hidden;position:relative}
+.qtag{background:var(--ink);color:#fff;border-radius:999px;padding:.2em .7em;font-size:.75em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.clock{flex:1;height:.8em;background:#e5e5e5;border-radius:8px;overflow:hidden;position:relative}
 .clock i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:8px;transition:background .3s}
 .clock i.mid{background:#E0A100}.clock i.late{background:var(--red)}
 .clock b{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.35)}
-.qbtn{background:#eee;border-radius:9px;padding:5px 10px;font-weight:700;font-size:.85em;white-space:nowrap}
-.ask{font-weight:700;font-size:1.35em;line-height:1.3;margin:6px 0 14px}
+.qbtn{background:#eee;border-radius:9px;padding:.3em .7em;font-weight:700;font-size:.8em;white-space:nowrap}
+.ask{font-weight:700;font-size:1.45em;line-height:1.25;margin:.3em 0 .6em}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:560px){.opts{grid-template-columns:1fr}}
-.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:72px;font-size:1.1em}
+.opt{display:flex;gap:.6em;align-items:flex-start;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:.6em .8em;min-height:3.2em;font-size:1.25em}
 .opt .k{flex:none;background:var(--ink);color:#fff;border-radius:7px;width:1.7em;height:1.7em;display:grid;place-items:center;font-weight:700;font-size:.9em}
 .opt .t{min-width:0;flex:1;white-space:pre-line}
 .opt:active{transform:scale(.98)}
@@ -233,6 +236,7 @@ function tickClock(now){
 }
 const FAST=.45;
 function renderQ(){
+  panel.classList.add("game");
   const it=G.item,q=it.q,o=G.order,je=isJE(q.options[0]);
   const hasData=it.s.given&&it.s.given.length&&it.s.given.some(g=>g.table||g.p&&/\$\d|\d%/.test(g.p));
   panel.innerHTML=`<div class="qtop"><span class="qtag">${esc(it.s.label)} · ${esc(it.s.tag)}</span><div class="clock"><i id="clk" style="width:100%"></i><b style="left:${(1-FAST)*100}%" title="Answer before here for a winner"></b></div>${hasData?`<button class="qbtn" id="data">📋 Data</button>`:""}<button class="qbtn" id="quit">Quit</button></div>
@@ -293,7 +297,7 @@ function pointOver(w){
 }
 function nextPoint(){G.wantNext=false;G.pointDone=false;B=null;P.tx=.5;O.tx=.5;serve()}
 function endMatch(quit){
-  if(!G)return;G.live=false;const g=G;G=null;B=null;chips();
+  if(!G)return;panel.classList.remove("game");G.live=false;const g=G;G=null;B=null;chips();
   const sets=M.sets.map(s=>s.join("–")).join(", ")+(quit&&(M.g[0]||M.g[1])?(M.sets.length?", ":"")+M.g.join("–"):"");
   const acc=g.n?Math.round(g.right/g.n*100):0;
   if(!quit&&M.winner===0)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.3,.07),k*130));
@@ -304,7 +308,7 @@ function endMatch(quit){
   $("#re").onclick=start;$("#st").onclick=setup;
 }
 function setup(){
-  G=null;B=null;newMatch();drawSB();chips();
+  panel.classList.remove("game");G=null;B=null;newMatch();drawSB();chips();
   panel.innerHTML=`<h2>Final Exam Tennis</h2>
     <p style="margin:0 0 6px">Every question from your Final Exam Study Guide. <b>Answer right and fast</b> (before the line on the shot clock) to hit a <b>winner</b>. Get <b>3 right in a row</b> in one point and it's a winner too. A right answer that's slow is a return: the rally goes on, but the slower you are, the more likely you get there late. <b>A wrong answer misses the ball.</b> Score is kept like a real match.</p>
     <div class="row" style="margin-bottom:6px"><button class="btn" id="go" style="font-size:1.2em">Play ▶</button><span class="muted">Set your options below, or just play.</span></div>
