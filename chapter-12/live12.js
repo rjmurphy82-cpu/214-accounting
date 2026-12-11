@@ -165,7 +165,7 @@ async function hostSetup(err) {
   stopFireworks(); H.view = "";
   title(`${cfg.name} &nbsp;·&nbsp; Teacher`);
   const HKEY = "c12H:" + cfg.game, last = store.get(HKEY, "");
-  app().innerHTML = `<div class="panel" style="max-width:980px;margin:20px auto"><div class="kick">Chapter 12 · Statement of Cash Flows</div><h1 style="font-size:2.3em">${cfg.name}</h1>
+  app().innerHTML = `<div class="panel" style="max-width:980px;margin:20px auto"><div class="kick">${cfg.kicker || "Chapter 12 · Statement of Cash Flows"}</div><h1 style="font-size:2.3em">${cfg.name}</h1>
    ${cfg.setupHTML()}
    <div class="acts"><button class="btn" id="go">Create game</button>${MOCK ? `<span class="pill">Test mode (no database)</span>` : ""}</div>
    <h3 style="margin-top:22px">Resume a game</h3><div class="row" style="margin-top:8px"><input id="rc" class="code" value="${esc(last)}" maxlength="4" inputmode="numeric" style="width:130px;padding:10px;font-size:22px;letter-spacing:.2em;text-align:center;border:2px solid var(--ln);border-radius:9px"><button class="btn sec" id="resume">Resume</button></div>

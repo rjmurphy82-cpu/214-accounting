@@ -1,0 +1,26 @@
+/* Math Bracket extras (on top of /chapter-12/c12.css) */
+.mbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.mbg div{background:var(--bg);border-radius:10px;padding:6px 12px}
+.mbg small{display:block;font-size:.85em;font-weight:600;color:var(--mu)}
+.mbg b{font-family:var(--display);font-size:1.5em;font-weight:600;font-variant-numeric:tabular-nums}
+.mans{display:flex;align-items:center;gap:10px;margin-top:16px}
+.mans .u{font-family:var(--display);font-size:2em}
+.mans input{flex:1;min-width:0;font:600 2em var(--display);padding:10px 14px;border:3px solid var(--ink);border-radius:12px;font-variant-numeric:tabular-nums}
+.mans .btn{font-size:1.3em;padding:14px 22px}
+.pods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+#podlive .pods,.panel[style*="sticky"] .pods{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pod4{background:var(--bg);border-radius:14px;padding:10px 12px}
+.pod4 .ph{font-family:var(--display);font-size:1.3em;color:var(--red);margin-bottom:4px}
+.pm{display:flex;align-items:center;gap:8px;background:#fff;border-radius:9px;padding:6px 10px;margin-top:5px;font-size:1.05em}
+.pm .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.pm .sc{font-size:1.15em}
+.pm .gn{color:var(--ok);font-weight:700;font-size:.85em}
+.pm .dot{width:16px;height:16px;border-radius:50%;border:2px solid #bbb;flex:none}
+.pm .dot.on{background:var(--ok);border-color:var(--ok)}
+.pm .tag2{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pm.adv{background:#EEF8F2;outline:2px solid var(--ok)}
+.pm.adv .tag2{color:var(--ok)}
+.pm.outp{opacity:.45}
+.pm{flex-wrap:wrap;row-gap:2px}
+.pm .n{flex:1 0 5.5em}
+.pods.wide,.panel>.pods{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
