@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Final Exam Tennis | District 214 Accounting</title>
+<title>Final Exam Tennis: Hersey vs. Prospect | District 214 Accounting</title>
 <meta name="description" content="Final exam review as a tennis match: answer the study guide questions fast to hit winners. Miss one and you miss the ball.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 :root{--red:#C1102F;--ink:#111;--paper:#fff;--bg:#F4F3F3;--muted:#5C5C5C;--line:rgba(17,17,17,.14);--ok:#1E8449;--okbg:#E9F6EE;--nobg:#FBE7EA;
   --display:"Oswald","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--fs:1}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0d1b12;color:var(--ink);font:calc(17px * var(--fs))/1.35 var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#2a170e;color:var(--ink);font:calc(17px * var(--fs))/1.35 var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 .app{display:flex;flex-direction:column;height:100dvh}
 .bar{flex:none;display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:8px 12px}
@@ -27,7 +27,8 @@ canvas{display:block;width:100%;height:100%}
 .sb table{border-collapse:collapse}
 .sb td{padding:5px 10px;font-weight:700;text-align:center}
 .sb td.nm{text-align:left;min-width:7em;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb td.pt{background:#C1102F;min-width:3em;font-family:var(--display);font-size:1.15em}
+.sb tr.h td.pt{background:#E76728}.sb tr.p td.pt{background:#3399CC}
+.sb td.pt{min-width:3em;font-family:var(--display);font-size:1.15em}
 .sb td.st{color:#bbb}
 .sb tr+tr td{border-top:1px solid rgba(255,255,255,.12)}
 .sb .sv{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#D7F23A;margin-left:.35em;vertical-align:middle}
@@ -38,7 +39,7 @@ canvas{display:block;width:100%;height:100%}
 .chip2{background:rgba(10,10,10,.85);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:calc(14px * var(--fs))}
 .chip2 b{color:#D7F23A}
 /* question panel: bottom of the screen */
-.panel{flex:1 1 auto;min-height:0;background:var(--paper);border-top:5px solid var(--red);overflow:auto;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:calc(clamp(17px,2.5vh,34px) * var(--fs));display:flex;flex-direction:column}
+.panel{flex:1 1 auto;min-height:0;background:var(--paper);border-top:6px solid #E76728;overflow:auto;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:calc(clamp(17px,2.5vh,34px) * var(--fs));display:flex;flex-direction:column}
 .panel.game>.opts{flex:1 0 auto;grid-auto-rows:1fr}
 .panel.game .opt{align-items:center}
 .panel.game .fb{flex:none}
@@ -51,7 +52,7 @@ canvas{display:block;width:100%;height:100%}
 .data table.dt{margin:.3em 0;background:#fff}
 .data table.dt td,.data table.dt th{padding:.25em .5em}
 @media (max-width:1100px){.qside>.opts{grid-template-columns:1fr}}
-@media (max-width:820px){.qgrid{grid-template-columns:1fr}.qside>.opts{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.qgrid{grid-template-columns:1fr}.qside>.opts{grid-template-columns:1fr 1fr}.data{max-height:30dvh;font-size:.68em}}
 .qtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .qtag{background:var(--ink);color:#fff;border-radius:999px;padding:.2em .7em;font-size:.75em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .clock{flex:1;height:.8em;background:#e5e5e5;border-radius:8px;overflow:hidden;position:relative}
@@ -105,7 +106,7 @@ table.dt tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body>
 <div class="app">
-  <div class="bar"><a href="/"><img src="/logo-214.png" alt="District 214"></a><div class="t">Final Exam <span>Tennis</span></div>
+  <div class="bar"><a href="/"><img src="/logo-214.png" alt="District 214"></a><div class="t">Final Exam <span>Tennis</span>: Hersey vs. Prospect</div>
     <button class="tb" id="aM" aria-label="Smaller text">A−</button><button class="tb" id="aP" aria-label="Bigger text">A+</button><button class="tb" id="snd" aria-label="Sound">🔊</button></div>
   <div class="court" id="court"><canvas id="cv" aria-label="Tennis court"></canvas>
     <div class="sb" id="sb"></div><div class="chips2" id="chips"></div><div class="flash" id="flash"></div></div>
@@ -144,18 +145,18 @@ function ptText(i){if(M.tb)return String(M.p[i]);const a=M.p[i],b=M.p[1-i];if(a>
 function pointTo(w){
   const F=FMT[S.fmt],o=1-w;M.p[w]++;let msg="";
   if(M.tb){if((M.p[0]+M.p[1])%2===1)M.server=1-M.server;if(M.p[w]>=7&&M.p[w]-M.p[o]>=2){M.g[w]++;return endSet(w)}return ""}
-  if(M.p[w]>=4&&M.p[w]-M.p[o]>=2){M.g[w]++;M.p=[0,0];M.server=1-M.server;msg=w===0?"Game, "+(S.name||"you")+"!":"Game, The Examiner";
+  if(M.p[w]>=4&&M.p[w]-M.p[o]>=2){M.g[w]++;M.p=[0,0];M.server=1-M.server;msg=w===0?"Game, "+"Hersey"+"!":"Game, Prospect";
     if(M.g[w]>=F.games&&M.g[w]-M.g[o]>=2)return endSet(w);
     if(M.g[0]===F.games&&M.g[1]===F.games){M.tb=true;msg+=". Tiebreak!"}}
-  else if(M.p[0]>=3&&M.p[1]>=3){msg=M.p[0]===M.p[1]?"Deuce":"Advantage, "+(M.p[0]>M.p[1]?(S.name||"you"):"The Examiner")}
+  else if(M.p[0]>=3&&M.p[1]>=3){msg=M.p[0]===M.p[1]?"Deuce":"Advantage, "+(M.p[0]>M.p[1]?"Hersey":"Prospect")}
   return msg;
 }
 function endSet(w){const F=FMT[S.fmt];M.sets.push(M.g.slice());M.setW[w]++;M.p=[0,0];M.g=[0,0];M.tb=false;
-  if(M.setW[w]>=F.sets){M.over=true;M.winner=w;return w===0?"Game, set and match!":"The Examiner wins the match"}
-  return "Set, "+(w===0?(S.name||"you"):"The Examiner")}
+  if(M.setW[w]>=F.sets){M.over=true;M.winner=w;return w===0?"Game, set and match, Hersey!":"Prospect wins the match"}
+  return "Set, "+(w===0?"Hersey":"Prospect")}
 function drawSB(){
-  const nm=[S.name||"You","The Examiner"];
-  $("#sb").innerHTML=`<table>${[0,1].map(i=>`<tr><td class="nm">${esc(nm[i])}${M.server===i?'<span class="sv" title="Serving"></span>':""}</td>${M.sets.map(s=>`<td class="st">${s[i]}</td>`).join("")}<td>${M.g[i]}</td><td class="pt">${ptText(i)||"&nbsp;"}</td></tr>`).join("")}</table>`;
+  const nm=["Hersey"+(S.name?" · "+S.name:""),"Prospect"];
+  $("#sb").innerHTML=`<table>${[0,1].map(i=>`<tr class="${i?"p":"h"}"><td class="nm">${esc(nm[i])}${M.server===i?'<span class="sv" title="Serving"></span>':""}</td>${M.sets.map(s=>`<td class="st">${s[i]}</td>`).join("")}<td>${M.g[i]}</td><td class="pt">${ptText(i)||"&nbsp;"}</td></tr>`).join("")}</table>`;
 }
 function chips(){$("#chips").innerHTML=G?`<div class="chip2">Rally streak <b>${G.rally}</b>/3</div><div class="chip2">Right <b>${G.right}</b> of ${G.n}</div>`:""}
 
@@ -169,23 +170,27 @@ const P={x:.5,tx:.5,swing:0}, O={x:.5,tx:.5,swing:0};
 let B=null; // ball flight
 function cxp(fx){return CT.x+fx*CT.w}
 function yP(){return CT.y+CT.h*.93} function yO(){return CT.y+CT.h*.07}
+const LOGO={h:new Image(),p:new Image()};LOGO.h.src="/final-exam/hersey-husky.png";LOGO.p.src="/final-exam/prospect-knight.png";
+function drawLogo(img,cx0,cy0,maxW,maxH){if(!img.complete||!img.naturalWidth)return;const k=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;cx.globalAlpha=.24;cx.drawImage(img,cx0-w/2,cy0-h/2,w,h);cx.globalAlpha=1}
 function drawCourt(){
-  cx.fillStyle="#2F6B43";cx.fillRect(0,0,W,H);
-  const {x,y,w,h}=CT;cx.fillStyle="#2C5F8F";cx.fillRect(x,y,w,h);
+  cx.fillStyle="#3F2417";cx.fillRect(0,0,W,H);
+  const {x,y,w,h}=CT;cx.fillStyle="#D9662B";cx.fillRect(x,y,w,h);
+  // faded logos: Prospect on the far side, Hersey on your side
+  drawLogo(LOGO.p,x+w/2,y+h*.27,w*.5,h*.4);drawLogo(LOGO.h,x+w/2,y+h*.73,w*.5,h*.4);
   cx.strokeStyle="#fff";cx.lineWidth=2.5;cx.strokeRect(x,y,w,h);
   const al=w*.11;cx.beginPath();cx.moveTo(x+al,y);cx.lineTo(x+al,y+h);cx.moveTo(x+w-al,y);cx.lineTo(x+w-al,y+h);
   const sy=h*.23;cx.moveTo(x+al,y+sy);cx.lineTo(x+w-al,y+sy);cx.moveTo(x+al,y+h-sy);cx.lineTo(x+w-al,y+h-sy);
   cx.moveTo(x+w/2,y+sy);cx.lineTo(x+w/2,y+h-sy);cx.moveTo(x+w/2,y);cx.lineTo(x+w/2,y+8);cx.moveTo(x+w/2,y+h);cx.lineTo(x+w/2,y+h-8);cx.stroke();
-  // net
   cx.fillStyle="rgba(0,0,0,.25)";cx.fillRect(x-14,y+h/2+2,w+28,5);
   cx.strokeStyle="#f2f2f2";cx.lineWidth=4;cx.beginPath();cx.moveTo(x-14,y+h/2);cx.lineTo(x+w+14,y+h/2);cx.stroke();
   cx.fillStyle="#ddd";cx.fillRect(x-18,y+h/2-6,6,12);cx.fillRect(x+w+12,y+h/2-6,6,12);
-  cx.globalAlpha=.18;cx.fillStyle="#fff";cx.font=`700 ${Math.round(w*.09)}px Oswald, sans-serif`;cx.textAlign="center";cx.fillText("D214",x+w/2,y+h*.62);cx.fillText("ACCOUNTING",x+w/2,y+h*.4);cx.globalAlpha=1;
+  cx.font=`700 ${Math.max(12,Math.round(h*.06))}px Oswald, sans-serif`;cx.textAlign="left";cx.textBaseline="middle";
+  cx.fillStyle="#9CD3F0";cx.fillText("PROSPECT",x+w+24>W-140?x+6:x+w+24,y+h*.12);cx.fillStyle="#F7A26E";cx.fillText("HERSEY",x+w+24>W-140?x+6:x+w+24,y+h*.88);cx.textBaseline="alphabetic";
 }
 function drawPlayer(pl,yy,col,top){
   const px=cxp(pl.x),r=Math.max(9,CT.w*.035);
   cx.fillStyle="rgba(0,0,0,.25)";cx.beginPath();cx.ellipse(px,yy+r*.9,r*1.3,r*.45,0,0,7);cx.fill();
-  cx.fillStyle=col;cx.beginPath();cx.arc(px,yy,r,0,7);cx.fill();cx.strokeStyle="#fff";cx.lineWidth=2;cx.stroke();
+  cx.fillStyle=col;cx.beginPath();cx.arc(px,yy,r,0,7);cx.fill();cx.strokeStyle=top?"#003366":"#E76728";cx.lineWidth=3;cx.stroke();
   // racket
   const side=1,sw=pl.swing,ang=(top?Math.PI:0)+(-0.9+sw*1.8)*(top?-1:1);
   const hx=px+side*r*.9,hy=yy;const rx=hx+Math.cos(ang-Math.PI/2)*r*1.9,ry=hy+Math.sin(ang-Math.PI/2)*r*1.9;
@@ -203,7 +208,7 @@ function drawBall(now){
 }
 function frame(now){
   if(W){P.x+=(P.tx-P.x)*.09;O.x+=(O.tx-O.x)*.08;P.swing=Math.max(0,P.swing-.06);O.swing=Math.max(0,O.swing-.06);
-    drawCourt();drawPlayer(O,yO(),"#111",true);drawPlayer(P,yP(),"#C1102F",false);drawBall(now)}
+    drawCourt();drawPlayer(O,yO(),"#3399CC",true);drawPlayer(P,yP(),"#3F2417",false);drawBall(now)}
   if(G&&G.live&&!G.paused)tickClock(now);
   requestAnimationFrame(frame);
 }
@@ -229,7 +234,7 @@ function start(){
 function serve(){
   G.pid=(G.pid||0)+1;const id=G.pid,same=f=>()=>{if(G&&G.pid===id)f()};
   G.rally=0;G.pending=null;chips();drawSB();
-  const name=M.server===0?(S.name||"You"):"The Examiner";flash(M.tb?"Tiebreak":"",name+" to serve",1000);
+  const name=M.server===0?"Hersey":"Prospect";flash(M.tb?"Tiebreak":"",name+" to serve",1000);
   // serve: whoever serves hits first; the question opens as the ball comes to you
   if(M.server===0){P.tx=.62;setTimeout(same(()=>legTo("O",()=>{legTo("P",onArriveP)},{dur:1100})),700)}
   else setTimeout(same(()=>legTo("P",onArriveP,{dur:1300})),700);
@@ -276,8 +281,8 @@ function resolve(i,btn){
   if(ok){G.right++;G.rally++;
     if(t<=FAST){out="winner";msg=["Winner!",`Fast answer (${(G.used/1000).toFixed(1)} sec). Point to you.`]}
     else if(G.rally>=3){out="winner";msg=["Winner!","3 right in a row this point. Point to you."]}
-    else{const miss=.12+.48*(t-FAST)/(1-FAST);if(Math.random()<miss){out="late";msg=["Right, but late",`You took ${(G.used/1000).toFixed(1)} sec and got there a step slow. Point to The Examiner.`]}else{out="return";msg=["Good return",`Right, but not fast enough for a winner. Rally streak ${G.rally}/3: the rally goes on.`]}}
-  }else{G.rally=0;out="miss";msg=i<0?["Out of time","The ball got past you. Point to The Examiner."]:["Missed it","Wrong answer: you whiffed. Point to The Examiner."];if(!G.missed.has(it)){G.missed.add(it);G.missList.push(it)}}
+    else{const miss=.12+.48*(t-FAST)/(1-FAST);if(Math.random()<miss){out="late";msg=["Right, but late",`You took ${(G.used/1000).toFixed(1)} sec and got there a step slow. Point to Prospect.`]}else{out="return";msg=["Good return",`Right, but not fast enough for a winner. Rally streak ${G.rally}/3: the rally goes on.`]}}
+  }else{G.rally=0;out="miss";msg=i<0?["Out of time","The ball got past you. Point to Prospect."]:["Missed it","Wrong answer: you whiffed. Point to Prospect."];if(!G.missed.has(it)){G.missed.add(it);G.missList.push(it)}}
   if(!ok||out==="late"){/* a late right answer is still right, so it doesn't go to the miss list */}
   G.pending=out;chips();
   const fbOk=out==="winner"||out==="return";
@@ -303,7 +308,7 @@ function onArriveP(){
 function pointOver(w){
   const msg=pointTo(w);drawSB();G.pointDone=true;
   if(w===0)beep(660,.1),setTimeout(()=>beep(990,.16),110);
-  flash(w===0?"Point!":"Point to The Examiner",msg,1600);
+  flash(w===0?"Point, Hersey!":"Point, Prospect",msg,1600);
   if(M.over){setTimeout(()=>endMatch(false),1700);return}
   if(G.wantNext){nextPoint();return}
 }
@@ -313,7 +318,7 @@ function endMatch(quit){
   const sets=M.sets.map(s=>s.join("–")).join(", ")+(quit&&(M.g[0]||M.g[1])?(M.sets.length?", ":"")+M.g.join("–"):"");
   const acc=g.n?Math.round(g.right/g.n*100):0;
   if(!quit&&M.winner===0)[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.3,.07),k*130));
-  panel.innerHTML=`<div class="center"><h2>${quit?"Match stopped":M.winner===0?"🏆 You win the match!":"The Examiner wins this one"}</h2>
+  panel.innerHTML=`<div class="center"><h2>${quit?"Match stopped":M.winner===0?"🏆 Hersey wins the match!":"Prospect wins this one"}</h2>
     <p style="font-size:1.15em">${sets?`Score: <b>${esc(sets)}</b> · `:""}${g.right} of ${g.n} right (${acc}%)</p></div>
     ${g.missList.length?`<div class="lab">Review your misses (${g.missList.length})</div><ol class="rev">${g.missList.map(it=>`<li><b>${esc(it.q.ask)}</b><br><span style="color:var(--ok);font-weight:700">${esc(it.q.options[0]).replace(/\n/g,"; ")}</span><br><span class="muted">${esc(it.q.fix)}</span></li>`).join("")}</ol>`:`<p class="center">No misses. Clean match!</p>`}
     <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="re">Rematch</button><button class="btn sec" id="st">Change settings</button><a class="btn sec" href="/practice-final-exam-review.html" style="text-decoration:none">Review simulation</a></div>`;
