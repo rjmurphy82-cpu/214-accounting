@@ -62,18 +62,6 @@ html,body{height:100%}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,5vw,58px);line-height:1;margin:6px 0 10px;text-wrap:balance}
 .lede{max-width:62ch;margin:0 0 20px;color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.fe{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:18px;align-items:center;background:var(--black);color:#fff;border-radius:12px;padding:20px 22px;margin:4px 0 18px;border-left:10px solid var(--red)}
-.fe .k{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff8a9b}
-.fe h2{font-family:var(--display);font-size:clamp(30px,4vw,44px);margin:2px 0 4px;line-height:1}
-.fe p{margin:0;color:#ddd}
-.fe .go3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.fe .go3 a{display:flex;flex-direction:column;gap:2px;background:#fff;color:#111;border-radius:10px;padding:12px 14px;text-decoration:none;border-top:4px solid var(--red);transition:transform .15s}
-.fe .go3 a:hover{transform:translateY(-2px)}
-.fe .go3 b{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.1}
-.fe .go3 span{font-size:14px;color:#555}
-.fe .all{display:inline-block;margin-top:10px;color:#fff;font-weight:700}
-@media (max-width:900px){.fe{grid-template-columns:1fr}}
-@media (max-width:560px){.fe .go3{grid-template-columns:1fr}}
 .search{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;margin:0 0 10px;max-width:520px}
 .search:focus-within{border-color:var(--red)}
 .search input{flex:1;min-width:0;border:0;background:transparent;font:600 17px var(--body);color:var(--ink);padding:6px 0;outline:none}
@@ -198,15 +186,7 @@ section{margin-top:34px;scroll-margin-top:70px}
       <div class="eyebrow">High School District 214</div>
       <h1>Accounting review and practice</h1>
       <p class="lede">Live class games your teacher runs on the board, review games to play solo or as a class, and click-to-reveal practices that walk through every problem step by step. Pick a chapter to narrow the list.</p>
-      <div class="fe" id="final-exam">
-        <div><div class="k">Coming up</div><h2>Final Exam Review</h2><p>Chapters 1 to 12. Everything for the final in one place.</p><a class="all" href="/final-exam/">See all final exam review →</a></div>
-        <div class="go3">
-          <a href="/practice-final-exam-review.html"><b>Review Simulation</b><span>Every study guide question. Miss one, see the fix.</span></a>
-          <a href="/final-exam/tennis"><b>Final Exam Tennis</b><span>Answer fast to hit winners. Play on your own.</span></a>
-          <a href="/final-exam/bracket-solo"><b>Math Bracket</b><span>Play solo anytime. In class, your teacher runs it live.</span></a>
-        </div>
-      </div>
-      <label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search: try placeholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;finalplaceholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot; or placeholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;bondsplaceholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;" autocomplete="off" aria-label="Search games and practices"><button type="button" id="qx" hidden>Clear</button></label>
+      <label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)" autocomplete="off" aria-label="Search games and practices"><button type="button" id="qx" hidden>Clear</button></label>
       <div class="filters" role="group" aria-label="Filter by chapter">
         <button id="f-all" data-ch="all" aria-pressed="true">All chapters</button>
         <button id="f-final" data-ch="final" aria-pressed="false">Final Exam</button>
@@ -626,15 +606,12 @@ const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cu
       sec.querySelector(".empty").hidden=n>0;
     });
     qx.hidden=!term;
-    try{localStorage.setItem("d214-ch",CH)}catch(_){}
   }
   btns.forEach(b=>b.addEventListener("click",()=>{q.value="";apply(b.dataset.ch)}));
   q.addEventListener("input",()=>apply());
   qx.addEventListener("click",()=>{q.value="";apply();q.focus()});
   const u=new URLSearchParams(location.search).get("q");if(u)q.value=u;
-  let start="all";try{start=localStorage.getItem("d214-ch")||"all"}catch(_){}
-  if(!btns.some(b=>b.dataset.ch===start))start="all";
-  apply(start);
+  apply("all");
 })();
 </script>
 <!-- Text size controls: scale the page content, remembered across pages -->
