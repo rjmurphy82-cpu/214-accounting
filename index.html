@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>District 214 Accounting</title>
-<meta name="description" content="Review games and interactive practices for Accounting in High School District 214.">
+<title>District 214 Accounting | Final Exam Review, Games and Practice</title>
+<meta name="description" content="Final exam review for Financial Accounting in High School District 214: the Final Exam Review Simulation, Final Exam Tennis, Math Bracket, plus review games and interactive practices for every chapter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -62,6 +62,23 @@ html,body{height:100%}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(36px,5vw,58px);line-height:1;margin:6px 0 10px;text-wrap:balance}
 .lede{max-width:62ch;margin:0 0 20px;color:var(--muted)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.fe{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:18px;align-items:center;background:var(--black);color:#fff;border-radius:12px;padding:20px 22px;margin:4px 0 18px;border-left:10px solid var(--red)}
+.fe .k{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff8a9b}
+.fe h2{font-family:var(--display);font-size:clamp(30px,4vw,44px);margin:2px 0 4px;line-height:1}
+.fe p{margin:0;color:#ddd}
+.fe .go3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fe .go3 a{display:flex;flex-direction:column;gap:2px;background:#fff;color:#111;border-radius:10px;padding:12px 14px;text-decoration:none;border-top:4px solid var(--red);transition:transform .15s}
+.fe .go3 a:hover{transform:translateY(-2px)}
+.fe .go3 b{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.1}
+.fe .go3 span{font-size:14px;color:#555}
+.fe .all{display:inline-block;margin-top:10px;color:#fff;font-weight:700}
+@media (max-width:900px){.fe{grid-template-columns:1fr}}
+@media (max-width:560px){.fe .go3{grid-template-columns:1fr}}
+.search{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;margin:0 0 10px;max-width:520px}
+.search:focus-within{border-color:var(--red)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:600 17px var(--body);color:var(--ink);padding:6px 0;outline:none}
+.search button{background:var(--bg);border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.filters button#f-final{border-color:var(--red)}
 .filters button{background:var(--paper);border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 16px;font:600 15px var(--body);cursor:pointer}
 .filters button:hover{border-color:var(--red)}
 .filters button[aria-pressed="true"]{background:var(--black);border-color:var(--black);color:#fff}
@@ -99,6 +116,7 @@ section{margin-top:34px;scroll-margin-top:70px}
     <div class="sitename">Accounting</div>
     <nav aria-label="Site">
       <a class="home" href="/" aria-current="page"><span class="ch">⌂</span>Home</a>
+      <a href="/final-exam/"><span class="ch">F</span>Final Exam Review</a>
       <div class="ng">Live Class Games</div>
       <a href="/final-exam/bracket"><span class="ch">F</span>Math Bracket</a>
       <a href="/chapter-12/cash-gap"><span class="ch">12</span>Where'd the Cash Go?</a>
@@ -180,8 +198,18 @@ section{margin-top:34px;scroll-margin-top:70px}
       <div class="eyebrow">High School District 214</div>
       <h1>Accounting review and practice</h1>
       <p class="lede">Live class games your teacher runs on the board, review games to play solo or as a class, and click-to-reveal practices that walk through every problem step by step. Pick a chapter to narrow the list.</p>
+      <div class="fe" id="final-exam">
+        <div><div class="k">Coming up</div><h2>Final Exam Review</h2><p>Chapters 1 to 12. Everything for the final in one place.</p><a class="all" href="/final-exam/">See all final exam review →</a></div>
+        <div class="go3">
+          <a href="/practice-final-exam-review.html"><b>Review Simulation</b><span>Every study guide question. Miss one, see the fix.</span></a>
+          <a href="/final-exam/tennis"><b>Final Exam Tennis</b><span>Answer fast to hit winners. Play on your own.</span></a>
+          <a href="/final-exam/bracket"><b>Math Bracket</b><span>Live class game in pods of 4. Join with the code.</span></a>
+        </div>
+      </div>
+      <label class="search" for="q"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search: try placeholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;finalplaceholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot; or placeholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;bondsplaceholder="Search games and practices (try &quot;final&quot;, &quot;bonds&quot;, &quot;FIFO&quot;)"quot;" autocomplete="off" aria-label="Search games and practices"><button type="button" id="qx" hidden>Clear</button></label>
       <div class="filters" role="group" aria-label="Filter by chapter">
         <button id="f-all" data-ch="all" aria-pressed="true">All chapters</button>
+        <button id="f-final" data-ch="final" aria-pressed="false">Final Exam</button>
         <button id="f-12" data-ch="12" aria-pressed="false">Chapter 12</button>
         <button id="f-11" data-ch="11" aria-pressed="false">Chapter 11</button>
         <button id="f-10" data-ch="10" aria-pressed="false">Chapter 10</button>
@@ -404,6 +432,12 @@ section{margin-top:34px;scroll-margin-top:70px}
     <section id="practices">
       <div class="sechead"><h2>Interactive Practices</h2><span>Click to reveal each step</span></div>
       <div class="grid">
+        <a class="card" href="/final-exam/tennis" data-ch="final">
+          <div class="ctop"><span class="chip">Final</span><span class="kind">Chapters 1 to 12</span></div>
+          <h3>Final Exam Tennis</h3>
+          <p>The same study guide questions as a tennis match. Answer right and fast to hit a winner, get 3 in a row to win the point, and miss one to miss the ball. Real match scoring, just for fun.</p>
+          <div class="cfoot"><span class="meta">Solo game</span><span class="go">Play →</span></div>
+        </a>
         <a class="card" href="practice-final-exam-review.html" data-ch="final">
           <div class="ctop"><span class="chip">Final</span><span class="kind">Chapters 1 to 12</span></div>
           <h3>Final Exam Review Simulation</h3>
@@ -574,16 +608,24 @@ const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cu
 </script>
 <script>
 (function(){
-  const btns=[...document.querySelectorAll(".filters button")];
+  const btns=[...document.querySelectorAll(".filters button")],q=document.getElementById("q"),qx=document.getElementById("qx");
+  let CH="all";
+  const norm=t=>String(t||"").toLowerCase().replace(/\s+/g," ");
   function apply(ch){
-    btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.ch===ch));
+    if(ch)CH=ch;const term=norm(q.value).trim(),words=term.split(" ").filter(Boolean);
+    btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.ch===CH));
     document.querySelectorAll("section").forEach(sec=>{
-      let n=0;sec.querySelectorAll(".card").forEach(c=>{const on=ch==="all"||c.dataset.ch===ch;c.hidden=!on;if(on&&!c.classList.contains("soon"))n++});
+      let n=0;sec.querySelectorAll(".card").forEach(c=>{const txt=norm(c.textContent+" "+(c.dataset.ch==="final"?"final exam review":"chapter "+c.dataset.ch));
+        const on=(words.length?true:(CH==="all"||c.dataset.ch===CH))&&words.every(w=>txt.includes(w));c.hidden=!on;if(on&&!c.classList.contains("soon"))n++});
       sec.querySelector(".empty").hidden=n>0;
     });
-    try{localStorage.setItem("d214-ch",ch)}catch(_){}
+    qx.hidden=!term;
+    try{localStorage.setItem("d214-ch",CH)}catch(_){}
   }
-  btns.forEach(b=>b.addEventListener("click",()=>apply(b.dataset.ch)));
+  btns.forEach(b=>b.addEventListener("click",()=>{q.value="";apply(b.dataset.ch)}));
+  q.addEventListener("input",()=>apply());
+  qx.addEventListener("click",()=>{q.value="";apply();q.focus()});
+  const u=new URLSearchParams(location.search).get("q");if(u)q.value=u;
   let start="all";try{start=localStorage.getItem("d214-ch")||"all"}catch(_){}
   if(!btns.some(b=>b.dataset.ch===start))start="all";
   apply(start);
