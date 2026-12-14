@@ -117,7 +117,7 @@ function playerRender(st, ctx) {
       <h1 style="font-size:2.4em;margin:4px 0">${esc(chName(g.ch))}</h1>${how ? `<p style="font-size:1.1em;margin:0">That was ${how}.</p>` : ""}
       <div class="gmates">${g.m.map(p => `<span class="${p === me.pid ? "me" : ""}">${esc(names[p] || "?")}</span>`).join("")}</div>
       <p style="font-size:1.15em">Sit together and work the <b>Chapter ${esc(g.ch)} one-pager</b>. Talk through every problem until everyone in your group can do it.</p>
-      <div class="acts" style="justify-content:center"><a class="btn" href="${pdf(g.ch)}" target="_blank" rel="noopener">Open the Chapter ${esc(g.ch)} one-pager</a></div>${doneLine}</div>`);
+      <div class="acts" style="justify-content:center"><a class="btn" href="/final-exam/one-pagers/check?ch=${esc(g.ch)}" target="_blank" rel="noopener">Check answers and hints</a><a class="btn sec" href="${pdf(g.ch)}" target="_blank" rel="noopener">Open the one-pager</a></div><p class="muted" style="margin-top:8px">Stuck? Check an answer, grab a hint, or reveal one piece of the key at a time.</p>${doneLine}</div>`);
   }
   if (st.phase === "end") return show("end", `<div class="panel center"><h1 style="font-size:2.2em">Nice work today.</h1><p style="font-size:1.2em">Keep using the one-pagers and the Hersey Final Exam Review on the site to study.</p>${doneLine}</div>`);
 }

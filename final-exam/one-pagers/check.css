@@ -1,0 +1,54 @@
+/* Hersey Final Exam Review: one-pager check page (on top of /chapter-12/c12.css) */
+.op-h1{font-family:var(--display);font-size:2.3em;line-height:1.05;margin:4px 0 6px}
+.op-lede{font-size:1.05em;margin:0 0 10px;max-width:60em}
+.op-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.op-tools a.btn{text-decoration:none}
+.op-sw{display:flex;align-items:center;gap:8px;font-weight:700}
+.op-sw select{font:inherit;font-weight:600;padding:8px 10px;border-radius:10px;border:2px solid #ccc;background:#fff;max-width:70vw}
+.op-score{margin-left:auto;color:var(--mu);font-weight:700}
+.op-sec{font-family:var(--display);font-size:1.5em;margin:22px 0 8px;color:var(--red);text-transform:uppercase;letter-spacing:.03em}
+.op-mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.op-q{margin:0}
+.op-qt{font-weight:700;margin-bottom:8px;line-height:1.3}
+.op-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:2px solid transparent;border-radius:10px;padding:9px 12px;margin-top:6px;font:inherit;color:var(--ink)}
+.op-opt span{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #bbb;display:grid;place-items:center;font-weight:700;font-size:.85em}
+.op-opt.ok{border-color:var(--ok);background:#E7F5EC}.op-opt.ok span{background:var(--ok);border-color:var(--ok);color:#fff}
+.op-opt.no{border-color:var(--red);background:#FDECEF;opacity:.7}
+.op-fb{min-height:1.2em;margin-top:6px;font-weight:700}
+.op-fb .g{color:var(--ok)}.op-fb .r{color:var(--red)}
+.op-prob{margin:0 0 14px}
+.op-ph{display:flex;align-items:center;gap:10px}
+.op-ph h3{font-family:var(--display);font-size:1.45em;margin:0}
+.op-pn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:1.15em}
+.op-pp{margin:8px 0;line-height:1.4;color:#333}
+.op-hintrow{margin:4px 0 8px}
+.op-hint{background:#FFF6D9;border-left:5px solid var(--gold);border-radius:8px;padding:10px 12px;margin-top:8px;line-height:1.4}
+.op-sub{font-weight:800;color:var(--red);margin:12px 0 2px;text-transform:uppercase;font-size:.85em;letter-spacing:.06em}
+.op-item{border-top:1px solid #e4e4e4;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.op-item .op-fb,.op-item .op-ans,.op-item .op-jt{grid-column:1/-1}
+.op-lab{font-weight:600;line-height:1.3}
+.op-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.op-in{font:600 1.1em var(--display);width:9.5em;padding:8px 10px;border:2px solid #bbb;border-radius:10px;font-variant-numeric:tabular-nums}
+.op-item.right .op-in{border-color:var(--ok);background:#E7F5EC}
+.op-item.wrong .op-in{border-color:var(--red);background:#FDECEF}
+.op-mini{font:inherit;font-weight:700;font-size:.92em;padding:8px 14px;border-radius:10px;border:0;background:var(--bg);color:var(--ink)}
+.op-mini.chk{background:var(--ink);color:#fff}
+.op-mini.rev{background:#fff;border:2px solid var(--red);color:var(--red)}
+.op-mini:disabled{opacity:.45}
+.op-let{font:700 1.1em var(--display);width:48px;height:44px;border-radius:10px;border:2px solid #bbb;background:#fff}
+.op-let.ok{border-color:var(--ok);background:#E7F5EC;color:var(--ok)}
+.op-let.no{border-color:var(--red);background:#FDECEF;color:var(--red)}
+.op-ans{background:#EAF2FC;border-radius:8px;padding:8px 12px;font-weight:700;color:var(--blue);font-size:1.05em}
+.op-jt{width:100%;border-collapse:collapse;background:#EAF2FC;border-radius:8px;overflow:hidden}
+.op-jt th{text-align:left;font-size:.75em;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:6px 10px}
+.op-jt th:not(:first-child),.op-jt td:not(:first-child){text-align:right;width:7em}
+.op-jt td{padding:6px 10px;font-weight:700;color:var(--blue);border-top:1px solid #d4e3f5}
+.op-jt td.cr{padding-left:34px}
+.op-jt .amt{visibility:hidden}
+.op-jt.full .amt{visibility:visible}
+.op-all{margin-top:10px;text-align:right}
+.op-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.op-pick a{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.op-pick span{flex:none;width:44px;height:44px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:1.4em}
+.op-foot{color:var(--mu);font-size:.85em;text-align:center;margin:20px 0}
+@media (max-width:640px){.op-item{grid-template-columns:1fr}.op-acts{justify-content:flex-start}}
