@@ -223,6 +223,13 @@ table.tb tr.new td{background:var(--redsoft);animation:in .3s ease-out}
 .fb.bad b{color:var(--redtext)}
 .strip button.done{border-color:var(--good);background:var(--goodsoft)}
 @media (prefers-reduced-motion: reduce){.fb{animation:none}}
+.hintbtn{justify-self:start;background:var(--paper);color:var(--ink);border:2px dashed color-mix(in srgb,var(--red) 55%,var(--line));border-radius:10px;padding:8px 18px;font-family:var(--display);font-weight:600;font-size:19px;cursor:pointer}
+.hintbtn:hover{background:var(--redsoft)}
+.hintbox{border:2px dashed color-mix(in srgb,var(--red) 55%,var(--line));background:var(--paper);border-radius:10px;padding:10px 16px;font-size:20px;display:grid;gap:4px;animation:in .2s ease-out}
+.hintbox b{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--redtext)}
+.fb ol.steps{margin:2px 0 0;padding-left:1.4em;display:grid;gap:4px}
+.fb .howto{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.fb .used{font-size:15px;font-weight:600;color:var(--muted)}
 .opt .t.je{display:grid;gap:2px;min-width:0;flex:1}
 .jl{display:grid;grid-template-columns:minmax(0,1fr) 6.2em 6.2em;gap:10px}
 .jl.c span{padding-left:1.6em}
@@ -357,7 +364,7 @@ table th{font-size:18px}
     <span class="left" id="pos" style="align-self:center"></span>
     <button class="btn ghost" id="nextBtn">Next step</button>
   </div>
-  <p class="hint">Keys: <kbd>A</kbd> to <kbd>D</kbd> (or <kbd>1</kbd> to <kbd>4</kbd>) pick an answer. <kbd>Enter</kbd> or <kbd>→</kbd> continues after a correction or moves to the next section. <kbd>←</kbd> goes back. Journal entry choices list debits first; credits start with Cr.</p>
+  <p class="hint">Keys: <kbd>A</kbd> to <kbd>D</kbd> (or <kbd>1</kbd> to <kbd>4</kbd>) pick an answer. <kbd>H</kbd> shows a hint. <kbd>Enter</kbd> or <kbd>→</kbd> continues after a correction or moves to the next section. <kbd>←</kbd> goes back. Journal entry choices list debits first; credits start with Cr.</p>
   </div></main>
 </div>
 <script>
@@ -367,6 +374,7 @@ b.addEventListener("click",()=>set(!s.classList.contains("open")));c.addEventLis
 document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});
 const cur=s.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest"});})();
 </script>
+<script src="/final-exam/hints.js"></script>
 <script>
 "use strict";
 /* Hersey Final Exam Review Simulation: every question from the Financial Accounting Hersey Final Exam Study Guide (Parts 2 and 3), as multiple choice.
@@ -733,7 +741,9 @@ const $=id=>document.getElementById(id);
 const KEYS="ABCD";
 let i=0,timer=null;const seen=new Set();
 /* per step progress: picks[q] = option index picked (in original order); qi = index of the question being worked; wait = true while a wrong answer's correction is on screen */
-const prog=STEPS.map(s=>({picks:[],qi:0,wait:false}));
+const prog=STEPS.map(s=>({picks:[],qi:0,wait:false,hints:new Set()}));
+/* hints and step-by-step directions live in /final-exam/hints.js, keyed by question text */
+STEPS.forEach(s=>s.qs.forEach(q=>{const h=(window.FE_HINTS||{})[q.ask];if(h){q.hint=h.hint;q.steps=h.steps}}));
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 STEPS.forEach(s=>s.qs.forEach(q=>{q.order=shuffle(q.options.map((_,k)=>k))}));
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -799,9 +809,17 @@ function qblock(q,qn,total,pick,live){
     else if(live){b.onclick=()=>choose(oi)}
     opts.appendChild(b)});
   box.appendChild(opts);
+  const hinted=prog[i].hints.has(qn);
+  if(q.hint){
+    if(hinted){const h=el("div","hintbox");h.appendChild(el("b",null,"Hint"));h.appendChild(el("div",null,q.hint));box.appendChild(h)}
+    else if(live){const hb=el("button","hintbtn","Need a hint? (H)");hb.type="button";hb.onclick=()=>showHint();box.appendChild(hb)}
+  }
   if(pick!=null){
-    if(pick===0){const f=el("div","fb ok");f.appendChild(el("b",null,"✓ Correct"));box.appendChild(f)}
-    else{const f=el("div","fb bad");f.appendChild(el("b",null,"✗ Not quite. The answer is "+KEYS[q.order.indexOf(0)]+"."));if(q.fix)f.appendChild(el("div",null,q.fix));box.appendChild(f)}
+    if(pick===0){const f=el("div","fb ok");f.appendChild(el("b",null,"✓ Correct"+(hinted?" (with a hint)":"")));box.appendChild(f)}
+    else{const f=el("div","fb bad");f.appendChild(el("b",null,"✗ Not quite. The answer is "+KEYS[q.order.indexOf(0)]+"."));
+      if(q.steps){f.appendChild(el("div","howto","How to solve it"));const ol=el("ol","steps");q.steps.forEach(x=>ol.appendChild(el("li",null,x)));f.appendChild(ol)}
+      else if(q.fix)f.appendChild(el("div",null,q.fix));
+      box.appendChild(f)}
     if(q.show)box.appendChild(reveal(q.show));
   }
   return box;
@@ -835,6 +853,10 @@ function choose(oi){
     timer=setTimeout(()=>{timer=null;render();focusLatest()},50);
   }else{pr.wait=true;render();focusLatest()}
 }
+function showHint(){
+  const pr=prog[i];if(stepDone(i))return;const qn=answered(i),q=STEPS[i].qs[qn];if(!q||!q.hint)return;
+  pr.hints.add(qn);render();const all=$("reveals").querySelectorAll(".hintbox");if(all.length)all[all.length-1].scrollIntoView({block:"nearest",behavior:"smooth"});
+}
 function next(){
   const pr=prog[i];
   if(pr.wait){pr.wait=false;render();focusLatest();return}
@@ -842,13 +864,14 @@ function next(){
 }
 function go(k){clearTimeout(timer);timer=null;i=Math.max(0,Math.min(STEPS.length-1,k));seen.add(i);try{history.replaceState(null,"","#s"+(i+1))}catch(_){}render();window.scrollTo({top:0})}
 $("revealBtn").onclick=next;
-$("resetBtn").onclick=()=>{clearTimeout(timer);timer=null;prog[i]={picks:[],qi:0,wait:false};STEPS[i].qs.forEach(q=>{q.order=shuffle(q.options.map((_,k)=>k))});render();window.scrollTo({top:0})};
+$("resetBtn").onclick=()=>{clearTimeout(timer);timer=null;prog[i]={picks:[],qi:0,wait:false,hints:new Set()};STEPS[i].qs.forEach(q=>{q.order=shuffle(q.options.map((_,k)=>k))});render();window.scrollTo({top:0})};
 $("prevBtn").onclick=()=>go(i-1);
 $("nextBtn").onclick=()=>go(i+1);
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.target.closest&&e.target.closest("input,textarea"))return;
   const k=e.key.toUpperCase(),pos=KEYS.indexOf(k)>=0?KEYS.indexOf(k):["1","2","3","4"].indexOf(e.key);
+  if(k==="H"){e.preventDefault();showHint();return}
   if(pos>=0&&!prog[i].wait&&!stepDone(i)){const q=STEPS[i].qs[answered(i)];if(q&&q.order[pos]!=null){e.preventDefault();choose(q.order[pos])}return}
   if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){if(e.target.tagName==="BUTTON"&&e.key!=="ArrowRight")return;e.preventDefault();next()}
   else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1)}
